@@ -1,0 +1,127 @@
+# Copyright (c) Ice Tea Group LLC.
+# Licensed under the MIT License. See LICENSE in the project root for license information.
+
+# Unit tests of the client and the three servers, and the conformance suite against each server on SQLite,
+# PostgreSQL, SQL Server and MariaDB. Runs on pushes to main, on every pull request (including from forks) and is
+# called by release.yml before anything is built for publishing.
+#
+# Safe for pull requests from forks: plain `pull_request` (never `pull_request_target`), a read-only token, no
+# secrets, no caches written from untrusted code, actions pinned to full commit hashes.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow_ref }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+
+jobs:
+  dotnet:
+    name: .NET client and ASP.NET Core server
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build DbProxy.sln -c Release
+      - run: dotnet run -c Release --no-build --project client/dotnet/tests/DbProxy.Client.Tests
+      - run: dotnet run -c Release --no-build --project server/aspnet/tests/DbProxy.Server.Tests
+
+  java:
+    name: Java server
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: mvn -B -f server/java/pom.xml verify
+
+  node:
+    name: Node.js server
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+        working-directory: server/node
+      - run: npm test
+        working-directory: server/node
+
+  conformance:
+    name: Conformance (${{ matrix.server }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - server: aspnet
+            database: dbproxy_test
+          - server: java
+            database: dbproxy_java
+          - server: node
+            database: dbproxy_node
+    env:
+      DBPROXY_DATABASE_NAME: ${{ matrix.database }}
+      DBPROXY_DATABASES_TO_CREATE: ${{ matrix.database }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: matrix.server == 'java'
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: matrix.server == 'node'
+        with:
+          node-version: 22
+      - name: Start the databases
+        run: conformance/scripts/ci-databases.sh
+      - name: Run the conformance suite
+        shell: bash # -eo pipefail: a failing suite fails the step despite the tee
+        env:
+          SERVER: ${{ matrix.server }}
+        run: |
+          conformance/scripts/run-$SERVER.sh 2>&1 | tee "$RUNNER_TEMP/suite.txt"
+          # The suite skips (and passes) tests of databases it cannot reach; in CI all four must be there.
+          if grep -q "database not reachable" "$RUNNER_TEMP/suite.txt"; then
+            echo "::error::A conformance database was not reachable; its tests were skipped"
+            exit 1
+          fi
+      - name: Keep the traces and server log
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: conformance-${{ matrix.server }}
+          path: conformance/results/
+          retention-days: 7

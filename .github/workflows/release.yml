@@ -1,0 +1,515 @@
+# Copyright (c) Ice Tea Group LLC.
+# Licensed under the MIT License. See LICENSE in the project root for license information.
+
+# Tests, builds and publishes a version: nuget.org, npmjs.com, Maven Central, GitHub Container Registry and a GitHub
+# Release. How to use it and the one-time setup: docs/RELEASING.md.
+#
+#   tag v1.2.0-preview.3 pushed -> preview  (NuGet pre-release, npm dist-tag "preview", images ":preview",
+#                                            GitHub pre-release)
+#   tag v1.2.0 pushed           -> release  (npm dist-tag "latest", images ":1.2.0", ":1.2", ":1", ":latest")
+#   "Run workflow" by hand      -> dry run: every test and every build, nothing is published
+#
+# Security model (why forks cannot publish):
+# * Only a tag push or a manual run in this repository starts the workflow; both need write access, and a ruleset
+#   limits v* tags to admins. Tags must point at a commit on main and match the version in the source.
+# * Tests and builds run without any secret and without write permissions. They hand over finished files.
+# * Each registry gets its own small publish job in the `release` environment: it waits for a reviewer's approval,
+#   only runs for v* tags (environment rule), does not check out or build anything (it only downloads the files built
+#   above and uploads them), and gets only the one credential and permission it needs.
+# * nuget.org and npmjs.com use trusted publishing (OIDC, short-lived credentials, nothing stored); Maven Central has
+#   no trusted publishing, so its token and signing key are secrets of the `release` environment.
+# * Every action is pinned to a full commit hash; expressions are passed to scripts through env, never inline.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+
+jobs:
+  # ---------------------------------------------------------------------------------------------------------------
+  # Checks (no secrets)
+  # ---------------------------------------------------------------------------------------------------------------
+  version:
+    name: Version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      prerelease: ${{ steps.v.outputs.prerelease }}
+      npm-tag: ${{ steps.v.outputs.npm_tag }}
+      image-tags: ${{ steps.v.outputs.image_tags }}
+      publish: ${{ steps.v.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: v
+        name: Check the version and the tag
+        run: |
+          set -euo pipefail
+          props=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
+          node=$(node -p "require('./server/node/package.json').version")
+          java=$(sed -n '0,/<version>/s:.*<version>\(.*\)</version>.*:\1:p' server/java/pom.xml)
+          echo "Directory.Build.props: $props   package.json: $node   pom.xml: $java"
+          if [ "$props" != "$node" ] || [ "$props" != "$java" ]; then
+            echo "::error::The version differs between Directory.Build.props, server/node/package.json and server/java/pom.xml"
+            exit 1
+          fi
+          if ! [[ "$props" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::'$props' is not a version of the form 1.2.3 or 1.2.3-preview.4"
+            exit 1
+          fi
+          major=${BASH_REMATCH[1]} minor=${BASH_REMATCH[2]} suffix=${BASH_REMATCH[4]}
+
+          publish=false
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF_TYPE" = tag ]; then
+            if [ "$GITHUB_REF_NAME" != "v$props" ]; then
+              echo "::error::Tag $GITHUB_REF_NAME does not match the version in the source (v$props)"
+              exit 1
+            fi
+            if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+              echo "::error::Tag $GITHUB_REF_NAME points at a commit that is not on main"
+              exit 1
+            fi
+            publish=true
+          else
+            echo "::notice::Dry run: everything is tested and built, nothing is published"
+          fi
+
+          if [ -n "$suffix" ]; then
+            prerelease=true npm_tag=preview image_tags="$props preview"
+          else
+            prerelease=false npm_tag=latest image_tags="$props $major.$minor $major latest"
+          fi
+          {
+            echo "version=$props"
+            echo "prerelease=$prerelease"
+            echo "npm_tag=$npm_tag"
+            echo "image_tags=$image_tags"
+            echo "publish=$publish"
+          } >> "$GITHUB_OUTPUT"
+          echo "### DbProxy $props" >> "$GITHUB_STEP_SUMMARY"
+          echo "pre-release: $prerelease, npm dist-tag: $npm_tag, image tags: $image_tags, publish: $publish" >> "$GITHUB_STEP_SUMMARY"
+
+  tests:
+    name: Tests
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  # ---------------------------------------------------------------------------------------------------------------
+  # Builds (no secrets): each job uploads the finished files as a workflow artifact
+  # ---------------------------------------------------------------------------------------------------------------
+  build-dotnet:
+    name: Build .NET packages and server downloads
+    needs: version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Pack DbProxy-NT and DbProxy-NT.Server
+        run: |
+          dotnet pack client/dotnet/src/DbProxy.Client -c Release -o out/nuget
+          dotnet pack server/aspnet/src/DbProxy.Server -c Release -o out/nuget
+          ls -l out/nuget
+      - name: Publish the standalone ASP.NET Core server
+        run: |
+          set -euo pipefail
+          host=server/aspnet/src/DbProxy.Server.Host
+          mkdir -p out/downloads
+          for rid in linux-x64 linux-arm64 win-x64; do
+            dir="out/publish/dbproxy-aspnet-$VERSION-$rid"
+            dotnet publish "$host" -c Release -r "$rid" --self-contained -o "$dir"
+            cp LICENSE THIRD-PARTY-NOTICES.md "$dir/"
+            if [ "$rid" = win-x64 ]; then
+              (cd out/publish && zip -qr "../downloads/dbproxy-aspnet-$VERSION-$rid.zip" "dbproxy-aspnet-$VERSION-$rid")
+            else
+              tar -C out/publish -czf "out/downloads/dbproxy-aspnet-$VERSION-$rid.tar.gz" "dbproxy-aspnet-$VERSION-$rid"
+            fi
+          done
+          dir="out/publish/dbproxy-aspnet-$VERSION-portable"
+          dotnet publish "$host" -c Release -p:UseAppHost=false -o "$dir"
+          cp LICENSE THIRD-PARTY-NOTICES.md "$dir/"
+          (cd out/publish && zip -qr "../downloads/dbproxy-aspnet-$VERSION-portable.zip" "dbproxy-aspnet-$VERSION-portable")
+          ls -l out/downloads
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nuget
+          path: out/nuget/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: downloads-aspnet
+          path: out/downloads/
+          if-no-files-found: error
+
+  build-java:
+    name: Build Java artifacts
+    needs: version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Build jar, sources, javadoc and standalone jar (unsigned; signing happens in the publish job)
+        run: mvn -B -f server/java/pom.xml -P release package -DskipTests -Dgpg.skip=true
+      - name: Lay out the Maven Central bundle
+        run: |
+          set -euo pipefail
+          t=server/java/target
+          dir="out/maven/com/iceteagroup/dbproxy-server/$VERSION"
+          mkdir -p "$dir" out/downloads
+          cp server/java/pom.xml "$dir/dbproxy-server-$VERSION.pom"
+          for c in "" -sources -javadoc -standalone; do
+            cp "$t/dbproxy-server-$VERSION$c.jar" "$dir/"
+          done
+          cp "$t/dbproxy-server-$VERSION-standalone.jar" out/downloads/
+          ls -l "$dir"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: maven
+          path: out/maven/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: downloads-java
+          path: out/downloads/
+          if-no-files-found: error
+
+  build-node:
+    name: Build npm package
+    needs: version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: npm pack
+        working-directory: server/node
+        run: |
+          mkdir -p ../../out/npm
+          npm pack --pack-destination ../../out/npm
+          ls -l ../../out/npm
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm
+          path: out/npm/
+          if-no-files-found: error
+
+  build-images:
+    name: Build image (${{ matrix.image }})
+    needs: version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: dbproxy-aspnet
+            context: .
+            dockerfile: server/aspnet/Dockerfile
+            title: DbProxy server (ASP.NET Core)
+          - image: dbproxy-node
+            context: .
+            dockerfile: server/node/Dockerfile
+            title: DbProxy server (Node.js)
+          - image: dbproxy-java
+            context: server/java
+            dockerfile: server/java/Dockerfile
+            title: DbProxy server (Java)
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      IMAGE: ${{ matrix.image }}
+      CONTEXT: ${{ matrix.context }}
+      DOCKERFILE: ${{ matrix.dockerfile }}
+      TITLE: ${{ matrix.title }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        with:
+          platforms: arm64
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build linux/amd64 and linux/arm64 into an OCI archive
+        run: |
+          set -euo pipefail
+          src="https://github.com/$GITHUB_REPOSITORY"
+          mkdir -p out/images
+          docker buildx build "$CONTEXT" -f "$DOCKERFILE" \
+            --platform linux/amd64,linux/arm64 \
+            --label "org.opencontainers.image.title=$TITLE" \
+            --label "org.opencontainers.image.source=$src" \
+            --label "org.opencontainers.image.version=$VERSION" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.licenses=MIT" \
+            --annotation "index:org.opencontainers.image.title=$TITLE" \
+            --annotation "index:org.opencontainers.image.description=$TITLE $VERSION, see $src" \
+            --annotation "index:org.opencontainers.image.source=$src" \
+            --annotation "index:org.opencontainers.image.version=$VERSION" \
+            --annotation "index:org.opencontainers.image.revision=$GITHUB_SHA" \
+            --annotation "index:org.opencontainers.image.licenses=MIT" \
+            --output "type=oci,dest=out/images/$IMAGE.tar"
+          ls -l out/images
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image-${{ matrix.image }}
+          path: out/images/
+          if-no-files-found: error
+          retention-days: 7
+
+  # ---------------------------------------------------------------------------------------------------------------
+  # Publishing: tag pushes only, after every test and build passed, behind the `release` environment's approval.
+  # These jobs do not check out the repository and run no build: they download the files built above and upload them.
+  # ---------------------------------------------------------------------------------------------------------------
+  publish-nuget:
+    name: Publish to nuget.org
+    needs: [version, tests, build-dotnet, build-java, build-node, build-images]
+    if: needs.version.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: release
+      url: https://www.nuget.org/packages/DbProxy-NT
+    permissions:
+      id-token: write # trusted publishing: a short-lived nuget.org key in exchange for the workflow's OIDC token
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nuget
+          path: nuget
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Check the nuget.org user name
+        env:
+          NUGET_USER: ${{ vars.NUGET_USER }}
+        run: |
+          if [ -z "$NUGET_USER" ]; then
+            echo "::error::Set the variable NUGET_USER (nuget.org user name of the trusted publishing policy) in the release environment"
+            exit 1
+          fi
+      - id: login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - name: Push (symbols are pushed with their packages; versions already on nuget.org are skipped)
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push "nuget/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+  publish-npm:
+    name: Publish to npmjs.com
+    needs: [version, tests, build-dotnet, build-java, build-node, build-images]
+    if: needs.version.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: release
+      url: https://www.npmjs.com/package/dbproxy-server
+    permissions:
+      id-token: write # trusted publishing and provenance
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      NPM_TAG: ${{ needs.version.outputs.npm-tag }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm
+          path: npm
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24 # trusted publishing needs npm 11.5.1 or later
+          registry-url: https://registry.npmjs.org
+      - name: Publish
+        env:
+          # Only for the very first release (npm configures trusted publishing on existing packages only); remove the
+          # secret afterwards and the CLI authenticates with the workflow's OIDC token instead.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          npm_version=$(npm --version)
+          if [ "$(printf '%s\n' 11.5.1 "$npm_version" | sort -V | head -1)" != 11.5.1 ]; then
+            echo "::error::npm $npm_version is too old for trusted publishing (needs 11.5.1)"
+            exit 1
+          fi
+          if [ "$(npm view "dbproxy-server@$VERSION" version 2>/dev/null || true)" = "$VERSION" ]; then
+            echo "::notice::dbproxy-server@$VERSION is already on npmjs.com"
+            exit 0
+          fi
+          npm publish "npm/dbproxy-server-$VERSION.tgz" --tag "$NPM_TAG" --access public --provenance
+
+  publish-maven:
+    name: Upload to Maven Central
+    needs: [version, tests, build-dotnet, build-java, build-node, build-images]
+    if: needs.version.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment:
+      name: release
+      url: https://central.sonatype.com/publishing/deployments
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: maven
+          path: maven
+      - name: Sign and checksum
+        env:
+          MAVEN_GPG_PRIVATE_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          mkdir -m 700 -p "$GNUPGHOME"
+          printf '%s\n' "$MAVEN_GPG_PRIVATE_KEY" | gpg --batch --quiet --import
+          dir="maven/com/iceteagroup/dbproxy-server/$VERSION"
+          for f in "$dir"/*; do
+            printf '%s' "$MAVEN_GPG_PASSPHRASE" | \
+              gpg --batch --yes --quiet --pinentry-mode loopback --passphrase-fd 0 --armor --detach-sign "$f"
+            gpg --batch --quiet --verify "$f.asc" "$f"
+            md5sum "$f" | cut -d' ' -f1 > "$f.md5"
+            sha1sum "$f" | cut -d' ' -f1 > "$f.sha1"
+          done
+          rm -rf "$GNUPGHOME"
+          (cd maven && zip -qr ../bundle.zip com)
+          unzip -l bundle.zip
+      - name: Upload; the deployment then waits in the Central Portal for a person to press Publish
+        env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+        run: |
+          set -euo pipefail
+          token=$(printf '%s:%s' "$MAVEN_CENTRAL_USERNAME" "$MAVEN_CENTRAL_PASSWORD" | base64 -w0)
+          echo "::add-mask::$token"
+          header="$RUNNER_TEMP/central-auth"
+          printf 'Authorization: Bearer %s\n' "$token" > "$header"
+          api=https://central.sonatype.com/api/v1/publisher
+          id=$(curl -fsS -X POST -H "@$header" -F "bundle=@bundle.zip" \
+            "$api/upload?publishingType=USER_MANAGED&name=dbproxy-server-$VERSION")
+          echo "Deployment $id"
+          for _ in $(seq 1 90); do
+            state=$(curl -fsS -X POST -H "@$header" "$api/status?id=$id" | jq -r .deploymentState)
+            echo "state: $state"
+            case "$state" in
+              VALIDATED|PUBLISHING|PUBLISHED) break ;;
+              FAILED) curl -fsS -X POST -H "@$header" "$api/status?id=$id" | jq .errors; rm -f "$header"; exit 1 ;;
+            esac
+            sleep 10
+          done
+          rm -f "$header"
+          if [ "$state" != VALIDATED ] && [ "$state" != PUBLISHING ] && [ "$state" != PUBLISHED ]; then
+            echo "::error::The deployment was not validated in time; check the Central Portal"
+            exit 1
+          fi
+          echo "::notice::Validated. Open central.sonatype.com -> Deployments -> dbproxy-server-$VERSION and press Publish."
+
+  publish-images:
+    name: Publish images to ghcr.io
+    needs: [version, tests, build-dotnet, build-java, build-node, build-images]
+    if: needs.version.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment:
+      name: release
+      url: https://github.com/orgs/${{ github.repository_owner }}/packages
+    permissions:
+      packages: write
+    env:
+      IMAGE_TAGS: ${{ needs.version.outputs.image-tags }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: image-*
+          path: images
+          merge-multiple: true
+      - name: Push with every tag
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          owner=$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
+          printf '%s' "$GITHUB_TOKEN" | skopeo login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          for archive in images/*.tar; do
+            image=$(basename "$archive" .tar)
+            for tag in $IMAGE_TAGS; do
+              echo "ghcr.io/$owner/$image:$tag"
+              skopeo copy --all --retry-times 3 "oci-archive:$archive" "docker://ghcr.io/$owner/$image:$tag"
+            done
+          done
+          skopeo logout ghcr.io
+
+  github-release:
+    name: GitHub Release
+    needs: [version, publish-nuget, publish-npm, publish-maven, publish-images]
+    if: needs.version.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # No environment of its own (that would ask for a second approval): it only runs after the approved publish jobs
+    # succeeded, and its only power is the repository's own GITHUB_TOKEN with contents: write.
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      PRERELEASE: ${{ needs.version.outputs.prerelease }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: downloads-*
+          path: files
+          merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nuget
+          path: files
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm
+          path: files
+      - name: Create the release (or update its files when re-run)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ls -l files
+          tag="v$VERSION"
+          flags=()
+          [ "$PRERELEASE" = true ] && flags+=(--prerelease) || flags+=(--latest)
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" files/* --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$tag" files/* --repo "$GITHUB_REPOSITORY" --verify-tag --title "DbProxy $VERSION" \
+              --generate-notes "${flags[@]}"
+          fi

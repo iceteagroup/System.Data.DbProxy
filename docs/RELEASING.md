@@ -1,6 +1,8 @@
 # Releasing DbProxy
 
-One version number for everything; one workflow (`.github/workflows/release.yml`) that tests, builds and publishes.
+One version number for everything; one workflow ([`.github/workflows/release.yml`](../.github/workflows/release.yml))
+that tests, builds and publishes. Pull requests and pushes to `main` run [`ci.yml`](../.github/workflows/ci.yml) (unit
+tests and the conformance suite against the three servers); the release workflow runs the same tests first.
 
 ## What a release publishes
 
@@ -8,51 +10,94 @@ One version number for everything; one workflow (`.github/workflows/release.yml`
 |---|---|---|
 | ADO.NET provider (desktop, mobile, browser) | nuget.org | `DbProxy-NT` (+ symbols `.snupkg`) |
 | ASP.NET Core service (library) | nuget.org | `DbProxy-NT.Server` (+ symbols) |
-| Node.js server (library + `dbproxy-server` command) | npmjs.com | `dbproxy-server` |
+| Node.js server (library + `dbproxy-server` command) | npmjs.com | `dbproxy-server` (with provenance) |
 | Java server (library + standalone jar) | Maven Central | `com.iceteagroup:dbproxy-server` (classifier `standalone` for the jar) |
-| Ready-to-run servers | GitHub Container Registry | `ghcr.io/iceteagroup/dbproxy-aspnet`, `dbproxy-node`, `dbproxy-java` (tags `<version>` and `preview`; linux/amd64 and linux/arm64) |
-| Downloads | GitHub Release (marked pre-release) | ASP.NET Core server self-contained for Linux x64/arm64 and Windows x64, a portable build for any OS with the .NET 10 runtime (`dotnet DbProxy.Server.Host.dll`, also macOS), the Java standalone jar, the `.nupkg` and `.tgz` files |
+| Ready-to-run servers | GitHub Container Registry | `ghcr.io/iceteagroup/dbproxy-aspnet`, `dbproxy-node`, `dbproxy-java` (linux/amd64 and linux/arm64) |
+| Downloads | GitHub Release | ASP.NET Core server self-contained for Linux x64/arm64 and Windows x64, a portable build for any OS with the .NET 10 runtime (`dotnet DbProxy.Server.Host.dll`, also macOS), the Java standalone jar, the `.nupkg` and `.tgz` files |
 
 The Java standalone jar and the `dbproxy-java` image do **not** contain MariaDB Connector/J (LGPL-2.1); MySQL/MariaDB
 users add it themselves (docs/SERVER-JAVA.md). Maven users get it as a normal dependency from Maven Central.
 
+### Preview or release: decided by the version
+
+| | `1.2.0-preview.3` (tag `v1.2.0-preview.3`) | `1.2.0` (tag `v1.2.0`) |
+|---|---|---|
+| nuget.org | pre-release (automatic for versions with a suffix) | stable |
+| npmjs.com | dist-tag `preview` | dist-tag `latest` |
+| Maven Central | version `1.2.0-preview.3` | version `1.2.0` |
+| Container images | tags `1.2.0-preview.3`, `preview` | tags `1.2.0`, `1.2`, `1`, `latest` |
+| GitHub Release | marked pre-release | marked latest release |
+
+npm always points `latest` at the first version ever published, so until the first stable release `latest` is the
+first preview.
+
+## Why forks cannot publish
+
+* The workflow starts only on a pushed `v*` tag or a manual *Run workflow*; both need write access to this repository,
+  and a ruleset limits `v*` tags to admins. A fork can run the workflow in its own copy, but it has none of the
+  secrets, its token cannot write to `iceteagroup` packages, and the registries only accept the owners' credentials.
+* The tag must match the version in the source and point at a commit on `main`.
+* Pull requests (including from forks) run `ci.yml` with plain `pull_request`: read-only token, no secrets.
+* Tests and builds run without secrets and hand over finished files. Each registry has its own small publish job in
+  the `release` environment: it waits for a reviewer's approval, runs only for `v*` tags, does not check out or build
+  anything, and receives only its own credential.
+* nuget.org and npmjs.com use **trusted publishing** (the workflow's OIDC token is exchanged for a short-lived
+  credential; nothing is stored). Maven Central has no trusted publishing: its token and signing key are secrets of the
+  `release` environment, visible to the Maven publish job only.
+* Every action is pinned to a full commit hash.
+
 ## One-time setup
 
-Do these once, after the repository has moved to `github.com/iceteagroup` and is public.
+### GitHub (repository and organization settings)
 
-### GitHub (repository settings)
+1. **Environment `release`** — Settings → Environments → New environment `release`:
+   * *Required reviewers*: the people who may approve a release (one approval publishes everything). Leave *Prevent
+     self-review* off while there is a single reviewer, otherwise nobody can approve.
+   * *Deployment branches and tags* → *Selected branches and tags* → add the **tag** rule `v*` (and no branch).
+   * *Environment secrets* and *variables*: see the registries below.
+2. **Rulesets** — Settings → Rules → Rulesets:
+   * Tag ruleset, target `v*`: restrict creations, updates and deletions; bypass list: *Repository admin* only.
+   * Branch ruleset, target `main`: require a pull request and the CI status checks; block force pushes.
+3. **Actions** — Settings → Actions → General:
+   * *Fork pull request workflows from outside collaborators*: require approval for **all** outside collaborators.
+   * *Workflow permissions*: *Read repository contents and packages permissions*; untick *Allow GitHub Actions to create
+     and approve pull requests*.
+4. **Organization** — require two-factor authentication for members; allow public packages
+   (Organization settings → Packages).
+5. **Private vulnerability reporting** — Settings → Code security → enable it (used by SECURITY.md).
 
-1. **Environment `release`** — Settings → Environments → New environment `release` → add yourself (and others) as
-   *Required reviewers*. Publishing then waits for an approval click after all tests pass.
-2. **Secrets** — Settings → Environments → `release` → Environment secrets: add the six secrets below.
-3. **Private vulnerability reporting** — Settings → Code security → enable *Private vulnerability reporting* (used by
-   SECURITY.md).
+### nuget.org → trusted publishing, variable `NUGET_USER`
 
-### nuget.org → `NUGET_API_KEY`
-
-1. Sign in at nuget.org, create the organization **IceTeaGroup** (your account → Add new organization).
-2. Account → API Keys → Create: owner *IceTeaGroup*, scope *Push new packages and package versions*, glob pattern
-   `DbProxy-NT*`. Copy the key into the secret `NUGET_API_KEY`. nuget.org makes the owner of the key the owner of
-   the packages (a package itself carries no owner), so the key must belong to **IceTeaGroup**, not to another
-   account (for example wisej).
-3. Reserve the prefix: ask nuget.org (Contact support → "ID prefix reservation") for `DbProxy-NT` owned by IceTeaGroup.
+1. Organization **IceTeaGroup** on nuget.org owns the packages (done).
+2. Your account → *Trusted Publishing* → *Create*: package owner **IceTeaGroup**, repository owner `iceteagroup`,
+   repository `System.Data.DbProxy`, workflow file `release.yml`, environment `release`.
+3. GitHub → environment `release` → *Environment variables*: `NUGET_USER` = the nuget.org **user name** (not the
+   organization) that created the policy; it is shown in the address of your profile page
+   (`nuget.org/profiles/<user name>`). It is not a secret.
+4. Reserve the prefix: nuget.org → Contact support → "ID prefix reservation" for `DbProxy-NT` owned by IceTeaGroup.
    Reserved packages get the verified check mark and nobody else can publish `DbProxy-NT.*`.
 
-### npmjs.com → `NPM_TOKEN`
+No API key is stored anywhere.
 
-1. Create or use an npm account for the company (enable two-factor authentication).
-2. Access Tokens → Generate New Token → *Granular*: permission *Read and write*, packages *All packages* for the first
-   release (the package does not exist yet); after the first release, restrict it to `dbproxy-server`. Copy it into
-   the secret `NPM_TOKEN`.
-3. The first release creates the package `dbproxy-server` and publishes it with provenance (a link back to the
-   GitHub workflow run that built it).
+### npmjs.com → trusted publishing (temporary secret `NPM_TOKEN` for the first release)
 
-### Maven Central → `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_GPG_PRIVATE_KEY`, `MAVEN_GPG_PASSPHRASE`
+1. A company npm account with two-factor authentication; optionally a free organization `iceteagroup` so that more
+   than one person can maintain the package and nobody else takes the `@iceteagroup` scope.
+2. npm configures trusted publishing only on a package that exists, so the **first** release needs a token: Access
+   Tokens → Generate New Token → *Granular*, permission *Read and write*, all packages, expiry **7 days**. Put it in
+   environment `release` → *Environment secrets* → `NPM_TOKEN`.
+3. After the first release: npmjs.com → `dbproxy-server` → Settings → *Trusted publisher* → GitHub Actions: organization
+   `iceteagroup`, repository `System.Data.DbProxy`, workflow `release.yml`, environment `release`. Then, on the same
+   page, *Publishing access* → *Require two-factor authentication and disallow tokens*. Finally delete the secret
+   `NPM_TOKEN` in GitHub and revoke the token on npmjs.com; later releases authenticate with OIDC only.
+
+### Maven Central → secrets `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_GPG_PRIVATE_KEY`, `MAVEN_GPG_PASSPHRASE`
 
 1. Sign in at central.sonatype.com → Namespaces → Add namespace `com.iceteagroup`. Central shows a verification key:
    add it as a DNS **TXT record** on `iceteagroup.com`, then press *Verify*.
-2. Account → Generate User Token: its two parts go into `MAVEN_CENTRAL_USERNAME` and `MAVEN_CENTRAL_PASSWORD`.
-3. A signing key (Central requires signed files):
+2. Account → Generate User Token: its two parts go into `MAVEN_CENTRAL_USERNAME` and `MAVEN_CENTRAL_PASSWORD`
+   (environment `release` → *Environment secrets*).
+3. A signing key used only for releases (Central requires signed files):
 
    ```bash
    gpg --quick-generate-key "Ice Tea Group LLC <support@iceteagroup.com>" rsa4096 sign 3y
@@ -63,11 +108,14 @@ Do these once, after the repository has moved to `github.com/iceteagroup` and is
 
    The passphrase you chose goes into `MAVEN_GPG_PASSPHRASE`. Keep a backup of the key outside GitHub.
 
-### GitHub Container Registry
+The workflow signs the files, uploads the bundle and waits until Central has validated it; the final *Publish* is
+pressed by a person in the portal, because a version on Maven Central can never be removed.
 
-Nothing to create: the workflow logs in with its own token. After the **first** release, open each of the three
+### GitHub Container Registry and GitHub Releases
+
+Nothing to create: these jobs use the workflow's own token. After the **first** release, open each of the three
 packages under github.com/orgs/iceteagroup/packages → Package settings → *Change visibility* → Public (new
-organization packages start private), and check that the organization allows public packages.
+organization packages start private) and check that each shows this repository as its source.
 
 ## Releasing a version
 
@@ -76,34 +124,34 @@ organization packages start private), and check that the organization allows pub
    * `server/node/package.json` → `"version"`
    * `server/java/pom.xml` → `<version>` (`mvn -f server/java versions:set -DnewVersion=1.0.0-preview.2 -DgenerateBackupPoms=false`)
 
-   Commit and push to `main`.
-2. **Dry run (optional)** — Actions → Release → *Run workflow* with *publish* unticked: runs every test and builds
-   every package; the files are attached to the run as the artifact `release-files`.
-3. **Release** — tag the commit and push the tag:
+   Merge it into `main`.
+2. **Dry run (optional)** — Actions → Release → *Run workflow*: runs every test and every build and stops; nothing is
+   published by a manual run. The built files are attached to the run.
+3. **Release** — tag the commit on `main` and push the tag:
 
    ```bash
-   git tag v1.0.0-preview.1
-   git push origin v1.0.0-preview.1
+   git tag v1.0.0-preview.2
+   git push origin v1.0.0-preview.2
    ```
 
    The workflow runs all unit tests and the conformance suite against the three servers on PostgreSQL, SQL Server,
-   MariaDB and SQLite, builds everything, then waits for an approval of the `release` environment and publishes.
-4. **Finish Maven Central** — central.sonatype.com → Deployments → the new deployment → *Publish* (the workflow
-   uploads and validates it but leaves the final step to a person).
+   MariaDB and SQLite, builds everything, then the publish jobs wait for the `release` environment: open the run →
+   *Review deployments* → tick `release` → *Approve and deploy*. That one approval releases the four publish jobs;
+   the GitHub Release is created after they succeed.
+4. **Finish Maven Central** — central.sonatype.com → Deployments → `dbproxy-server-<version>` → *Publish*.
 5. **Check** — nuget.org shows new versions after validation (about 15–30 minutes); npm and the container images are
    immediate; Maven Central search can take hours.
 
-If a step fails part-way, fix the cause and re-run the failed job: NuGet, npm, the images and the GitHub release skip
-or overwrite what is already published; a failed Maven Central deployment should be dropped in the portal first.
-
-Versions while in preview: `1.0.0-preview.N`. Container images are tagged with the version and `preview`; npm uses
-the `latest` tag (all versions are previews for now), NuGet marks the packages as pre-release automatically.
+If a publish job fails, fix the cause and re-run the failed job: NuGet and npm skip versions that are already there,
+images are pushed again, and the GitHub Release job replaces its files. A failed Maven Central deployment should be
+dropped in the portal before re-running.
 
 ## Not verified yet
 
-* The workflow itself has not run: it was written outside GitHub. Every command in it was run here (database
-  containers, unit tests, the three conformance runs, packing, the self-contained and portable builds, the version
-  check), but expect the first run to need small fixes.
-* Container images: the ASP.NET Core and Node.js images were built and passed the conformance suite on linux/amd64;
-  the Java image was built and started; linux/arm64 images were not built here.
-* Publishing to nuget.org, npm, Maven Central and ghcr.io (no credentials here, by design).
+* The workflows have not run on GitHub yet. Run here: every unit test, the conformance suite for the three servers
+  (SQLite, PostgreSQL 16 and SQL Server 2022; MariaDB could not be pulled in this environment), the version and tag
+  checks, NuGet and npm packing, the self-contained/portable server builds (the Linux x64 build was started), the
+  Maven bundle layout with signing and checksums (with a throwaway key), and the multi-platform OCI image export.
+  Expect the first run to need small fixes.
+* Not run here: the three Dockerfiles end to end (no access to Docker Hub or nuget.org from inside a container
+  here), and the uploads themselves (no credentials here, by design).
