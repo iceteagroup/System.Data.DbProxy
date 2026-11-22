@@ -1,0 +1,4 @@
+duplicate in tx -> DbException code=-2147467259 sqlstate=- number=19 transient=False msg="SQLite Error 19: 'UNIQUE constraint failed: conf_err2.id'."
+statement after error in tx = System.Int64:1
+commit after error -> ok
+count = System.Int64:1

@@ -1,0 +1,49 @@
+fill = System.Int32:3
+pk=
+Table.id: System.Int64 null=True auto=False max=-1 unique=False ro=False
+Table.name: System.String null=True auto=False max=-1 unique=False ro=False
+Table.price: System.Double null=True auto=False max=-1 unique=False ro=False
+Table.added: System.String null=True auto=False max=-1 unique=False ro=False
+Table 'Table' columns=[id:System.Int64;name:System.String;price:System.Double;added:System.String;] rows=3
+    {id=System.Int64:1 | name=String:"one" | price=Double:1.1/3FF199999999999A | added=String:"2024-01-01 10:00:00"}
+    {id=System.Int64:2 | name=String:"two" | price=DBNull | added=DBNull}
+    {id=System.Int64:3 | name=String:"three" | price=Double:3.3/400A666666666666 | added=String:"2024-03-03 03:03:03"}
+pk=
+Table1.n: System.Int64 null=True auto=False max=-1 unique=False ro=False
+Table 'Table1' columns=[n:System.Int64;] rows=1
+    {n=System.Int64:3}
+fill with key = System.Int32:3
+pk=
+items.id: System.Int64 null=True auto=False max=-1 unique=True ro=False
+items.name: System.String null=False auto=False max=-1 unique=False ro=False
+items.price: System.Double null=True auto=False max=-1 unique=False ro=False
+items.added: System.String null=True auto=False max=-1 unique=False ro=False
+Table 'items' columns=[id:System.Int64;name:System.String;price:System.Double;added:System.String;] rows=3
+    {id=System.Int64:1 | name=String:"one" | price=Double:1.1/3FF199999999999A | added=String:"2024-01-01 10:00:00"}
+    {id=System.Int64:2 | name=String:"two" | price=DBNull | added=DBNull}
+    {id=System.Int64:3 | name=String:"three" | price=Double:3.3/400A666666666666 | added=String:"2024-03-03 03:03:03"}
+fill schema = System.Int32:1
+pk=
+items.id: System.Int64 null=True auto=False max=-1 unique=True ro=False
+items.name: System.String null=False auto=False max=-1 unique=False ro=False
+items.price: System.Double null=True auto=False max=-1 unique=False ro=False
+items.added: System.String null=True auto=False max=-1 unique=False ro=False
+Table 'items' columns=[id:System.Int64;name:System.String;price:System.Double;added:System.String;] rows=0
+fill paged = System.Int32:1
+pk=
+page.id: System.Int64 null=True auto=False max=-1 unique=True ro=False
+page.name: System.String null=False auto=False max=-1 unique=False ro=False
+page.price: System.Double null=True auto=False max=-1 unique=False ro=False
+page.added: System.String null=True auto=False max=-1 unique=False ro=False
+Table 'page' columns=[id:System.Int64;name:System.String;price:System.Double;added:System.String;] rows=1
+    {id=System.Int64:2 | name=String:"two" | price=DBNull | added=DBNull}
+DataTable.Load -> ok
+pk=
+conf_adapter.id: System.Int64 null=True auto=False max=-1 unique=True ro=False
+conf_adapter.name: System.String null=False auto=False max=-1 unique=False ro=False
+conf_adapter.price: System.Double null=True auto=False max=-1 unique=False ro=False
+conf_adapter.added: System.String null=True auto=False max=-1 unique=False ro=False
+Table 'conf_adapter' columns=[id:System.Int64;name:System.String;price:System.Double;added:System.String;] rows=3
+    {id=System.Int64:1 | name=String:"one" | price=Double:1.1/3FF199999999999A | added=String:"2024-01-01 10:00:00"}
+    {id=System.Int64:2 | name=String:"two" | price=DBNull | added=DBNull}
+    {id=System.Int64:3 | name=String:"three" | price=Double:3.3/400A666666666666 | added=String:"2024-03-03 03:03:03"}

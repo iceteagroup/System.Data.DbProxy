@@ -1,0 +1,13 @@
+initial state = System.Data.ConnectionState:Closed
+server version when closed: deviation:sqlite-version-before-open
+command on closed -> System.InvalidOperationException
+open state = System.Data.ConnectionState:Open
+server version = String:"3.53.4"
+database = String:"main"
+open twice = String:"opened"
+change connection string while open -> System.InvalidOperationException
+closed state = System.Data.ConnectionState:Closed
+close twice -> ok
+reopen ping = System.Int64:1
+disposed state = System.Data.ConnectionState:Closed
+events Closed->Open,Open->Closed,Closed->Open,Open->Closed

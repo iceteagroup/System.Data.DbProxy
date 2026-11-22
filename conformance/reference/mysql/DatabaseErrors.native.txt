@@ -1,0 +1,45 @@
+syntax -> DbException code=-2147467259 sqlstate=42000 number=1064 transient=False msg="You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'SELEC 1' at line 1"
+syntax details: 
+unknown table -> DbException code=-2147467259 sqlstate=42S02 number=1146 transient=False msg="Table 'dbproxy_test.conf_nosuch' doesn't exist"
+unknown table details: 
+unknown column -> DbException code=-2147467259 sqlstate=42S22 number=1054 transient=False msg="Unknown column 'nosuch' in 'SELECT'"
+unknown column details: 
+duplicate key -> DbException code=-2147467259 sqlstate=23000 number=1062 transient=False msg="Duplicate entry '1' for key 'PRIMARY'"
+duplicate key details: 
+unique -> DbException code=-2147467259 sqlstate=23000 number=1062 transient=False msg="Duplicate entry 'a' for key 'code'"
+unique details: 
+not null -> DbException code=-2147467259 sqlstate=23000 number=1048 transient=False msg="Column 'code' cannot be null"
+not null details: 
+divide by zero result 0: fields=1 visible=1 hasRows=True
+divide by zero result 0 col 0 name = String:"1 DIV 0"
+divide by zero result 0 col 0 type = Type:System.Int32
+divide by zero result 0 col 0 dtn = String:"INT"
+divide by zero r0.0.0 = DBNull
+divide by zero r0.0.0 isnull = Boolean:True
+divide by zero r0.0.0 type = Type:System.Int32
+divide by zero result 0: rows=1
+divide by zero results=1
+divide by zero -> no error
+conversion result 0: fields=1 visible=1 hasRows=True
+conversion result 0 col 0 name = String:"CAST('x' AS SIGNED)"
+conversion result 0 col 0 type = Type:System.Int32
+conversion result 0 col 0 dtn = String:"INT"
+conversion r0.0.0 = System.Int32:0
+conversion r0.0.0 isnull = Boolean:False
+conversion r0.0.0 type = Type:System.Int32
+conversion result 0: rows=1
+conversion results=1
+conversion -> no error
+custom -> DbException code=-2147467259 sqlstate=45042 number=5042 transient=False msg="custom failure"
+custom details: 
+error after first result result 0: fields=1 visible=1 hasRows=True
+error after first result result 0 col 0 name = String:"1"
+error after first result result 0 col 0 type = Type:System.Int32
+error after first result result 0 col 0 dtn = String:"INT"
+error after first result r0.0.0 = System.Int32:1
+error after first result r0.0.0 isnull = Boolean:False
+error after first result r0.0.0 type = Type:System.Int32
+error after first result result 0: rows=1
+error after first result -> DbException code=-2147467259 sqlstate=42S02 number=1146 transient=False msg="Table 'dbproxy_test.conf_nosuch' doesn't exist"
+error after first result details: 
+connection usable after errors = System.Int64:1

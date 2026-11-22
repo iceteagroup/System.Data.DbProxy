@@ -1,0 +1,10 @@
+names without prefix = System.Int32:3
+missing parameter -> DbException code=-2147467259 sqlstate=42703 number=0 transient=False msg="42703: column \"p\" does not exist\n\nPOSITION: 9"
+null (not DBNull) value -> System.InvalidOperationException
+marker inside literal = String:"@p"
+marker inside comment = System.Int32:5
+prepare untyped -> ok
+prepared 1 = System.Int32:1
+prepared 2 = System.Int32:2
+prepare typed -> ok
+prepared typed = System.Int32:3

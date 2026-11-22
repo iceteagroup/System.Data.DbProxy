@@ -1,0 +1,45 @@
+syntax -> DbException code=-2147467259 sqlstate=- number=1 transient=False msg="SQLite Error 1: 'near \"SELEC\": syntax error'."
+syntax details: ext=1
+unknown table -> DbException code=-2147467259 sqlstate=- number=1 transient=False msg="SQLite Error 1: 'no such table: conf_nosuch'."
+unknown table details: ext=1
+unknown column -> DbException code=-2147467259 sqlstate=- number=1 transient=False msg="SQLite Error 1: 'no such column: nosuch'."
+unknown column details: ext=1
+duplicate key -> DbException code=-2147467259 sqlstate=- number=19 transient=False msg="SQLite Error 19: 'UNIQUE constraint failed: conf_err.id'."
+duplicate key details: ext=1555
+unique -> DbException code=-2147467259 sqlstate=- number=19 transient=False msg="SQLite Error 19: 'UNIQUE constraint failed: conf_err.code'."
+unique details: ext=2067
+not null -> DbException code=-2147467259 sqlstate=- number=19 transient=False msg="SQLite Error 19: 'NOT NULL constraint failed: conf_err.code'."
+not null details: ext=1299
+divide by zero result 0: fields=1 visible=1 hasRows=True
+divide by zero result 0 col 0 name = String:"1/0"
+divide by zero result 0 col 0 type = Type:System.Byte[]
+divide by zero result 0 col 0 dtn = String:"BLOB"
+divide by zero r0.0.0 = DBNull
+divide by zero r0.0.0 isnull = Boolean:True
+divide by zero r0.0.0 type = Type:System.Byte[]
+divide by zero result 0: rows=1
+divide by zero results=1
+divide by zero -> no error
+conversion result 0: fields=1 visible=1 hasRows=True
+conversion result 0 col 0 name = String:"CAST('x' AS INTEGER)"
+conversion result 0 col 0 type = Type:System.Int64
+conversion result 0 col 0 dtn = String:"INTEGER"
+conversion r0.0.0 = System.Int64:0
+conversion r0.0.0 isnull = Boolean:False
+conversion r0.0.0 type = Type:System.Int64
+conversion result 0: rows=1
+conversion results=1
+conversion -> no error
+custom -> DbException code=-2147467259 sqlstate=- number=1 transient=False msg="SQLite Error 1: 'RAISE() may only be used within a trigger-program'."
+custom details: ext=1
+error after first result result 0: fields=1 visible=1 hasRows=True
+error after first result result 0 col 0 name = String:"1"
+error after first result result 0 col 0 type = Type:System.Int64
+error after first result result 0 col 0 dtn = String:"INTEGER"
+error after first result r0.0.0 = System.Int64:1
+error after first result r0.0.0 isnull = Boolean:False
+error after first result r0.0.0 type = Type:System.Int64
+error after first result result 0: rows=1
+error after first result -> DbException code=-2147467259 sqlstate=- number=1 transient=False msg="SQLite Error 1: 'no such table: conf_nosuch'."
+error after first result details: ext=1
+connection usable after errors = System.Int64:1

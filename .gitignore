@@ -1,0 +1,22 @@
+bin/
+obj/
+*.user
+.vs/
+node_modules/
+target/
+*.log
+TestResults/
+/artifacts/
+.idea/
+
+# conformance run outputs
+conformance/.build/
+conformance/results/
+
+# agent worktrees and local tool state
+.claude/
+__pycache__/
+
+# copied in by "npm pack" (server/node prepack), not kept in the package directory
+server/node/LICENSE
+server/node/THIRD-PARTY-NOTICES.md

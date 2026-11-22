@@ -1,0 +1,12 @@
+scalar 1 = System.Int32:1
+scalar 1::smallint = System.Int16:1
+scalar 1.5 = Decimal:1.5
+scalar 1.5::float8 = Double:1.5/3FF8000000000000
+scalar 'x' = String:"x"
+scalar NULL = DBNull
+scalar 'NaN'::numeric -> System.InvalidCastException
+scalar now() IS NOT NULL = Boolean:True
+scalar '2024-01-02'::date = DateOnly:738886
+scalar '{1,2}'::int[] = System.Int32[]{System.Int32:1,System.Int32:2}
+scalar 1e40::numeric -> System.OverflowException
+scalar no rows = null

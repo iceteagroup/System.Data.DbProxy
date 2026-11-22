@@ -1,0 +1,10 @@
+scalar 1 = System.Int32:1
+scalar CAST(1 AS tinyint) = System.Byte:1
+scalar 1.5 = Decimal:1.5
+scalar CAST(1.5 AS float) = Double:1.5/3FF8000000000000
+scalar 'x' = String:"x"
+scalar NULL = DBNull
+scalar CAST(12345678901234567890123456789012345678 AS decimal(38,0)) -> System.OverflowException
+scalar CAST('01:02:03' AS time) = TimeSpan:37230000000
+scalar CAST('2024-01-02' AS date) = DateTime:638397504000000000/Unspecified
+scalar no rows = null

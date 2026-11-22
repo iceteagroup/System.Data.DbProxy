@@ -1,0 +1,3 @@
+change database -> System.NotSupportedException
+database after change = String:"main"
+ping after change = System.Int64:1

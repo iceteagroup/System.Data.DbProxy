@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <AssemblyName>DbProxy.Client</AssemblyName>
+    <RootNamespace>System.Data.DbProxy</RootNamespace>
+    <PackageId>DbProxy-NT</PackageId>
+    <Description>ADO.NET provider (System.Data.DbProxy) that tunnels every database operation over HTTPS to a DbProxy service. Works on desktop, server and browser (WebAssembly) .NET.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>ado.net;database;proxy;webassembly;wasm;dbprovider</PackageTags>
+    <IsTrimmable>true</IsTrimmable>
+    <IsAotCompatible>true</IsAotCompatible>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+    <InternalsVisibleTo Include="DbProxy.Client.Tests" />
+    <InternalsVisibleTo Include="DbProxy.Conformance" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+</Project>

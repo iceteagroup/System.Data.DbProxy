@@ -1,0 +1,29 @@
+syntax -> DbException code=-2147467259 sqlstate=42601 number=0 transient=False msg="42601: syntax error at or near \"SELEC\"\n\nPOSITION: 1"
+syntax details: Severity=String:"ERROR"; MessageText=String:"syntax error at or near \"SELEC\""; Detail=null; Hint=null; Position=System.Int32:1; SchemaName=null; TableName=null; ColumnName=null; ConstraintName=null; Where=null
+unknown table -> DbException code=-2147467259 sqlstate=42P01 number=0 transient=False msg="42P01: relation \"conf_nosuch\" does not exist\n\nPOSITION: 15"
+unknown table details: Severity=String:"ERROR"; MessageText=String:"relation \"conf_nosuch\" does not exist"; Detail=null; Hint=null; Position=System.Int32:15; SchemaName=null; TableName=null; ColumnName=null; ConstraintName=null; Where=null
+unknown column -> DbException code=-2147467259 sqlstate=42703 number=0 transient=False msg="42703: column \"nosuch\" does not exist\n\nPOSITION: 8"
+unknown column details: Severity=String:"ERROR"; MessageText=String:"column \"nosuch\" does not exist"; Detail=null; Hint=null; Position=System.Int32:8; SchemaName=null; TableName=null; ColumnName=null; ConstraintName=null; Where=null
+duplicate key -> DbException code=-2147467259 sqlstate=23505 number=0 transient=False msg="23505: duplicate key value violates unique constraint \"conf_err_pkey\"\n\nDETAIL: Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information."
+duplicate key details: Severity=String:"ERROR"; MessageText=String:"duplicate key value violates unique constraint \"conf_err_pkey\""; Detail=String:"Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information."; Hint=null; Position=null; SchemaName=String:"public"; TableName=String:"conf_err"; ColumnName=null; ConstraintName=String:"conf_err_pkey"; Where=null
+unique -> DbException code=-2147467259 sqlstate=23505 number=0 transient=False msg="23505: duplicate key value violates unique constraint \"conf_err_code_key\"\n\nDETAIL: Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information."
+unique details: Severity=String:"ERROR"; MessageText=String:"duplicate key value violates unique constraint \"conf_err_code_key\""; Detail=String:"Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information."; Hint=null; Position=null; SchemaName=String:"public"; TableName=String:"conf_err"; ColumnName=null; ConstraintName=String:"conf_err_code_key"; Where=null
+not null -> DbException code=-2147467259 sqlstate=23502 number=0 transient=False msg="23502: null value in column \"code\" of relation \"conf_err\" violates not-null constraint\n\nDETAIL: Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information."
+not null details: Severity=String:"ERROR"; MessageText=String:"null value in column \"code\" of relation \"conf_err\" violates not-null constraint"; Detail=String:"Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information."; Hint=null; Position=null; SchemaName=String:"public"; TableName=String:"conf_err"; ColumnName=String:"code"; ConstraintName=null; Where=null
+divide by zero -> DbException code=-2147467259 sqlstate=22012 number=0 transient=False msg="22012: division by zero"
+divide by zero details: Severity=String:"ERROR"; MessageText=String:"division by zero"; Detail=null; Hint=null; Position=null; SchemaName=null; TableName=null; ColumnName=null; ConstraintName=null; Where=null
+conversion -> DbException code=-2147467259 sqlstate=22P02 number=0 transient=False msg="22P02: invalid input syntax for type integer: \"x\"\n\nPOSITION: 8"
+conversion details: Severity=String:"ERROR"; MessageText=String:"invalid input syntax for type integer: \"x\""; Detail=null; Hint=null; Position=System.Int32:8; SchemaName=null; TableName=null; ColumnName=null; ConstraintName=null; Where=null
+custom -> DbException code=-2147467259 sqlstate=P0042 number=0 transient=False msg="P0042: custom failure\n\nDETAIL: Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information."
+custom details: Severity=String:"ERROR"; MessageText=String:"custom failure"; Detail=String:"Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information."; Hint=String:"a hint"; Position=null; SchemaName=null; TableName=null; ColumnName=null; ConstraintName=null; Where=String:"PL/pgSQL function inline_code_block line 1 at RAISE"
+error after first result result 0: fields=1 visible=1 hasRows=True
+error after first result result 0 col 0 name = String:"?column?"
+error after first result result 0 col 0 type = Type:System.Int32
+error after first result result 0 col 0 dtn = String:"integer"
+error after first result r0.0.0 = System.Int32:1
+error after first result r0.0.0 isnull = Boolean:False
+error after first result r0.0.0 type = Type:System.Int32
+error after first result result 0: rows=1
+error after first result -> DbException code=-2147467259 sqlstate=42P01 number=0 transient=False msg="42P01: relation \"conf_nosuch\" does not exist\n\nPOSITION: 15"
+error after first result details: Severity=String:"ERROR"; MessageText=String:"relation \"conf_nosuch\" does not exist"; Detail=null; Hint=null; Position=System.Int32:15; SchemaName=null; TableName=null; ColumnName=null; ConstraintName=null; Where=null
+connection usable after errors = System.Int64:1

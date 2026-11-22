@@ -1,0 +1,9 @@
+supports savepoints = Boolean:True
+save s1 -> ok
+rollback s1 -> ok
+count after rollback to s1 = System.Int64:1
+save s2 -> ok
+release s2 -> ok
+rollback unknown savepoint -> DbException code=-2147467259 sqlstate=3B001 number=0 transient=False msg="3B001: savepoint \"nope\" does not exist"
+commit -> ok
+count after commit = System.Int64:0

@@ -1,0 +1,10 @@
+insert in tx = System.Int32:1
+count in tx = System.Int64:1
+tx isolation = System.Data.IsolationLevel:Serializable
+connection after rollback = String:"null"
+commit after rollback -> System.InvalidOperationException
+count after rollback = System.Int64:0
+count after commit = System.Int64:1
+count after dispose = System.Int64:1
+command without transaction while pending -> System.InvalidOperationException
+second BeginTransaction -> System.InvalidOperationException

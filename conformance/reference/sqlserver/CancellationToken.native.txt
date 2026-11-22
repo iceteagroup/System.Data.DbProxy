@@ -1,0 +1,5 @@
+token -> DbException code=-2146232060 sqlstate=- number=0 transient=False msg="A severe error occurred on the current command.  The results, if any, should be discarded.\nOperation cancelled by user."
+cancelled within 4s = Boolean:True
+state after token = System.Data.ConnectionState:Open
+usable after token = System.Int32:1
+already cancelled token -> OperationCanceledException

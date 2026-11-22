@@ -1,0 +1,23 @@
+set StoredProcedure -> ok
+proc nonquery = System.Int32:-1
+out b = System.Int32:42
+out c = String:"done"
+out b before close = System.Int32:42
+proc reader result 0: fields=2 visible=2 hasRows=True
+proc reader result 0 col 0 name = String:"b"
+proc reader result 0 col 0 type = Type:System.Int32
+proc reader result 0 col 0 dtn = String:"integer"
+proc reader result 0 col 1 name = String:"c"
+proc reader result 0 col 1 type = Type:System.String
+proc reader result 0 col 1 dtn = String:"text"
+proc reader r0.0.0 = System.Int32:42
+proc reader r0.0.0 isnull = Boolean:False
+proc reader r0.0.0 type = Type:System.Int32
+proc reader r0.0.1 = String:"done"
+proc reader r0.0.1 isnull = Boolean:False
+proc reader r0.0.1 type = Type:System.String
+proc reader result 0: rows=1
+proc reader results=1
+proc reader -> ok
+out b after close = System.Int32:42
+out c after close = String:"done"

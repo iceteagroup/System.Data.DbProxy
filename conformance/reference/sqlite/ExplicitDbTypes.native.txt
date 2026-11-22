@@ -1,0 +1,230 @@
+dbtype 0 AnsiString result 0: fields=1 visible=1 hasRows=True
+dbtype 0 AnsiString result 0 col 0 name = String:"@p"
+dbtype 0 AnsiString result 0 col 0 type = Type:System.String
+dbtype 0 AnsiString result 0 col 0 dtn = String:"TEXT"
+dbtype 0 AnsiString r0.0.0 = String:"ansi"
+dbtype 0 AnsiString r0.0.0 isnull = Boolean:False
+dbtype 0 AnsiString r0.0.0 type = Type:System.String
+dbtype 0 AnsiString result 0: rows=1
+dbtype 0 AnsiString results=1
+dbtype 0 AnsiString -> ok
+dbtype 1 String result 0: fields=1 visible=1 hasRows=True
+dbtype 1 String result 0 col 0 name = String:"@p"
+dbtype 1 String result 0 col 0 type = Type:System.String
+dbtype 1 String result 0 col 0 dtn = String:"TEXT"
+dbtype 1 String r0.0.0 = String:"unicode"
+dbtype 1 String r0.0.0 isnull = Boolean:False
+dbtype 1 String r0.0.0 type = Type:System.String
+dbtype 1 String result 0: rows=1
+dbtype 1 String results=1
+dbtype 1 String -> ok
+dbtype 2 StringFixedLength result 0: fields=1 visible=1 hasRows=True
+dbtype 2 StringFixedLength result 0 col 0 name = String:"@p"
+dbtype 2 StringFixedLength result 0 col 0 type = Type:System.String
+dbtype 2 StringFixedLength result 0 col 0 dtn = String:"TEXT"
+dbtype 2 StringFixedLength r0.0.0 = String:"fixed"
+dbtype 2 StringFixedLength r0.0.0 isnull = Boolean:False
+dbtype 2 StringFixedLength r0.0.0 type = Type:System.String
+dbtype 2 StringFixedLength result 0: rows=1
+dbtype 2 StringFixedLength results=1
+dbtype 2 StringFixedLength -> ok
+dbtype 3 AnsiStringFixedLength result 0: fields=1 visible=1 hasRows=True
+dbtype 3 AnsiStringFixedLength result 0 col 0 name = String:"@p"
+dbtype 3 AnsiStringFixedLength result 0 col 0 type = Type:System.String
+dbtype 3 AnsiStringFixedLength result 0 col 0 dtn = String:"TEXT"
+dbtype 3 AnsiStringFixedLength r0.0.0 = String:"afix"
+dbtype 3 AnsiStringFixedLength r0.0.0 isnull = Boolean:False
+dbtype 3 AnsiStringFixedLength r0.0.0 type = Type:System.String
+dbtype 3 AnsiStringFixedLength result 0: rows=1
+dbtype 3 AnsiStringFixedLength results=1
+dbtype 3 AnsiStringFixedLength -> ok
+dbtype 4 Int32 result 0: fields=1 visible=1 hasRows=True
+dbtype 4 Int32 result 0 col 0 name = String:"@p"
+dbtype 4 Int32 result 0 col 0 type = Type:System.Int64
+dbtype 4 Int32 result 0 col 0 dtn = String:"INTEGER"
+dbtype 4 Int32 r0.0.0 = System.Int64:5
+dbtype 4 Int32 r0.0.0 isnull = Boolean:False
+dbtype 4 Int32 r0.0.0 type = Type:System.Int64
+dbtype 4 Int32 result 0: rows=1
+dbtype 4 Int32 results=1
+dbtype 4 Int32 -> ok
+dbtype 5 Int64 result 0: fields=1 visible=1 hasRows=True
+dbtype 5 Int64 result 0 col 0 name = String:"@p"
+dbtype 5 Int64 result 0 col 0 type = Type:System.Int64
+dbtype 5 Int64 result 0 col 0 dtn = String:"INTEGER"
+dbtype 5 Int64 r0.0.0 = System.Int64:5
+dbtype 5 Int64 r0.0.0 isnull = Boolean:False
+dbtype 5 Int64 r0.0.0 type = Type:System.Int64
+dbtype 5 Int64 result 0: rows=1
+dbtype 5 Int64 results=1
+dbtype 5 Int64 -> ok
+dbtype 6 Int16 result 0: fields=1 visible=1 hasRows=True
+dbtype 6 Int16 result 0 col 0 name = String:"@p"
+dbtype 6 Int16 result 0 col 0 type = Type:System.Int64
+dbtype 6 Int16 result 0 col 0 dtn = String:"INTEGER"
+dbtype 6 Int16 r0.0.0 = System.Int64:5
+dbtype 6 Int16 r0.0.0 isnull = Boolean:False
+dbtype 6 Int16 r0.0.0 type = Type:System.Int64
+dbtype 6 Int16 result 0: rows=1
+dbtype 6 Int16 results=1
+dbtype 6 Int16 -> ok
+dbtype 7 Byte result 0: fields=1 visible=1 hasRows=True
+dbtype 7 Byte result 0 col 0 name = String:"@p"
+dbtype 7 Byte result 0 col 0 type = Type:System.Int64
+dbtype 7 Byte result 0 col 0 dtn = String:"INTEGER"
+dbtype 7 Byte r0.0.0 = System.Int64:5
+dbtype 7 Byte r0.0.0 isnull = Boolean:False
+dbtype 7 Byte r0.0.0 type = Type:System.Int64
+dbtype 7 Byte result 0: rows=1
+dbtype 7 Byte results=1
+dbtype 7 Byte -> ok
+dbtype 8 Boolean result 0: fields=1 visible=1 hasRows=True
+dbtype 8 Boolean result 0 col 0 name = String:"@p"
+dbtype 8 Boolean result 0 col 0 type = Type:System.Int64
+dbtype 8 Boolean result 0 col 0 dtn = String:"INTEGER"
+dbtype 8 Boolean r0.0.0 = System.Int64:0
+dbtype 8 Boolean r0.0.0 isnull = Boolean:False
+dbtype 8 Boolean r0.0.0 type = Type:System.Int64
+dbtype 8 Boolean result 0: rows=1
+dbtype 8 Boolean results=1
+dbtype 8 Boolean -> ok
+dbtype 9 Decimal result 0: fields=1 visible=1 hasRows=True
+dbtype 9 Decimal result 0 col 0 name = String:"@p"
+dbtype 9 Decimal result 0 col 0 type = Type:System.String
+dbtype 9 Decimal result 0 col 0 dtn = String:"TEXT"
+dbtype 9 Decimal r0.0.0 = String:"1.5"
+dbtype 9 Decimal r0.0.0 isnull = Boolean:False
+dbtype 9 Decimal r0.0.0 type = Type:System.String
+dbtype 9 Decimal result 0: rows=1
+dbtype 9 Decimal results=1
+dbtype 9 Decimal -> ok
+dbtype 10 Currency result 0: fields=1 visible=1 hasRows=True
+dbtype 10 Currency result 0 col 0 name = String:"@p"
+dbtype 10 Currency result 0 col 0 type = Type:System.String
+dbtype 10 Currency result 0 col 0 dtn = String:"TEXT"
+dbtype 10 Currency r0.0.0 = String:"1.5"
+dbtype 10 Currency r0.0.0 isnull = Boolean:False
+dbtype 10 Currency r0.0.0 type = Type:System.String
+dbtype 10 Currency result 0: rows=1
+dbtype 10 Currency results=1
+dbtype 10 Currency -> ok
+dbtype 11 Double result 0: fields=1 visible=1 hasRows=True
+dbtype 11 Double result 0 col 0 name = String:"@p"
+dbtype 11 Double result 0 col 0 type = Type:System.Double
+dbtype 11 Double result 0 col 0 dtn = String:"REAL"
+dbtype 11 Double r0.0.0 = Double:1.5/3FF8000000000000
+dbtype 11 Double r0.0.0 isnull = Boolean:False
+dbtype 11 Double r0.0.0 type = Type:System.Double
+dbtype 11 Double result 0: rows=1
+dbtype 11 Double results=1
+dbtype 11 Double -> ok
+dbtype 12 Single result 0: fields=1 visible=1 hasRows=True
+dbtype 12 Single result 0 col 0 name = String:"@p"
+dbtype 12 Single result 0 col 0 type = Type:System.Double
+dbtype 12 Single result 0 col 0 dtn = String:"REAL"
+dbtype 12 Single r0.0.0 = Double:1.5/3FF8000000000000
+dbtype 12 Single r0.0.0 isnull = Boolean:False
+dbtype 12 Single r0.0.0 type = Type:System.Double
+dbtype 12 Single result 0: rows=1
+dbtype 12 Single results=1
+dbtype 12 Single -> ok
+dbtype 13 Date result 0: fields=1 visible=1 hasRows=True
+dbtype 13 Date result 0 col 0 name = String:"@p"
+dbtype 13 Date result 0 col 0 type = Type:System.String
+dbtype 13 Date result 0 col 0 dtn = String:"TEXT"
+dbtype 13 Date r0.0.0 = String:"2024-01-02 00:00:00"
+dbtype 13 Date r0.0.0 isnull = Boolean:False
+dbtype 13 Date r0.0.0 type = Type:System.String
+dbtype 13 Date result 0: rows=1
+dbtype 13 Date results=1
+dbtype 13 Date -> ok
+dbtype 14 DateTime result 0: fields=1 visible=1 hasRows=True
+dbtype 14 DateTime result 0 col 0 name = String:"@p"
+dbtype 14 DateTime result 0 col 0 type = Type:System.String
+dbtype 14 DateTime result 0 col 0 dtn = String:"TEXT"
+dbtype 14 DateTime r0.0.0 = String:"2024-01-02 03:04:05"
+dbtype 14 DateTime r0.0.0 isnull = Boolean:False
+dbtype 14 DateTime r0.0.0 type = Type:System.String
+dbtype 14 DateTime result 0: rows=1
+dbtype 14 DateTime results=1
+dbtype 14 DateTime -> ok
+dbtype 15 DateTime2 result 0: fields=1 visible=1 hasRows=True
+dbtype 15 DateTime2 result 0 col 0 name = String:"@p"
+dbtype 15 DateTime2 result 0 col 0 type = Type:System.String
+dbtype 15 DateTime2 result 0 col 0 dtn = String:"TEXT"
+dbtype 15 DateTime2 r0.0.0 = String:"2024-01-02 03:04:05.006"
+dbtype 15 DateTime2 r0.0.0 isnull = Boolean:False
+dbtype 15 DateTime2 r0.0.0 type = Type:System.String
+dbtype 15 DateTime2 result 0: rows=1
+dbtype 15 DateTime2 results=1
+dbtype 15 DateTime2 -> ok
+dbtype 16 Time result 0: fields=1 visible=1 hasRows=True
+dbtype 16 Time result 0 col 0 name = String:"@p"
+dbtype 16 Time result 0 col 0 type = Type:System.String
+dbtype 16 Time result 0 col 0 dtn = String:"TEXT"
+dbtype 16 Time r0.0.0 = String:"01:02:03"
+dbtype 16 Time r0.0.0 isnull = Boolean:False
+dbtype 16 Time r0.0.0 type = Type:System.String
+dbtype 16 Time result 0: rows=1
+dbtype 16 Time results=1
+dbtype 16 Time -> ok
+dbtype 17 DateTimeOffset result 0: fields=1 visible=1 hasRows=True
+dbtype 17 DateTimeOffset result 0 col 0 name = String:"@p"
+dbtype 17 DateTimeOffset result 0 col 0 type = Type:System.String
+dbtype 17 DateTimeOffset result 0 col 0 dtn = String:"TEXT"
+dbtype 17 DateTimeOffset r0.0.0 = String:"2024-01-02 03:04:05+00:00"
+dbtype 17 DateTimeOffset r0.0.0 isnull = Boolean:False
+dbtype 17 DateTimeOffset r0.0.0 type = Type:System.String
+dbtype 17 DateTimeOffset result 0: rows=1
+dbtype 17 DateTimeOffset results=1
+dbtype 17 DateTimeOffset -> ok
+dbtype 18 Guid result 0: fields=1 visible=1 hasRows=True
+dbtype 18 Guid result 0 col 0 name = String:"@p"
+dbtype 18 Guid result 0 col 0 type = Type:System.String
+dbtype 18 Guid result 0 col 0 dtn = String:"TEXT"
+dbtype 18 Guid r0.0.0 = String:"00000000-0000-0000-0000-000000000000"
+dbtype 18 Guid r0.0.0 isnull = Boolean:False
+dbtype 18 Guid r0.0.0 type = Type:System.String
+dbtype 18 Guid result 0: rows=1
+dbtype 18 Guid results=1
+dbtype 18 Guid -> ok
+dbtype 19 Binary result 0: fields=1 visible=1 hasRows=True
+dbtype 19 Binary result 0 col 0 name = String:"@p"
+dbtype 19 Binary result 0 col 0 type = Type:System.Byte[]
+dbtype 19 Binary result 0 col 0 dtn = String:"BLOB"
+dbtype 19 Binary r0.0.0 = Byte[]:01
+dbtype 19 Binary r0.0.0 isnull = Boolean:False
+dbtype 19 Binary r0.0.0 type = Type:System.Byte[]
+dbtype 19 Binary result 0: rows=1
+dbtype 19 Binary results=1
+dbtype 19 Binary -> ok
+dbtype 20 String result 0: fields=1 visible=1 hasRows=True
+dbtype 20 String result 0 col 0 name = String:"@p"
+dbtype 20 String result 0 col 0 type = Type:System.Byte[]
+dbtype 20 String result 0 col 0 dtn = String:"BLOB"
+dbtype 20 String r0.0.0 = DBNull
+dbtype 20 String r0.0.0 isnull = Boolean:True
+dbtype 20 String r0.0.0 type = Type:System.Byte[]
+dbtype 20 String result 0: rows=1
+dbtype 20 String results=1
+dbtype 20 String -> ok
+dbtype 21 Int32 result 0: fields=1 visible=1 hasRows=True
+dbtype 21 Int32 result 0 col 0 name = String:"@p"
+dbtype 21 Int32 result 0 col 0 type = Type:System.Byte[]
+dbtype 21 Int32 result 0 col 0 dtn = String:"BLOB"
+dbtype 21 Int32 r0.0.0 = DBNull
+dbtype 21 Int32 r0.0.0 isnull = Boolean:True
+dbtype 21 Int32 r0.0.0 type = Type:System.Byte[]
+dbtype 21 Int32 result 0: rows=1
+dbtype 21 Int32 results=1
+dbtype 21 Int32 -> ok
+dbtype 22 Object result 0: fields=1 visible=1 hasRows=True
+dbtype 22 Object result 0 col 0 name = String:"@p"
+dbtype 22 Object result 0 col 0 type = Type:System.Int64
+dbtype 22 Object result 0 col 0 dtn = String:"INTEGER"
+dbtype 22 Object r0.0.0 = System.Int64:3
+dbtype 22 Object r0.0.0 isnull = Boolean:False
+dbtype 22 Object r0.0.0 type = Type:System.Int64
+dbtype 22 Object result 0: rows=1
+dbtype 22 Object results=1
+dbtype 22 Object -> ok

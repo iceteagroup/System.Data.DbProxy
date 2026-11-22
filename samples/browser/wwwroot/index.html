@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT License. See LICENSE in the project root for license information. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DbProxy browser sample</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 16px; }
+    form { display: grid; grid-template-columns: max-content 1fr; gap: 6px 10px; max-width: 900px; }
+    label { align-self: center; }
+    input, textarea { font: inherit; padding: 4px; }
+    textarea { min-height: 4em; font-family: ui-monospace, monospace; }
+    table { border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+    th, td { border: 1px solid #bbb; padding: 3px 6px; text-align: left; }
+    th small { color: #666; font-weight: normal; }
+    #status { margin-top: 10px; white-space: pre-wrap; }
+    .error { color: #b00020; }
+  </style>
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <h1>DbProxy in the browser</h1>
+  <form id="query">
+    <label for="server">Service URL</label><input id="server" value="https://localhost:5001/dbproxy" required>
+    <label for="target">Target</label><input id="target" value="sample" required>
+    <label for="user">User ID</label><input id="user" autocomplete="username">
+    <label for="password">Password</label><input id="password" type="password" autocomplete="current-password">
+    <label for="sql">SQL</label><textarea id="sql">SELECT 1</textarea>
+    <label for="sync">API</label>
+    <span><input id="sync" type="checkbox"> synchronous (Open / ExecuteReader / Read through the sync fallback)</span>
+    <span></span><span><button id="run" type="submit" disabled>Run</button></span>
+  </form>
+  <div id="status">Loading .NET…</div>
+  <div id="result"></div>
+  <pre id="out"></pre>
+</body>
+</html>

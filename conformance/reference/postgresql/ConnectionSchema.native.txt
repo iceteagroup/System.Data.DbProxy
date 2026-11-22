@@ -1,0 +1,45 @@
+collections = Table 'MetaDataCollections' columns=[CollectionName:System.String;NumberOfRestrictions:System.Int32;NumberOfIdentifierParts:System.Int32;] rows=11
+    {CollectionName=String:"MetaDataCollections" | NumberOfRestrictions=System.Int32:0 | NumberOfIdentifierParts=System.Int32:0}
+    {CollectionName=String:"DataSourceInformation" | NumberOfRestrictions=System.Int32:0 | NumberOfIdentifierParts=System.Int32:0}
+    {CollectionName=String:"Restrictions" | NumberOfRestrictions=System.Int32:0 | NumberOfIdentifierParts=System.Int32:0}
+    {CollectionName=String:"DataTypes" | NumberOfRestrictions=System.Int32:0 | NumberOfIdentifierParts=System.Int32:0}
+    {CollectionName=String:"Databases" | NumberOfRestrictions=System.Int32:1 | NumberOfIdentifierParts=System.Int32:1}
+    {CollectionName=String:"Tables" | NumberOfRestrictions=System.Int32:4 | NumberOfIdentifierParts=System.Int32:3}
+    {CollectionName=String:"Columns" | NumberOfRestrictions=System.Int32:4 | NumberOfIdentifierParts=System.Int32:4}
+    {CollectionName=String:"Views" | NumberOfRestrictions=System.Int32:3 | NumberOfIdentifierParts=System.Int32:3}
+    {CollectionName=String:"Users" | NumberOfRestrictions=System.Int32:1 | NumberOfIdentifierParts=System.Int32:1}
+    {CollectionName=String:"Indexes" | NumberOfRestrictions=System.Int32:4 | NumberOfIdentifierParts=System.Int32:4}
+    {CollectionName=String:"IndexColumns" | NumberOfRestrictions=System.Int32:5 | NumberOfIdentifierParts=System.Int32:5}
+collections async = System.Int32:11
+DataTypes = System.Int32:153
+Restrictions = Table 'Restrictions' columns=[CollectionName:System.String;RestrictionName:System.String;RestrictionDefault:System.String;RestrictionNumber:System.Int32;] rows=22
+    {CollectionName=String:"Database" | RestrictionName=String:"Name" | RestrictionDefault=String:"Name" | RestrictionNumber=System.Int32:1}
+    {CollectionName=String:"Tables" | RestrictionName=String:"Catalog" | RestrictionDefault=String:"table_catalog" | RestrictionNumber=System.Int32:1}
+    {CollectionName=String:"Tables" | RestrictionName=String:"Schema" | RestrictionDefault=String:"schema_catalog" | RestrictionNumber=System.Int32:2}
+    {CollectionName=String:"Tables" | RestrictionName=String:"Table" | RestrictionDefault=String:"table_name" | RestrictionNumber=System.Int32:3}
+    {CollectionName=String:"Tables" | RestrictionName=String:"TableType" | RestrictionDefault=String:"table_type" | RestrictionNumber=System.Int32:4}
+    {CollectionName=String:"Columns" | RestrictionName=String:"Catalog" | RestrictionDefault=String:"table_catalog" | RestrictionNumber=System.Int32:1}
+    {CollectionName=String:"Columns" | RestrictionName=String:"Schema" | RestrictionDefault=String:"table_schema" | RestrictionNumber=System.Int32:2}
+    {CollectionName=String:"Columns" | RestrictionName=String:"TableName" | RestrictionDefault=String:"table_name" | RestrictionNumber=System.Int32:3}
+    {CollectionName=String:"Columns" | RestrictionName=String:"Column" | RestrictionDefault=String:"column_name" | RestrictionNumber=System.Int32:4}
+    {CollectionName=String:"Views" | RestrictionName=String:"Catalog" | RestrictionDefault=String:"table_catalog" | RestrictionNumber=System.Int32:1}
+    {CollectionName=String:"Views" | RestrictionName=String:"Schema" | RestrictionDefault=String:"table_schema" | RestrictionNumber=System.Int32:2}
+    {CollectionName=String:"Views" | RestrictionName=String:"Table" | RestrictionDefault=String:"table_name" | RestrictionNumber=System.Int32:3}
+    {CollectionName=String:"Users" | RestrictionName=String:"User" | RestrictionDefault=String:"user_name" | RestrictionNumber=System.Int32:1}
+    {CollectionName=String:"Indexes" | RestrictionName=String:"Catalog" | RestrictionDefault=String:"table_catalog" | RestrictionNumber=System.Int32:1}
+    {CollectionName=String:"Indexes" | RestrictionName=String:"Schema" | RestrictionDefault=String:"table_schema" | RestrictionNumber=System.Int32:2}
+    {CollectionName=String:"Indexes" | RestrictionName=String:"Table" | RestrictionDefault=String:"table_name" | RestrictionNumber=System.Int32:3}
+    {CollectionName=String:"Indexes" | RestrictionName=String:"Index" | RestrictionDefault=String:"index_name" | RestrictionNumber=System.Int32:4}
+    {CollectionName=String:"IndexColumns" | RestrictionName=String:"Catalog" | RestrictionDefault=String:"table_catalog" | RestrictionNumber=System.Int32:1}
+    {CollectionName=String:"IndexColumns" | RestrictionName=String:"Schema" | RestrictionDefault=String:"table_schema" | RestrictionNumber=System.Int32:2}
+    {CollectionName=String:"IndexColumns" | RestrictionName=String:"Table" | RestrictionDefault=String:"table_name" | RestrictionNumber=System.Int32:3}
+    {CollectionName=String:"IndexColumns" | RestrictionName=String:"Index" | RestrictionDefault=String:"index_name" | RestrictionNumber=System.Int32:4}
+    {CollectionName=String:"IndexColumns" | RestrictionName=String:"Column" | RestrictionDefault=String:"column_name" | RestrictionNumber=System.Int32:5}
+Tables = Table 'Tables' columns=[table_catalog:System.String;table_schema:System.String;table_name:System.String;table_type:System.String;] rows=1
+    {table_catalog=String:"dbproxy_test" | table_schema=String:"public" | table_name=String:"conf_schema" | table_type=String:"BASE TABLE"}
+Columns = Table 'Columns' columns=[table_catalog:System.String;table_schema:System.String;table_name:System.String;column_name:System.String;ordinal_position:System.Int32;column_default:System.String;is_nullable:System.String;data_type:System.String;character_maximum_length:System.Int32;character_octet_length:System.Int32;numeric_precision:System.Int32;numeric_precision_radix:System.Int32;numeric_scale:System.Int32;datetime_precision:System.Int32;character_set_catalog:System.String;character_set_schema:System.String;character_set_name:System.String;collation_catalog:System.String;] rows=4
+    {table_catalog=String:"dbproxy_test" | table_schema=String:"public" | table_name=String:"conf_schema" | column_name=String:"id" | ordinal_position=System.Int32:1 | column_default=String:"nextval('conf_schema_id_seq'::regclass)" | is_nullable=String:"NO" | data_type=String:"integer" | character_maximum_length=DBNull | character_octet_length=DBNull | numeric_precision=System.Int32:32 | numeric_precision_radix=System.Int32:2 | numeric_scale=System.Int32:0 | datetime_precision=DBNull | character_set_catalog=DBNull | character_set_schema=DBNull | character_set_name=DBNull | collation_catalog=DBNull}
+    {table_catalog=String:"dbproxy_test" | table_schema=String:"public" | table_name=String:"conf_schema" | column_name=String:"code" | ordinal_position=System.Int32:2 | column_default=DBNull | is_nullable=String:"NO" | data_type=String:"character varying" | character_maximum_length=System.Int32:10 | character_octet_length=System.Int32:40 | numeric_precision=DBNull | numeric_precision_radix=DBNull | numeric_scale=DBNull | datetime_precision=DBNull | character_set_catalog=DBNull | character_set_schema=DBNull | character_set_name=DBNull | collation_catalog=DBNull}
+    {table_catalog=String:"dbproxy_test" | table_schema=String:"public" | table_name=String:"conf_schema" | column_name=String:"amount" | ordinal_position=System.Int32:3 | column_default=DBNull | is_nullable=String:"YES" | data_type=String:"numeric" | character_maximum_length=DBNull | character_octet_length=DBNull | numeric_precision=System.Int32:10 | numeric_precision_radix=System.Int32:10 | numeric_scale=System.Int32:2 | datetime_precision=DBNull | character_set_catalog=DBNull | character_set_schema=DBNull | character_set_name=DBNull | collation_catalog=DBNull}
+    {table_catalog=String:"dbproxy_test" | table_schema=String:"public" | table_name=String:"conf_schema" | column_name=String:"note" | ordinal_position=System.Int32:4 | column_default=String:"'x'::text" | is_nullable=String:"YES" | data_type=String:"text" | character_maximum_length=DBNull | character_octet_length=System.Int32:1073741824 | numeric_precision=DBNull | numeric_precision_radix=DBNull | numeric_scale=DBNull | datetime_precision=DBNull | character_set_catalog=DBNull | character_set_schema=DBNull | character_set_name=DBNull | collation_catalog=DBNull}
+unknown collection -> System.ArgumentOutOfRangeException

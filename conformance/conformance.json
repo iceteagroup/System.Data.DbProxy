@@ -1,0 +1,48 @@
+{
+  "comment": "Databases used by the conformance suite. Each server implementation turns this file into its own configuration (see conformance/scripts). Environment variables DBPROXY_TEST_PASSWORD and DBPROXY_SQLITE_FILE override the values below.",
+  "password": "DbProxy_Test_2026!",
+  "idleTimeoutSeconds": 8,
+  "targets": {
+    "sqlite": {
+      "provider": "sqlite",
+      "file": "/tmp/dbproxy-conformance/conformance.db"
+    },
+    "postgresql": {
+      "provider": "postgresql",
+      "host": "127.0.0.1",
+      "port": 5432,
+      "database": "dbproxy_test",
+      "user": "postgres"
+    },
+    "sqlserver": {
+      "provider": "sqlserver",
+      "host": "127.0.0.1",
+      "port": 1433,
+      "database": "dbproxy_test",
+      "user": "sa"
+    },
+    "mysql": {
+      "provider": "mysql",
+      "host": "127.0.0.1",
+      "port": 3306,
+      "database": "dbproxy_test",
+      "user": "dbproxy"
+    }
+  },
+  "allowedOptions": {
+    "sqlite": [],
+    "postgresql": [
+      "Application Name"
+    ],
+    "sqlserver": [
+      "Application Name"
+    ],
+    "mysql": [
+      "Application Name"
+    ]
+  },
+  "allowedOrigins": [
+    "https://app.example"
+  ],
+  "allowChangeDatabase": true
+}

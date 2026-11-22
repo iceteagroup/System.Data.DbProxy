@@ -1,0 +1,40 @@
+CanCreateBatch = Boolean:True
+nonquery = System.Int32:4
+records 1 1 2 0
+batch reader result 0: fields=2 visible=2 hasRows=True
+batch reader result 0 col 0 name = String:"id"
+batch reader result 0 col 0 type = Type:System.Int32
+batch reader result 0 col 0 dtn = String:"integer"
+batch reader result 0 col 1 name = String:"v"
+batch reader result 0 col 1 type = Type:System.String
+batch reader result 0 col 1 dtn = String:"character varying(20)"
+batch reader r0.0.0 = System.Int32:1
+batch reader r0.0.0 isnull = Boolean:False
+batch reader r0.0.0 type = Type:System.Int32
+batch reader r0.0.1 = String:"x"
+batch reader r0.0.1 isnull = Boolean:False
+batch reader r0.0.1 type = Type:System.String
+batch reader r0.1.0 = System.Int32:2
+batch reader r0.1.0 isnull = Boolean:False
+batch reader r0.1.0 type = Type:System.Int32
+batch reader r0.1.1 = String:"x"
+batch reader r0.1.1 isnull = Boolean:False
+batch reader r0.1.1 type = Type:System.String
+batch reader result 0: rows=2
+batch reader result 1: fields=1 visible=1 hasRows=True
+batch reader result 1 col 0 name = String:"n"
+batch reader result 1 col 0 type = Type:System.Int64
+batch reader result 1 col 0 dtn = String:"bigint"
+batch reader r1.0.0 = System.Int64:3
+batch reader r1.0.0 isnull = Boolean:False
+batch reader r1.0.0 type = Type:System.Int64
+batch reader result 1: rows=1
+batch reader results=2
+reader -> ok
+records after reader -1 1 -1
+scalar = System.Int64:3
+failing batch -> DbException code=-2147467259 sqlstate=23505 number=0 transient=False msg="23505: duplicate key value violates unique constraint \"conf_batch_pkey\"\n\nDETAIL: Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information."
+records after failure 1 -1 -1
+rows = System.Int64:3
+batch in transaction = System.Int32:3
+rows after rollback = System.Int64:3

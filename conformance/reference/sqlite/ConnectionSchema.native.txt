@@ -1,0 +1,9 @@
+collections = Table 'MetaDataCollections' columns=[CollectionName:System.String;NumberOfRestrictions:System.Int32;NumberOfIdentifierParts:System.Int32;] rows=2
+    {CollectionName=String:"MetaDataCollections" | NumberOfRestrictions=System.Int32:0 | NumberOfIdentifierParts=System.Int32:0}
+    {CollectionName=String:"ReservedWords" | NumberOfRestrictions=System.Int32:0 | NumberOfIdentifierParts=System.Int32:0}
+collections async = System.Int32:2
+DataTypes -> System.ArgumentException
+Restrictions -> System.ArgumentException
+Tables -> System.ArgumentException
+Columns -> System.ArgumentException
+unknown collection -> System.ArgumentException

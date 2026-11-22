@@ -1,0 +1,3 @@
+# the repository-wide .gitignore excludes bin/ (.NET build output); the npm package keeps its CLI there
+!bin/
+node_modules/

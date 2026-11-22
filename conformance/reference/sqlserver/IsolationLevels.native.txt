@@ -1,0 +1,19 @@
+reported Unspecified = System.Data.IsolationLevel:ReadCommitted
+server level Unspecified = System.Int16:2
+begin Unspecified -> ok
+reported ReadUncommitted = System.Data.IsolationLevel:ReadUncommitted
+server level ReadUncommitted = System.Int16:1
+begin ReadUncommitted -> ok
+reported ReadCommitted = System.Data.IsolationLevel:ReadCommitted
+server level ReadCommitted = System.Int16:2
+begin ReadCommitted -> ok
+reported RepeatableRead = System.Data.IsolationLevel:RepeatableRead
+server level RepeatableRead = System.Int16:3
+begin RepeatableRead -> ok
+reported Serializable = System.Data.IsolationLevel:Serializable
+server level Serializable = System.Int16:4
+begin Serializable -> ok
+reported Snapshot = System.Data.IsolationLevel:Snapshot
+server level Snapshot = System.Int16:5
+begin Snapshot -> ok
+begin Chaos -> System.ArgumentOutOfRangeException

@@ -1,0 +1,2 @@
+execute = System.Int32:0
+notice 1051/0/0: Unknown table 'dbproxy_test.conf_no_such_table_for_notice'

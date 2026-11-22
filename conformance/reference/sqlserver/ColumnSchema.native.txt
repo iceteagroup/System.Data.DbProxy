@@ -1,0 +1,7 @@
+col 0 id: type=System.Int32 dtn=int size=4 prec=10 scale=255 null=False key=True unique=False auto=True identity=True ro=True expr=False alias=False hidden=False long=False base=.conf_schema. catalog=
+col 1 code: type=System.String dtn=nvarchar size=10 prec=255 scale=255 null=False key=False unique=False auto=False identity=False ro=False expr=False alias=False hidden=False long=False base=.conf_schema. catalog=
+col 2 amount: type=System.Decimal dtn=decimal size=17 prec=10 scale=2 null=True key=False unique=False auto=False identity=False ro=False expr=False alias=False hidden=False long=False base=.conf_schema. catalog=
+col 3 note: type=System.String dtn=nvarchar size=2147483647 prec=255 scale=255 null=True key=False unique=False auto=False identity=False ro=False expr=False alias=False hidden=False long=True base=.conf_schema. catalog=
+col 4 alias: type=System.String dtn=nvarchar size=10 prec=255 scale=255 null=False key=False unique=False auto=False identity=False ro=False expr=False alias=True hidden=False long=False base=.conf_schema.code catalog=
+col 5 expr: type=System.Decimal dtn=decimal size=17 prec=12 scale=2 null=True key=False unique=False auto=False identity=False ro=True expr=True alias=False hidden=False long=False base=.. catalog=
+col 6 ver: type=System.Byte[] dtn=timestamp size=8 prec=255 scale=255 null=False key=False unique=True auto=False identity=False ro=True expr=False alias=False hidden=True long=False base=.conf_schema. catalog=

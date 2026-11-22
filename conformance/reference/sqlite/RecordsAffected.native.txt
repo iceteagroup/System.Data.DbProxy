@@ -1,0 +1,9 @@
+update = System.Int32:3
+delete = System.Int32:1
+update none = System.Int32:0
+select as nonquery = System.Int32:-1
+ddl = System.Int32:0
+update via reader result 0: fields=0 visible=0 hasRows=False
+update via reader result 0: rows=0
+update via reader results=1
+update via reader records = System.Int32:1

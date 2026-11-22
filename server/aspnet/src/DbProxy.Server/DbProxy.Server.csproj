@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <AssemblyName>DbProxy.Server</AssemblyName>
+    <RootNamespace>DbProxy.Server</RootNamespace>
+    <PackageId>DbProxy-NT.Server</PackageId>
+    <Description>ASP.NET Core service (and middleware) of DbProxy: executes ADO.NET operations sent by the DbProxy client on configured target databases.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>ado.net;database;proxy;aspnetcore;webassembly</PackageTags>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The wire codec is shared with the client. -->
+    <Compile Include="..\..\..\..\client\dotnet\src\DbProxy.Client\Protocol\*.cs" Link="Protocol\%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="DbProxy.Server.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+</Project>

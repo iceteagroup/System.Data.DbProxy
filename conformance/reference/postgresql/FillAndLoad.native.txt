@@ -1,0 +1,49 @@
+fill = System.Int32:3
+pk=
+Table.id: System.Int32 null=True auto=False max=-1 unique=False ro=False
+Table.name: System.String null=True auto=False max=-1 unique=False ro=False
+Table.price: System.Decimal null=True auto=False max=-1 unique=False ro=False
+Table.added: System.DateTime null=True auto=False max=-1 unique=False ro=False
+Table 'Table' columns=[id:System.Int32;name:System.String;price:System.Decimal;added:System.DateTime;] rows=3
+    {id=System.Int32:1 | name=String:"one" | price=Decimal:1.10 | added=DateTime:638397000000000000/Unspecified}
+    {id=System.Int32:2 | name=String:"two" | price=DBNull | added=DBNull}
+    {id=System.Int32:3 | name=String:"three" | price=Decimal:3.30 | added=DateTime:638450317830000000/Unspecified}
+pk=
+Table1.n: System.Int64 null=True auto=False max=-1 unique=False ro=False
+Table 'Table1' columns=[n:System.Int64;] rows=1
+    {n=System.Int64:3}
+fill with key = System.Int32:3
+pk=id
+items.id: System.Int32 null=False auto=False max=-1 unique=True ro=False
+items.name: System.String null=False auto=False max=30 unique=False ro=False
+items.price: System.Decimal null=True auto=False max=-1 unique=False ro=False
+items.added: System.DateTime null=True auto=False max=-1 unique=False ro=False
+Table 'items' columns=[id:System.Int32;name:System.String;price:System.Decimal;added:System.DateTime;] rows=3
+    {id=System.Int32:1 | name=String:"one" | price=Decimal:1.10 | added=DateTime:638397000000000000/Unspecified}
+    {id=System.Int32:2 | name=String:"two" | price=DBNull | added=DBNull}
+    {id=System.Int32:3 | name=String:"three" | price=Decimal:3.30 | added=DateTime:638450317830000000/Unspecified}
+fill schema = System.Int32:1
+pk=id
+items.id: System.Int32 null=False auto=False max=-1 unique=True ro=False
+items.name: System.String null=False auto=False max=30 unique=False ro=False
+items.price: System.Decimal null=True auto=False max=-1 unique=False ro=False
+items.added: System.DateTime null=True auto=False max=-1 unique=False ro=False
+Table 'items' columns=[id:System.Int32;name:System.String;price:System.Decimal;added:System.DateTime;] rows=0
+fill paged = System.Int32:1
+pk=id
+page.id: System.Int32 null=False auto=False max=-1 unique=True ro=False
+page.name: System.String null=False auto=False max=30 unique=False ro=False
+page.price: System.Decimal null=True auto=False max=-1 unique=False ro=False
+page.added: System.DateTime null=True auto=False max=-1 unique=False ro=False
+Table 'page' columns=[id:System.Int32;name:System.String;price:System.Decimal;added:System.DateTime;] rows=1
+    {id=System.Int32:2 | name=String:"two" | price=DBNull | added=DBNull}
+DataTable.Load -> ok
+pk=
+Table1.id: System.Int32 null=True auto=False max=-1 unique=False ro=True
+Table1.name: System.String null=True auto=False max=30 unique=False ro=True
+Table1.price: System.Decimal null=True auto=False max=-1 unique=False ro=True
+Table1.added: System.DateTime null=True auto=False max=-1 unique=False ro=True
+Table 'Table1' columns=[id:System.Int32;name:System.String;price:System.Decimal;added:System.DateTime;] rows=3
+    {id=System.Int32:1 | name=String:"one" | price=Decimal:1.10 | added=DateTime:638397000000000000/Unspecified}
+    {id=System.Int32:2 | name=String:"two" | price=DBNull | added=DBNull}
+    {id=System.Int32:3 | name=String:"three" | price=Decimal:3.30 | added=DateTime:638450317830000000/Unspecified}

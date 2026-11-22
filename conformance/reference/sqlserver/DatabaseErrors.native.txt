@@ -1,0 +1,41 @@
+syntax -> DbException code=-2146232060 sqlstate=- number=2812 transient=False msg="Could not find stored procedure 'SELEC'."
+syntax details: state=62 class=16 line=1 proc= errors=1;   err 2812/62/16: Could not find stored procedure 'SELEC'.
+unknown table -> DbException code=-2146232060 sqlstate=- number=208 transient=False msg="Invalid object name 'conf_nosuch'."
+unknown table details: state=1 class=16 line=1 proc= errors=1;   err 208/1/16: Invalid object name 'conf_nosuch'.
+unknown column -> DbException code=-2146232060 sqlstate=- number=207 transient=False msg="Invalid column name 'nosuch'."
+unknown column details: state=1 class=16 line=1 proc= errors=1;   err 207/1/16: Invalid column name 'nosuch'.
+duplicate key -> DbException code=-2146232060 sqlstate=- number=2627 transient=False msg="Violation of PRIMARY KEY constraint 'pk_conf_err'. Cannot insert duplicate key in object 'dbo.conf_err'. The duplicate key value is (1).\nThe statement has been terminated."
+duplicate key details: state=1 class=14 line=1 proc= errors=2;   err 2627/1/14: Violation of PRIMARY KEY constraint 'pk_conf_err'. Cannot insert duplicate key in object 'dbo.conf_err'. The duplicate key value is (1).;   err 3621/0/0: The statement has been terminated.
+unique -> DbException code=-2146232060 sqlstate=- number=2627 transient=False msg="Violation of UNIQUE KEY constraint 'uq_conf_err'. Cannot insert duplicate key in object 'dbo.conf_err'. The duplicate key value is (a).\nThe statement has been terminated."
+unique details: state=1 class=14 line=1 proc= errors=2;   err 2627/1/14: Violation of UNIQUE KEY constraint 'uq_conf_err'. Cannot insert duplicate key in object 'dbo.conf_err'. The duplicate key value is (a).;   err 3621/0/0: The statement has been terminated.
+not null -> DbException code=-2146232060 sqlstate=- number=515 transient=False msg="Cannot insert the value NULL into column 'code', table 'dbproxy_test.dbo.conf_err'; column does not allow nulls. INSERT fails.\nThe statement has been terminated."
+not null details: state=2 class=16 line=1 proc= errors=2;   err 515/2/16: Cannot insert the value NULL into column 'code', table 'dbproxy_test.dbo.conf_err'; column does not allow nulls. INSERT fails.;   err 3621/0/0: The statement has been terminated.
+divide by zero result 0: fields=1 visible=1 hasRows=False
+divide by zero result 0 col 0 name = String:""
+divide by zero result 0 col 0 type = Type:System.Int32
+divide by zero result 0 col 0 dtn = String:"int"
+divide by zero -> DbException code=-2146232060 sqlstate=- number=8134 transient=False msg="Divide by zero error encountered."
+divide by zero details: state=1 class=16 line=1 proc= errors=1;   err 8134/1/16: Divide by zero error encountered.
+conversion result 0: fields=1 visible=1 hasRows=False
+conversion result 0 col 0 name = String:""
+conversion result 0 col 0 type = Type:System.Int32
+conversion result 0 col 0 dtn = String:"int"
+conversion -> DbException code=-2146232060 sqlstate=- number=245 transient=False msg="Conversion failed when converting the varchar value 'x' to data type int."
+conversion details: state=1 class=16 line=1 proc= errors=1;   err 245/1/16: Conversion failed when converting the varchar value 'x' to data type int.
+custom -> DbException code=-2146232060 sqlstate=- number=50000 transient=False msg="custom failure 42"
+custom details: state=3 class=16 line=1 proc= errors=1;   err 50000/3/16: custom failure 42
+error after first result result 0: fields=1 visible=1 hasRows=True
+error after first result result 0 col 0 name = String:""
+error after first result result 0 col 0 type = Type:System.Int32
+error after first result result 0 col 0 dtn = String:"int"
+error after first result r0.0.0 = System.Int32:1
+error after first result r0.0.0 isnull = Boolean:False
+error after first result r0.0.0 type = Type:System.Int32
+error after first result result 0: rows=1
+error after first result -> DbException code=-2146232060 sqlstate=- number=208 transient=False msg="Invalid object name 'conf_nosuch'."
+error after first result details: state=1 class=16 line=1 proc= errors=1;   err 208/1/16: Invalid object name 'conf_nosuch'.
+several errors -> DbException code=-2146232060 sqlstate=- number=50000 transient=False msg="second"
+several errors details: state=2 class=16 line=1 proc= errors=1;   err 50000/2/16: second
+error in procedure -> DbException code=-2146232060 sqlstate=- number=208 transient=False msg="Invalid object name 'conf_nosuch'."
+error in procedure details: state=1 class=16 line=1 proc= errors=1;   err 208/1/16: Invalid object name 'conf_nosuch'.
+connection usable after errors = System.Int32:1

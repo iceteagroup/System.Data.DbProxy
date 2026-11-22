@@ -1,0 +1,61 @@
+{
+  "name": "dbproxy-server",
+  "version": "1.0.0-preview.1",
+  "description": "DbProxy server for Node.js: tunnels ADO.NET operations of the System.Data.DbProxy client over HTTPS to SQLite, PostgreSQL, SQL Server and MySQL/MariaDB.",
+  "license": "MIT",
+  "author": "Gianluca Pivato, Ice Tea Group",
+  "homepage": "https://github.com/iceteagroup/System.Data.DbProxy/blob/main/docs/SERVER-NODE.md",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iceteagroup/System.Data.DbProxy.git",
+    "directory": "server/node"
+  },
+  "bugs": {
+    "url": "https://github.com/iceteagroup/System.Data.DbProxy/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./express": "./src/express.js",
+    "./fastify": "./src/fastify.js"
+  },
+  "bin": {
+    "dbproxy-server": "./bin/dbproxy-server.js"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "LICENSE",
+    "THIRD-PARTY-NOTICES.md"
+  ],
+  "scripts": {
+    "start": "node bin/dbproxy-server.js",
+    "test": "node --test \"test/*.test.js\"",
+    "prepack": "node -e \"for (const f of ['LICENSE', 'THIRD-PARTY-NOTICES.md']) require('node:fs').copyFileSync('../../' + f, f)\"",
+    "postpack": "node -e \"for (const f of ['LICENSE', 'THIRD-PARTY-NOTICES.md']) require('node:fs').rmSync(f, { force: true })\""
+  },
+  "dependencies": {
+    "better-sqlite3": "13.0.3",
+    "mysql2": "^3.24.6",
+    "pg": "^8.23.1",
+    "tedious": "^20.4.1"
+  },
+  "devDependencies": {
+    "express": "^5.3.0",
+    "fastify": "^5.12.8"
+  },
+  "keywords": [
+    "dbproxy",
+    "ado.net",
+    "database",
+    "proxy",
+    "sqlite",
+    "postgresql",
+    "sqlserver",
+    "mysql"
+  ]
+}

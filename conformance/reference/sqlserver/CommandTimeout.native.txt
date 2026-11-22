@@ -1,0 +1,4 @@
+timeout -> DbException code=-2146232060 sqlstate=- number=-2 transient=False msg="Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding."
+timed out within 4s = Boolean:True
+state after timeout = System.Data.ConnectionState:Open
+usable after timeout = System.Int32:1

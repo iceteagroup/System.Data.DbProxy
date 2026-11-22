@@ -1,0 +1,19 @@
+reported Unspecified = System.Data.IsolationLevel:ReadCommitted
+server level Unspecified = String:"read committed"
+begin Unspecified -> ok
+reported ReadUncommitted = System.Data.IsolationLevel:ReadUncommitted
+server level ReadUncommitted = String:"read uncommitted"
+begin ReadUncommitted -> ok
+reported ReadCommitted = System.Data.IsolationLevel:ReadCommitted
+server level ReadCommitted = String:"read committed"
+begin ReadCommitted -> ok
+reported RepeatableRead = System.Data.IsolationLevel:RepeatableRead
+server level RepeatableRead = String:"repeatable read"
+begin RepeatableRead -> ok
+reported Serializable = System.Data.IsolationLevel:Serializable
+server level Serializable = String:"serializable"
+begin Serializable -> ok
+reported Snapshot = System.Data.IsolationLevel:Snapshot
+server level Snapshot = String:"repeatable read"
+begin Snapshot -> ok
+begin Chaos -> System.NotSupportedException

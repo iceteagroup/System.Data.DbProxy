@@ -1,0 +1,19 @@
+reported Unspecified = System.Data.IsolationLevel:Unspecified
+server level Unspecified -> DbException code=-2147467259 sqlstate=HY000 number=1193 transient=False msg="Unknown system variable 'transaction_isolation'"
+begin Unspecified -> ok
+reported ReadUncommitted = System.Data.IsolationLevel:ReadUncommitted
+server level ReadUncommitted -> DbException code=-2147467259 sqlstate=HY000 number=1193 transient=False msg="Unknown system variable 'transaction_isolation'"
+begin ReadUncommitted -> ok
+reported ReadCommitted = System.Data.IsolationLevel:ReadCommitted
+server level ReadCommitted -> DbException code=-2147467259 sqlstate=HY000 number=1193 transient=False msg="Unknown system variable 'transaction_isolation'"
+begin ReadCommitted -> ok
+reported RepeatableRead = System.Data.IsolationLevel:RepeatableRead
+server level RepeatableRead -> DbException code=-2147467259 sqlstate=HY000 number=1193 transient=False msg="Unknown system variable 'transaction_isolation'"
+begin RepeatableRead -> ok
+reported Serializable = System.Data.IsolationLevel:Serializable
+server level Serializable -> DbException code=-2147467259 sqlstate=HY000 number=1193 transient=False msg="Unknown system variable 'transaction_isolation'"
+begin Serializable -> ok
+reported Snapshot = System.Data.IsolationLevel:Snapshot
+server level Snapshot -> DbException code=-2147467259 sqlstate=HY000 number=1193 transient=False msg="Unknown system variable 'transaction_isolation'"
+begin Snapshot -> ok
+begin Chaos -> System.NotSupportedException

@@ -1,0 +1,10 @@
+names without prefix = System.Int64:3
+missing parameter -> System.InvalidOperationException
+null (not DBNull) value -> System.InvalidOperationException
+marker inside literal = String:"@p"
+marker inside comment = System.Int64:5
+prepare untyped -> ok
+prepared 1 = System.Int64:1
+prepared 2 = System.Int64:2
+prepare typed -> ok
+prepared typed = System.Int64:3

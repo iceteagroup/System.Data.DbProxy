@@ -1,0 +1,8 @@
+query typed = String:"1|one|Decimal:1.10|DateTime:638397000000000000/Unspecified;2|two|null|null;3|three|Decimal:3.30|DateTime:638450317830000000/Unspecified"
+query scalar = System.Int64:1
+execute = System.Int32:1
+query dynamic = String:"id=System.Int32:1,name=String:\"one\";id=System.Int32:2,name=String:\"two\";id=System.Int32:3,name=String:\"dapper\""
+query async = String:"one"
+query multiple = String:"1,2,3/one,two,dapper"
+query with list param: deviation:dapper-npgsql-arrays
+transaction = System.Int64:2

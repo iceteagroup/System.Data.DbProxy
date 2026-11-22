@@ -1,0 +1,3 @@
+change database -> ok
+database after change = String:"master"
+ping after change = System.Int32:1

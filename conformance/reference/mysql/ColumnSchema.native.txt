@@ -1,0 +1,6 @@
+col 0 id: type=System.Int32 dtn=INT size=11 prec= scale=0 null=False key=True unique=False auto=True identity= ro=False expr=False alias=False hidden=False long=False base=dbproxy_test.conf_schema.id catalog=
+col 1 code: type=System.String dtn=VARCHAR size=10 prec= scale=0 null=False key=False unique=True auto=False identity= ro=False expr=False alias=False hidden=False long=False base=dbproxy_test.conf_schema.code catalog=
+col 2 amount: type=System.Decimal dtn=DECIMAL size=12 prec=10 scale=2 null=True key=False unique=False auto=False identity= ro=False expr=False alias=False hidden=False long=False base=dbproxy_test.conf_schema.amount catalog=
+col 3 note: type=System.String dtn=VARCHAR size=65535 prec= scale=0 null=True key=False unique=False auto=False identity= ro=False expr=False alias=False hidden=False long=True base=dbproxy_test.conf_schema.note catalog=
+col 4 alias: type=System.String dtn=VARCHAR size=10 prec= scale=0 null=False key=False unique=True auto=False identity= ro=False expr=False alias=True hidden=False long=False base=dbproxy_test.conf_schema.code catalog=
+col 5 expr: type=System.Decimal dtn=DECIMAL size=13 prec=11 scale=2 null=True key=False unique=False auto=False identity= ro=False expr=False alias=True hidden=False long=False base=.. catalog=

@@ -1,0 +1,5 @@
+cancel -> OperationCanceledException
+cancelled within 4s = Boolean:True
+state after cancel = System.Data.ConnectionState:Open
+usable after cancel = System.Int32:1
+cancel when idle -> ok

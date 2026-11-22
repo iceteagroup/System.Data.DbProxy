@@ -1,0 +1,6 @@
+col 0 id: type=System.Int64 dtn=INTEGER size=-1 prec= scale= null=True key=True unique=False auto=True identity= ro= expr=False alias=False hidden= long= base=.conf_schema.id catalog=main
+col 1 code: type=System.String dtn=TEXT size=-1 prec= scale= null=False key=False unique=True auto=False identity= ro= expr=False alias=False hidden= long= base=.conf_schema.code catalog=main
+col 2 amount: type=System.Double dtn=NUMERIC size=-1 prec= scale= null=True key=False unique=False auto=False identity= ro= expr=False alias=False hidden= long= base=.conf_schema.amount catalog=main
+col 3 note: type=System.String dtn=TEXT size=-1 prec= scale= null=True key=False unique=False auto=False identity= ro= expr=False alias=False hidden= long= base=.conf_schema.note catalog=main
+col 4 alias: type=System.String dtn=TEXT size=-1 prec= scale= null=True key=False unique=False auto=False identity= ro= expr=False alias=True hidden= long= base=.conf_schema.code catalog=main
+col 5 expr: type=System.Double dtn=REAL size=-1 prec= scale= null= key= unique= auto= identity= ro= expr=True alias=True hidden= long= base=.. catalog=

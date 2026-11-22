@@ -1,0 +1,7 @@
+before INTEGER/REAL System.Int64/System.Double
+row INTEGER/REAL System.Int64/System.Double
+row TEXT/BLOB System.String/System.Double
+row BLOB/BLOB System.String/System.Byte[]
+row REAL/INTEGER System.Double/System.Int64
+after BLOB/BLOB
+declared INTEGER/TEXT/BLOB/TEXT

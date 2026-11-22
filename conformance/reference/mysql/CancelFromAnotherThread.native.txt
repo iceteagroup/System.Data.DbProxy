@@ -1,0 +1,5 @@
+cancel -> DbException code=-2147467259 sqlstate=70100 number=1317 transient=False msg="Query execution was interrupted"
+cancelled within 4s = Boolean:True
+state after cancel = System.Data.ConnectionState:Open
+usable after cancel = System.Int32:1
+cancel when idle -> ok

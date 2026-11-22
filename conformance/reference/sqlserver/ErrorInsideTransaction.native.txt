@@ -1,0 +1,4 @@
+duplicate in tx -> DbException code=-2146232060 sqlstate=- number=2627 transient=False msg="Violation of PRIMARY KEY constraint 'pk_conf_err2'. Cannot insert duplicate key in object 'dbo.conf_err2'. The duplicate key value is (1).\nThe statement has been terminated."
+statement after error in tx = System.Int32:1
+commit after error -> ok
+count = System.Int32:1

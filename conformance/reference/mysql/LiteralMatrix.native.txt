@@ -1,0 +1,355 @@
+literals result 0: fields=11 visible=11 hasRows=True
+literals result 0 col 0 name = String:"i"
+literals result 0 col 0 type = Type:System.Int32
+literals result 0 col 0 dtn = String:"INT"
+literals result 0 col 1 name = String:"n"
+literals result 0 col 1 type = Type:System.Decimal
+literals result 0 col 1 dtn = String:"DECIMAL"
+literals result 0 col 2 name = String:"t"
+literals result 0 col 2 type = Type:System.String
+literals result 0 col 2 dtn = String:"VARCHAR"
+literals result 0 col 3 name = String:"u"
+literals result 0 col 3 type = Type:System.Object
+literals result 0 col 3 dtn = String:"NULL"
+literals result 0 col 4 name = String:"b"
+literals result 0 col 4 type = Type:System.Int32
+literals result 0 col 4 dtn = String:"INT"
+literals result 0 col 5 name = String:"d"
+literals result 0 col 5 type = Type:System.Double
+literals result 0 col 5 dtn = String:"DOUBLE"
+literals result 0 col 6 name = String:"un"
+literals result 0 col 6 type = Type:System.UInt32
+literals result 0 col 6 dtn = String:"INT"
+literals result 0 col 7 name = String:"sg"
+literals result 0 col 7 type = Type:System.Int32
+literals result 0 col 7 dtn = String:"INT"
+literals result 0 col 8 name = String:"bin"
+literals result 0 col 8 type = Type:System.Byte[]
+literals result 0 col 8 dtn = String:"BLOB"
+literals result 0 col 9 name = String:"dt"
+literals result 0 col 9 type = Type:System.DateTime
+literals result 0 col 9 dtn = String:"DATETIME"
+literals result 0 col 10 name = String:"tm"
+literals result 0 col 10 type = Type:System.TimeSpan
+literals result 0 col 10 dtn = String:"TIME"
+literals r0.0.0 = System.Int32:1
+literals r0.0.0 isnull = Boolean:False
+literals r0.0.0 type = Type:System.Int32
+literals r0.0.0 GetBoolean = Boolean:True
+literals r0.0.0 GetByte = System.Byte:1
+literals r0.0.0 GetInt16 = System.Int16:1
+literals r0.0.0 GetInt32 = System.Int32:1
+literals r0.0.0 GetInt64 = System.Int64:1
+literals r0.0.0 GetFloat -> System.InvalidCastException
+literals r0.0.0 GetDouble -> System.InvalidCastException
+literals r0.0.0 GetDecimal -> System.InvalidCastException
+literals r0.0.0 GetString -> System.InvalidCastException
+literals r0.0.0 GetChar -> System.InvalidCastException
+literals r0.0.0 GetDateTime -> System.InvalidCastException
+literals r0.0.0 GetGuid -> System.InvalidCastException
+literals r0.0.0 GFV<object> = System.Int32:1
+literals r0.0.0 GFV<int?> = System.Int32:1
+literals r0.0.0 GFV<long> = System.Int64:1
+literals r0.0.0 GFV<string> -> System.InvalidCastException
+literals r0.0.0 GFV<decimal> -> System.InvalidCastException
+literals r0.0.0 GFV<double> -> System.InvalidCastException
+literals r0.0.0 GFV<DateTime> -> System.InvalidCastException
+literals r0.0.0 GFV<DateTimeOffset> -> System.InvalidCastException
+literals r0.0.0 GFV<DateOnly> -> System.InvalidCastException
+literals r0.0.0 GFV<TimeOnly> -> System.InvalidCastException
+literals r0.0.0 GFV<TimeSpan> -> System.InvalidCastException
+literals r0.0.0 GFV<byte[]> -> System.InvalidCastException
+literals r0.0.0 GFV<Guid> -> System.InvalidCastException
+literals r0.0.0 GFV<BigInteger> -> System.InvalidCastException
+literals r0.0.1 = Decimal:1.5
+literals r0.0.1 isnull = Boolean:False
+literals r0.0.1 type = Type:System.Decimal
+literals r0.0.1 GetBoolean = Boolean:True
+literals r0.0.1 GetByte = System.Byte:1
+literals r0.0.1 GetInt16 = System.Int16:1
+literals r0.0.1 GetInt32 = System.Int32:1
+literals r0.0.1 GetInt64 = System.Int64:1
+literals r0.0.1 GetFloat = Single:1.5/3FC00000
+literals r0.0.1 GetDouble = Double:1.5/3FF8000000000000
+literals r0.0.1 GetDecimal = Decimal:1.5
+literals r0.0.1 GetString -> System.InvalidCastException
+literals r0.0.1 GetChar -> System.InvalidCastException
+literals r0.0.1 GetDateTime -> System.InvalidCastException
+literals r0.0.1 GetGuid -> System.InvalidCastException
+literals r0.0.1 GFV<object> = Decimal:1.5
+literals r0.0.1 GFV<int?> -> System.InvalidCastException
+literals r0.0.1 GFV<long> = System.Int64:1
+literals r0.0.1 GFV<string> -> System.InvalidCastException
+literals r0.0.1 GFV<decimal> = Decimal:1.5
+literals r0.0.1 GFV<double> = Double:1.5/3FF8000000000000
+literals r0.0.1 GFV<DateTime> -> System.InvalidCastException
+literals r0.0.1 GFV<DateTimeOffset> -> System.InvalidCastException
+literals r0.0.1 GFV<DateOnly> -> System.InvalidCastException
+literals r0.0.1 GFV<TimeOnly> -> System.InvalidCastException
+literals r0.0.1 GFV<TimeSpan> -> System.InvalidCastException
+literals r0.0.1 GFV<byte[]> -> System.InvalidCastException
+literals r0.0.1 GFV<Guid> -> System.InvalidCastException
+literals r0.0.1 GFV<BigInteger> -> System.InvalidCastException
+literals r0.0.2 = String:"x"
+literals r0.0.2 isnull = Boolean:False
+literals r0.0.2 type = Type:System.String
+literals r0.0.2 GetBoolean -> System.InvalidCastException
+literals r0.0.2 GetByte -> System.InvalidCastException
+literals r0.0.2 GetInt16 -> System.InvalidCastException
+literals r0.0.2 GetInt32 -> System.InvalidCastException
+literals r0.0.2 GetInt64 -> System.InvalidCastException
+literals r0.0.2 GetFloat -> System.InvalidCastException
+literals r0.0.2 GetDouble -> System.InvalidCastException
+literals r0.0.2 GetDecimal -> System.InvalidCastException
+literals r0.0.2 GetString = String:"x"
+literals r0.0.2 GetChar = Char:120
+literals r0.0.2 GetDateTime -> System.FormatException
+literals r0.0.2 GetGuid -> System.InvalidCastException
+literals r0.0.2 GFV<object> = String:"x"
+literals r0.0.2 GFV<int?> -> System.InvalidCastException
+literals r0.0.2 GFV<long> -> System.InvalidCastException
+literals r0.0.2 GFV<string> = String:"x"
+literals r0.0.2 GFV<decimal> -> System.InvalidCastException
+literals r0.0.2 GFV<double> -> System.InvalidCastException
+literals r0.0.2 GFV<DateTime> -> System.FormatException
+literals r0.0.2 GFV<DateTimeOffset> -> System.FormatException
+literals r0.0.2 GFV<DateOnly> -> System.FormatException
+literals r0.0.2 GFV<TimeOnly> -> System.InvalidCastException
+literals r0.0.2 GFV<TimeSpan> -> System.InvalidCastException
+literals r0.0.2 GFV<byte[]> -> System.InvalidCastException
+literals r0.0.2 GFV<Guid> -> System.InvalidCastException
+literals r0.0.2 GFV<BigInteger> -> System.InvalidCastException
+literals r0.0.3 = DBNull
+literals r0.0.3 isnull = Boolean:True
+literals r0.0.3 type = Type:System.Object
+literals r0.0.3 GetBoolean -> System.InvalidCastException
+literals r0.0.3 GetByte -> System.InvalidCastException
+literals r0.0.3 GetInt16 -> System.InvalidCastException
+literals r0.0.3 GetInt32 -> System.InvalidCastException
+literals r0.0.3 GetInt64 -> System.InvalidCastException
+literals r0.0.3 GetFloat -> System.InvalidCastException
+literals r0.0.3 GetDouble -> System.InvalidCastException
+literals r0.0.3 GetDecimal -> System.InvalidCastException
+literals r0.0.3 GetString -> System.InvalidCastException
+literals r0.0.3 GetChar -> System.InvalidCastException
+literals r0.0.3 GetDateTime -> System.InvalidCastException
+literals r0.0.3 GetGuid -> System.InvalidCastException
+literals r0.0.3 GFV<object> = DBNull
+literals r0.0.3 GFV<int?> -> System.InvalidCastException
+literals r0.0.3 GFV<long> -> System.InvalidCastException
+literals r0.0.3 GFV<string> -> System.InvalidCastException
+literals r0.0.3 GFV<decimal> -> System.InvalidCastException
+literals r0.0.3 GFV<double> -> System.InvalidCastException
+literals r0.0.3 GFV<DateTime> -> System.InvalidCastException
+literals r0.0.3 GFV<DateTimeOffset> -> System.InvalidCastException
+literals r0.0.3 GFV<DateOnly> -> System.InvalidCastException
+literals r0.0.3 GFV<TimeOnly> -> System.InvalidCastException
+literals r0.0.3 GFV<TimeSpan> -> System.InvalidCastException
+literals r0.0.3 GFV<byte[]> -> System.InvalidCastException
+literals r0.0.3 GFV<Guid> -> System.InvalidCastException
+literals r0.0.3 GFV<BigInteger> -> System.InvalidCastException
+literals r0.0.4 = System.Int32:1
+literals r0.0.4 isnull = Boolean:False
+literals r0.0.4 type = Type:System.Int32
+literals r0.0.4 GetBoolean = Boolean:True
+literals r0.0.4 GetByte = System.Byte:1
+literals r0.0.4 GetInt16 = System.Int16:1
+literals r0.0.4 GetInt32 = System.Int32:1
+literals r0.0.4 GetInt64 = System.Int64:1
+literals r0.0.4 GetFloat -> System.InvalidCastException
+literals r0.0.4 GetDouble -> System.InvalidCastException
+literals r0.0.4 GetDecimal -> System.InvalidCastException
+literals r0.0.4 GetString -> System.InvalidCastException
+literals r0.0.4 GetChar -> System.InvalidCastException
+literals r0.0.4 GetDateTime -> System.InvalidCastException
+literals r0.0.4 GetGuid -> System.InvalidCastException
+literals r0.0.4 GFV<object> = System.Int32:1
+literals r0.0.4 GFV<int?> = System.Int32:1
+literals r0.0.4 GFV<long> = System.Int64:1
+literals r0.0.4 GFV<string> -> System.InvalidCastException
+literals r0.0.4 GFV<decimal> -> System.InvalidCastException
+literals r0.0.4 GFV<double> -> System.InvalidCastException
+literals r0.0.4 GFV<DateTime> -> System.InvalidCastException
+literals r0.0.4 GFV<DateTimeOffset> -> System.InvalidCastException
+literals r0.0.4 GFV<DateOnly> -> System.InvalidCastException
+literals r0.0.4 GFV<TimeOnly> -> System.InvalidCastException
+literals r0.0.4 GFV<TimeSpan> -> System.InvalidCastException
+literals r0.0.4 GFV<byte[]> -> System.InvalidCastException
+literals r0.0.4 GFV<Guid> -> System.InvalidCastException
+literals r0.0.4 GFV<BigInteger> -> System.InvalidCastException
+literals r0.0.5 = Double:1.5/3FF8000000000000
+literals r0.0.5 isnull = Boolean:False
+literals r0.0.5 type = Type:System.Double
+literals r0.0.5 GetBoolean -> System.InvalidCastException
+literals r0.0.5 GetByte -> System.InvalidCastException
+literals r0.0.5 GetInt16 -> System.InvalidCastException
+literals r0.0.5 GetInt32 -> System.InvalidCastException
+literals r0.0.5 GetInt64 -> System.InvalidCastException
+literals r0.0.5 GetFloat = Single:1.5/3FC00000
+literals r0.0.5 GetDouble = Double:1.5/3FF8000000000000
+literals r0.0.5 GetDecimal = Decimal:1.5
+literals r0.0.5 GetString -> System.InvalidCastException
+literals r0.0.5 GetChar -> System.InvalidCastException
+literals r0.0.5 GetDateTime -> System.InvalidCastException
+literals r0.0.5 GetGuid -> System.InvalidCastException
+literals r0.0.5 GFV<object> = Double:1.5/3FF8000000000000
+literals r0.0.5 GFV<int?> -> System.InvalidCastException
+literals r0.0.5 GFV<long> -> System.InvalidCastException
+literals r0.0.5 GFV<string> -> System.InvalidCastException
+literals r0.0.5 GFV<decimal> = Decimal:1.5
+literals r0.0.5 GFV<double> = Double:1.5/3FF8000000000000
+literals r0.0.5 GFV<DateTime> -> System.InvalidCastException
+literals r0.0.5 GFV<DateTimeOffset> -> System.InvalidCastException
+literals r0.0.5 GFV<DateOnly> -> System.InvalidCastException
+literals r0.0.5 GFV<TimeOnly> -> System.InvalidCastException
+literals r0.0.5 GFV<TimeSpan> -> System.InvalidCastException
+literals r0.0.5 GFV<byte[]> -> System.InvalidCastException
+literals r0.0.5 GFV<Guid> -> System.InvalidCastException
+literals r0.0.5 GFV<BigInteger> -> System.InvalidCastException
+literals r0.0.6 = System.UInt32:1
+literals r0.0.6 isnull = Boolean:False
+literals r0.0.6 type = Type:System.UInt32
+literals r0.0.6 GetBoolean = Boolean:True
+literals r0.0.6 GetByte = System.Byte:1
+literals r0.0.6 GetInt16 = System.Int16:1
+literals r0.0.6 GetInt32 = System.Int32:1
+literals r0.0.6 GetInt64 = System.Int64:1
+literals r0.0.6 GetFloat -> System.InvalidCastException
+literals r0.0.6 GetDouble -> System.InvalidCastException
+literals r0.0.6 GetDecimal -> System.InvalidCastException
+literals r0.0.6 GetString -> System.InvalidCastException
+literals r0.0.6 GetChar -> System.InvalidCastException
+literals r0.0.6 GetDateTime -> System.InvalidCastException
+literals r0.0.6 GetGuid -> System.InvalidCastException
+literals r0.0.6 GFV<object> = System.UInt32:1
+literals r0.0.6 GFV<int?> -> System.InvalidCastException
+literals r0.0.6 GFV<long> = System.Int64:1
+literals r0.0.6 GFV<string> -> System.InvalidCastException
+literals r0.0.6 GFV<decimal> -> System.InvalidCastException
+literals r0.0.6 GFV<double> -> System.InvalidCastException
+literals r0.0.6 GFV<DateTime> -> System.InvalidCastException
+literals r0.0.6 GFV<DateTimeOffset> -> System.InvalidCastException
+literals r0.0.6 GFV<DateOnly> -> System.InvalidCastException
+literals r0.0.6 GFV<TimeOnly> -> System.InvalidCastException
+literals r0.0.6 GFV<TimeSpan> -> System.InvalidCastException
+literals r0.0.6 GFV<byte[]> -> System.InvalidCastException
+literals r0.0.6 GFV<Guid> -> System.InvalidCastException
+literals r0.0.6 GFV<BigInteger> -> System.InvalidCastException
+literals r0.0.7 = System.Int32:-1
+literals r0.0.7 isnull = Boolean:False
+literals r0.0.7 type = Type:System.Int32
+literals r0.0.7 GetBoolean = Boolean:True
+literals r0.0.7 GetByte -> System.OverflowException
+literals r0.0.7 GetInt16 = System.Int16:-1
+literals r0.0.7 GetInt32 = System.Int32:-1
+literals r0.0.7 GetInt64 = System.Int64:-1
+literals r0.0.7 GetFloat -> System.InvalidCastException
+literals r0.0.7 GetDouble -> System.InvalidCastException
+literals r0.0.7 GetDecimal -> System.InvalidCastException
+literals r0.0.7 GetString -> System.InvalidCastException
+literals r0.0.7 GetChar -> System.InvalidCastException
+literals r0.0.7 GetDateTime -> System.InvalidCastException
+literals r0.0.7 GetGuid -> System.InvalidCastException
+literals r0.0.7 GFV<object> = System.Int32:-1
+literals r0.0.7 GFV<int?> = System.Int32:-1
+literals r0.0.7 GFV<long> = System.Int64:-1
+literals r0.0.7 GFV<string> -> System.InvalidCastException
+literals r0.0.7 GFV<decimal> -> System.InvalidCastException
+literals r0.0.7 GFV<double> -> System.InvalidCastException
+literals r0.0.7 GFV<DateTime> -> System.InvalidCastException
+literals r0.0.7 GFV<DateTimeOffset> -> System.InvalidCastException
+literals r0.0.7 GFV<DateOnly> -> System.InvalidCastException
+literals r0.0.7 GFV<TimeOnly> -> System.InvalidCastException
+literals r0.0.7 GFV<TimeSpan> -> System.InvalidCastException
+literals r0.0.7 GFV<byte[]> -> System.InvalidCastException
+literals r0.0.7 GFV<Guid> -> System.InvalidCastException
+literals r0.0.7 GFV<BigInteger> -> System.InvalidCastException
+literals r0.0.8 = Byte[]:0A
+literals r0.0.8 isnull = Boolean:False
+literals r0.0.8 type = Type:System.Byte[]
+literals r0.0.8 GetBoolean -> System.InvalidCastException
+literals r0.0.8 GetByte -> System.InvalidCastException
+literals r0.0.8 GetInt16 -> System.InvalidCastException
+literals r0.0.8 GetInt32 -> System.InvalidCastException
+literals r0.0.8 GetInt64 -> System.InvalidCastException
+literals r0.0.8 GetFloat -> System.InvalidCastException
+literals r0.0.8 GetDouble -> System.InvalidCastException
+literals r0.0.8 GetDecimal -> System.InvalidCastException
+literals r0.0.8 GetString -> System.InvalidCastException
+literals r0.0.8 GetChar -> System.InvalidCastException
+literals r0.0.8 GetDateTime -> System.InvalidCastException
+literals r0.0.8 GetGuid -> System.InvalidCastException
+literals r0.0.8 GFV<object> = Byte[]:0A
+literals r0.0.8 GFV<int?> -> System.InvalidCastException
+literals r0.0.8 GFV<long> -> System.InvalidCastException
+literals r0.0.8 GFV<string> -> System.InvalidCastException
+literals r0.0.8 GFV<decimal> -> System.InvalidCastException
+literals r0.0.8 GFV<double> -> System.InvalidCastException
+literals r0.0.8 GFV<DateTime> -> System.InvalidCastException
+literals r0.0.8 GFV<DateTimeOffset> -> System.InvalidCastException
+literals r0.0.8 GFV<DateOnly> -> System.InvalidCastException
+literals r0.0.8 GFV<TimeOnly> -> System.InvalidCastException
+literals r0.0.8 GFV<TimeSpan> -> System.InvalidCastException
+literals r0.0.8 GFV<byte[]> = Byte[]:0A
+literals r0.0.8 GFV<Guid> -> System.InvalidCastException
+literals r0.0.8 GFV<BigInteger> -> System.InvalidCastException
+literals r0.0.9 = DateTime:638447653235000000/Unspecified
+literals r0.0.9 isnull = Boolean:False
+literals r0.0.9 type = Type:System.DateTime
+literals r0.0.9 GetBoolean -> System.InvalidCastException
+literals r0.0.9 GetByte -> System.InvalidCastException
+literals r0.0.9 GetInt16 -> System.InvalidCastException
+literals r0.0.9 GetInt32 -> System.InvalidCastException
+literals r0.0.9 GetInt64 -> System.InvalidCastException
+literals r0.0.9 GetFloat -> System.InvalidCastException
+literals r0.0.9 GetDouble -> System.InvalidCastException
+literals r0.0.9 GetDecimal -> System.InvalidCastException
+literals r0.0.9 GetString -> System.InvalidCastException
+literals r0.0.9 GetChar -> System.InvalidCastException
+literals r0.0.9 GetDateTime = DateTime:638447653235000000/Unspecified
+literals r0.0.9 GetGuid -> System.InvalidCastException
+literals r0.0.9 GFV<object> = DateTime:638447653235000000/Unspecified
+literals r0.0.9 GFV<int?> -> System.InvalidCastException
+literals r0.0.9 GFV<long> -> System.InvalidCastException
+literals r0.0.9 GFV<string> -> System.InvalidCastException
+literals r0.0.9 GFV<decimal> -> System.InvalidCastException
+literals r0.0.9 GFV<double> -> System.InvalidCastException
+literals r0.0.9 GFV<DateTime> = DateTime:638447653235000000/Unspecified
+literals r0.0.9 GFV<DateTimeOffset> = DateTimeOffset:638447653235000000/00:00:00
+literals r0.0.9 GFV<DateOnly> = DateOnly:738944
+literals r0.0.9 GFV<TimeOnly> -> System.InvalidCastException
+literals r0.0.9 GFV<TimeSpan> -> System.InvalidCastException
+literals r0.0.9 GFV<byte[]> -> System.InvalidCastException
+literals r0.0.9 GFV<Guid> -> System.InvalidCastException
+literals r0.0.9 GFV<BigInteger> -> System.InvalidCastException
+literals r0.0.10 = TimeSpan:37230000000
+literals r0.0.10 isnull = Boolean:False
+literals r0.0.10 type = Type:System.TimeSpan
+literals r0.0.10 GetBoolean -> System.InvalidCastException
+literals r0.0.10 GetByte -> System.InvalidCastException
+literals r0.0.10 GetInt16 -> System.InvalidCastException
+literals r0.0.10 GetInt32 -> System.InvalidCastException
+literals r0.0.10 GetInt64 -> System.InvalidCastException
+literals r0.0.10 GetFloat -> System.InvalidCastException
+literals r0.0.10 GetDouble -> System.InvalidCastException
+literals r0.0.10 GetDecimal -> System.InvalidCastException
+literals r0.0.10 GetString -> System.InvalidCastException
+literals r0.0.10 GetChar -> System.InvalidCastException
+literals r0.0.10 GetDateTime -> System.InvalidCastException
+literals r0.0.10 GetGuid -> System.InvalidCastException
+literals r0.0.10 GFV<object> = TimeSpan:37230000000
+literals r0.0.10 GFV<int?> -> System.InvalidCastException
+literals r0.0.10 GFV<long> -> System.InvalidCastException
+literals r0.0.10 GFV<string> -> System.InvalidCastException
+literals r0.0.10 GFV<decimal> -> System.InvalidCastException
+literals r0.0.10 GFV<double> -> System.InvalidCastException
+literals r0.0.10 GFV<DateTime> -> System.InvalidCastException
+literals r0.0.10 GFV<DateTimeOffset> -> System.InvalidCastException
+literals r0.0.10 GFV<DateOnly> -> System.InvalidCastException
+literals r0.0.10 GFV<TimeOnly> = TimeOnly:37230000000
+literals r0.0.10 GFV<TimeSpan> = TimeSpan:37230000000
+literals r0.0.10 GFV<byte[]> -> System.InvalidCastException
+literals r0.0.10 GFV<Guid> -> System.InvalidCastException
+literals r0.0.10 GFV<BigInteger> -> System.InvalidCastException
+literals result 0: rows=1
+literals results=1

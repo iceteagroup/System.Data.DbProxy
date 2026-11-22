@@ -1,0 +1,30 @@
+DbProxy server (Java) ${project.version} - standalone jar
+
+DbProxy: Copyright (c) Ice Tea Group LLC, MIT License (META-INF/LICENSE).
+Third-party material in DbProxy itself: META-INF/THIRD-PARTY-NOTICES.md.
+
+This jar also contains the following components, unmodified, each under its own licence:
+
+* SQLite JDBC Driver - org.xerial:sqlite-jdbc ${sqlite-jdbc.version}
+  Apache License 2.0; parts derived from the Zentus SQLite JDBC driver (BSD-style licence).
+  Licence texts: META-INF/maven/org.xerial/sqlite-jdbc/LICENSE, META-INF/maven/org.xerial/sqlite-jdbc/LICENSE.zentus
+  Includes the native SQLite library, which is in the public domain.
+
+* PostgreSQL JDBC Driver - org.postgresql:postgresql ${postgresql.version}
+  Copyright (c) 1997, PostgreSQL Global Development Group. BSD-2-Clause.
+  Licence text: META-INF/licenses/org.postgresql/postgresql-${postgresql.version}/LICENSE
+  It bundles com.ongres.scram:scram-client, scram-common, com.ongres.stringprep:saslprep and stringprep, whose
+  licence texts are under META-INF/licenses/com.ongres.scram/ and META-INF/licenses/com.ongres.stringprep/.
+
+* Checker Framework qualifiers - org.checkerframework:checker-qual ${checker-qual.version} (used by the PostgreSQL driver)
+  Copyright 2004-present by the Checker Framework developers. MIT License.
+  Licence text: META-INF/LICENSE.txt
+
+* Microsoft JDBC Driver for SQL Server - com.microsoft.sqlserver:mssql-jdbc ${mssql-jdbc.version}
+  Copyright (c) Microsoft Corporation. MIT License.
+  Licence text: META-INF/licenses/com.microsoft.sqlserver/mssql-jdbc-${mssql-jdbc.version}/LICENSE
+
+NOT included: MariaDB Connector/J (org.mariadb.jdbc:mariadb-java-client ${mariadb.version}, LGPL-2.1), which the
+server needs only for MySQL/MariaDB targets. To use such targets, download it from Maven Central and save it as
+mariadb-java-client.jar in the directory of this jar (the manifest's Class-Path refers to that name), or put it on the
+class path yourself. See docs/SERVER-JAVA.md.

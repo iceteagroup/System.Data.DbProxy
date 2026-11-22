@@ -1,0 +1,17 @@
+reported Unspecified = System.Data.IsolationLevel:Serializable
+server level Unspecified = System.Int64:1
+begin Unspecified -> ok
+reported ReadUncommitted = System.Data.IsolationLevel:Serializable
+server level ReadUncommitted = System.Int64:1
+begin ReadUncommitted -> ok
+reported ReadCommitted = System.Data.IsolationLevel:Serializable
+server level ReadCommitted = System.Int64:1
+begin ReadCommitted -> ok
+reported RepeatableRead = System.Data.IsolationLevel:Serializable
+server level RepeatableRead = System.Int64:1
+begin RepeatableRead -> ok
+reported Serializable = System.Data.IsolationLevel:Serializable
+server level Serializable = System.Int64:1
+begin Serializable -> ok
+begin Snapshot -> System.ArgumentException
+begin Chaos -> System.ArgumentException

@@ -1,0 +1,64 @@
+collections = Table 'MetaDataCollections' columns=[CollectionName:System.String;NumberOfRestrictions:System.Int32;NumberOfIdentifierParts:System.Int32;] rows=31
+    {CollectionName=String:"MetaDataCollections" | NumberOfRestrictions=System.Int32:0 | NumberOfIdentifierParts=System.Int32:0}
+    {CollectionName=String:"CharacterSets" | NumberOfRestrictions=System.Int32:0 | NumberOfIdentifierParts=System.Int32:0}
+    {CollectionName=String:"Collations" | NumberOfRestrictions=System.Int32:0 | NumberOfIdentifierParts=System.Int32:0}
+    {CollectionName=String:"CollationCharacterSetApplicability" | NumberOfRestrictions=System.Int32:0 | NumberOfIdentifierParts=System.Int32:0}
+    {CollectionName=String:"Columns" | NumberOfRestrictions=System.Int32:4 | NumberOfIdentifierParts=System.Int32:4}
+    {CollectionName=String:"Databases" | NumberOfRestrictions=System.Int32:0 | NumberOfIdentifierParts=System.Int32:2}
+    {CollectionName=String:"DataSourceInformation" | NumberOfRestrictions=System.Int32:0 | NumberOfIdentifierParts=System.Int32:0}
+    {CollectionName=String:"DataTypes" | NumberOfRestrictions=System.Int32:0 | NumberOfIdentifierParts=System.Int32:0}
+    {CollectionName=String:"Engines" | NumberOfRestrictions=System.Int32:0 | NumberOfIdentifierParts=System.Int32:0}
+    {CollectionName=String:"KeyColumnUsage" | NumberOfRestrictions=System.Int32:0 | NumberOfIdentifierParts=System.Int32:0}
+    {CollectionName=String:"KeyWords" | NumberOfRestrictions=System.Int32:0 | NumberOfIdentifierParts=System.Int32:0}
+    {CollectionName=String:"Parameters" | NumberOfRestrictions=System.Int32:0 | NumberOfIdentifierParts=System.Int32:0}
+    {CollectionName=String:"Partitions" | NumberOfRestrictions=System.Int32:0 | NumberOfIdentifierParts=System.Int32:0}
+    {CollectionName=String:"Plugins" | NumberOfRestrictions=System.Int32:0 | NumberOfIdentifierParts=System.Int32:0}
+    {CollectionName=String:"Procedures" | NumberOfRestrictions=System.Int32:0 | NumberOfIdentifierParts=System.Int32:3}
+    {CollectionName=String:"ProcessList" | NumberOfRestrictions=System.Int32:0 | NumberOfIdentifierParts=System.Int32:0}
+    {CollectionName=String:"Profiling" | NumberOfRestrictions=System.Int32:0 | NumberOfIdentifierParts=System.Int32:0}
+    {CollectionName=String:"ReferentialConstraints" | NumberOfRestrictions=System.Int32:0 | NumberOfIdentifierParts=System.Int32:3}
+    {CollectionName=String:"ReservedWords" | NumberOfRestrictions=System.Int32:0 | NumberOfIdentifierParts=System.Int32:0}
+    {CollectionName=String:"ResourceGroups" | NumberOfRestrictions=System.Int32:0 | NumberOfIdentifierParts=System.Int32:0}
+    {CollectionName=String:"Restrictions" | NumberOfRestrictions=System.Int32:0 | NumberOfIdentifierParts=System.Int32:0}
+    {CollectionName=String:"SchemaPrivileges" | NumberOfRestrictions=System.Int32:0 | NumberOfIdentifierParts=System.Int32:0}
+    {CollectionName=String:"Tables" | NumberOfRestrictions=System.Int32:4 | NumberOfIdentifierParts=System.Int32:3}
+    {CollectionName=String:"TableConstraints" | NumberOfRestrictions=System.Int32:0 | NumberOfIdentifierParts=System.Int32:3}
+    {CollectionName=String:"TablePrivileges" | NumberOfRestrictions=System.Int32:0 | NumberOfIdentifierParts=System.Int32:0}
+    {CollectionName=String:"Triggers" | NumberOfRestrictions=System.Int32:0 | NumberOfIdentifierParts=System.Int32:3}
+    {CollectionName=String:"UserPrivileges" | NumberOfRestrictions=System.Int32:0 | NumberOfIdentifierParts=System.Int32:0}
+    {CollectionName=String:"Views" | NumberOfRestrictions=System.Int32:0 | NumberOfIdentifierParts=System.Int32:3}
+    {CollectionName=String:"Foreign Keys" | NumberOfRestrictions=System.Int32:4 | NumberOfIdentifierParts=System.Int32:0}
+    {CollectionName=String:"Indexes" | NumberOfRestrictions=System.Int32:4 | NumberOfIdentifierParts=System.Int32:0}
+    {CollectionName=String:"IndexColumns" | NumberOfRestrictions=System.Int32:5 | NumberOfIdentifierParts=System.Int32:0}
+collections async = System.Int32:31
+DataTypes = System.Int32:51
+Restrictions = Table 'Restrictions' columns=[CollectionName:System.String;RestrictionName:System.String;RestrictionDefault:System.String;RestrictionNumber:System.Int32;] rows=21
+    {CollectionName=String:"Columns" | RestrictionName=String:"Catalog" | RestrictionDefault=String:"TABLE_CATALOG" | RestrictionNumber=System.Int32:1}
+    {CollectionName=String:"Columns" | RestrictionName=String:"Schema" | RestrictionDefault=String:"TABLE_SCHEMA" | RestrictionNumber=System.Int32:2}
+    {CollectionName=String:"Columns" | RestrictionName=String:"Table" | RestrictionDefault=String:"TABLE_NAME" | RestrictionNumber=System.Int32:3}
+    {CollectionName=String:"Columns" | RestrictionName=String:"Column" | RestrictionDefault=String:"COLUMN_NAME" | RestrictionNumber=System.Int32:4}
+    {CollectionName=String:"Tables" | RestrictionName=String:"Catalog" | RestrictionDefault=String:"TABLE_CATALOG" | RestrictionNumber=System.Int32:1}
+    {CollectionName=String:"Tables" | RestrictionName=String:"Schema" | RestrictionDefault=String:"TABLE_SCHEMA" | RestrictionNumber=System.Int32:2}
+    {CollectionName=String:"Tables" | RestrictionName=String:"Table" | RestrictionDefault=String:"TABLE_NAME" | RestrictionNumber=System.Int32:3}
+    {CollectionName=String:"Tables" | RestrictionName=String:"TableType" | RestrictionDefault=String:"TABLE_TYPE" | RestrictionNumber=System.Int32:4}
+    {CollectionName=String:"Foreign Keys" | RestrictionName=String:"Catalog" | RestrictionDefault=String:"TABLE_CATALOG" | RestrictionNumber=System.Int32:1}
+    {CollectionName=String:"Foreign Keys" | RestrictionName=String:"Schema" | RestrictionDefault=String:"TABLE_SCHEMA" | RestrictionNumber=System.Int32:2}
+    {CollectionName=String:"Foreign Keys" | RestrictionName=String:"Table" | RestrictionDefault=String:"TABLE_NAME" | RestrictionNumber=System.Int32:3}
+    {CollectionName=String:"Foreign Keys" | RestrictionName=String:"Constraint Name" | RestrictionDefault=String:"CONSTRAINT_NAME" | RestrictionNumber=System.Int32:4}
+    {CollectionName=String:"Indexes" | RestrictionName=String:"Catalog" | RestrictionDefault=String:"TABLE_CATALOG" | RestrictionNumber=System.Int32:1}
+    {CollectionName=String:"Indexes" | RestrictionName=String:"Schema" | RestrictionDefault=String:"TABLE_SCHEMA" | RestrictionNumber=System.Int32:2}
+    {CollectionName=String:"Indexes" | RestrictionName=String:"Table" | RestrictionDefault=String:"TABLE_NAME" | RestrictionNumber=System.Int32:3}
+    {CollectionName=String:"Indexes" | RestrictionName=String:"Name" | RestrictionDefault=String:"INDEX_NAME" | RestrictionNumber=System.Int32:4}
+    {CollectionName=String:"IndexColumns" | RestrictionName=String:"Catalog" | RestrictionDefault=String:"TABLE_CATALOG" | RestrictionNumber=System.Int32:1}
+    {CollectionName=String:"IndexColumns" | RestrictionName=String:"Schema" | RestrictionDefault=String:"TABLE_SCHEMA" | RestrictionNumber=System.Int32:2}
+    {CollectionName=String:"IndexColumns" | RestrictionName=String:"Table" | RestrictionDefault=String:"TABLE_NAME" | RestrictionNumber=System.Int32:3}
+    {CollectionName=String:"IndexColumns" | RestrictionName=String:"Name" | RestrictionDefault=String:"INDEX_NAME" | RestrictionNumber=System.Int32:4}
+    {CollectionName=String:"IndexColumns" | RestrictionName=String:"Column" | RestrictionDefault=String:"COLUMN_NAME" | RestrictionNumber=System.Int32:5}
+Tables = Table 'Tables' columns=[TABLE_CATALOG:System.String;TABLE_SCHEMA:System.String;TABLE_NAME:System.String;TABLE_TYPE:System.String;ENGINE:System.String;VERSION:System.String;ROW_FORMAT:System.String;TABLE_ROWS:System.UInt64;AVG_ROW_LENGTH:System.UInt64;DATA_LENGTH:System.UInt64;MAX_DATA_LENGTH:System.UInt64;INDEX_LENGTH:System.UInt64;DATA_FREE:System.UInt64;AUTO_INCREMENT:System.UInt64;CREATE_TIME:System.DateTime;UPDATE_TIME:System.DateTime;CHECK_TIME:System.DateTime;TABLE_COLLATION:System.String;CHECKSUM:System.String;CREATE_OPTIONS:System.String;TABLE_COMMENT:System.String;] rows=1
+    {TABLE_CATALOG=String:"def" | TABLE_SCHEMA=String:"dbproxy_test" | TABLE_NAME=String:"conf_schema" | TABLE_TYPE=String:"BASE TABLE" | ENGINE=String:"InnoDB" | VERSION=String:"10" | ROW_FORMAT=String:"Dynamic" | TABLE_ROWS=System.UInt64:1 | AVG_ROW_LENGTH=System.UInt64:16384 | DATA_LENGTH=System.UInt64:16384 | MAX_DATA_LENGTH=System.UInt64:0 | INDEX_LENGTH=System.UInt64:16384 | DATA_FREE=System.UInt64:0 | AUTO_INCREMENT=System.UInt64:2 | CREATE_TIME=DateTime:639308713400000000/Unspecified | UPDATE_TIME=DateTime:639308713400000000/Unspecified | CHECK_TIME=DBNull | TABLE_COLLATION=String:"utf8mb4_general_ci" | CHECKSUM=DBNull | CREATE_OPTIONS=String:"" | TABLE_COMMENT=String:""}
+Columns = Table 'Columns' columns=[TABLE_CATALOG:System.String;TABLE_SCHEMA:System.String;TABLE_NAME:System.String;COLUMN_NAME:System.String;ORDINAL_POSITION:System.UInt32;COLUMN_DEFAULT:System.String;IS_NULLABLE:System.String;DATA_TYPE:System.String;CHARACTER_MAXIMUM_LENGTH:System.Int64;NUMERIC_PRECISION:System.UInt64;NUMERIC_SCALE:System.UInt64;DATETIME_PRECISION:System.UInt32;CHARACTER_SET_NAME:System.String;COLLATION_NAME:System.String;COLUMN_TYPE:System.String;COLUMN_KEY:System.String;EXTRA:System.String;PRIVILEGES:System.String;COLUMN_COMMENT:System.String;GENERATION_EXPRESSION:System.String;] rows=4
+    {TABLE_CATALOG=String:"def" | TABLE_SCHEMA=String:"dbproxy_test" | TABLE_NAME=String:"conf_schema" | COLUMN_NAME=String:"id" | ORDINAL_POSITION=System.UInt32:1 | COLUMN_DEFAULT=DBNull | IS_NULLABLE=String:"NO" | DATA_TYPE=String:"int" | CHARACTER_MAXIMUM_LENGTH=DBNull | NUMERIC_PRECISION=System.UInt64:10 | NUMERIC_SCALE=System.UInt64:0 | DATETIME_PRECISION=DBNull | CHARACTER_SET_NAME=DBNull | COLLATION_NAME=DBNull | COLUMN_TYPE=String:"int(11)" | COLUMN_KEY=String:"PRI" | EXTRA=String:"auto_increment" | PRIVILEGES=String:"select,insert,update,references" | COLUMN_COMMENT=String:"" | GENERATION_EXPRESSION=DBNull}
+    {TABLE_CATALOG=String:"def" | TABLE_SCHEMA=String:"dbproxy_test" | TABLE_NAME=String:"conf_schema" | COLUMN_NAME=String:"code" | ORDINAL_POSITION=System.UInt32:2 | COLUMN_DEFAULT=DBNull | IS_NULLABLE=String:"NO" | DATA_TYPE=String:"varchar" | CHARACTER_MAXIMUM_LENGTH=System.Int64:10 | NUMERIC_PRECISION=DBNull | NUMERIC_SCALE=DBNull | DATETIME_PRECISION=DBNull | CHARACTER_SET_NAME=String:"utf8mb4" | COLLATION_NAME=String:"utf8mb4_general_ci" | COLUMN_TYPE=String:"varchar(10)" | COLUMN_KEY=String:"UNI" | EXTRA=String:"" | PRIVILEGES=String:"select,insert,update,references" | COLUMN_COMMENT=String:"" | GENERATION_EXPRESSION=DBNull}
+    {TABLE_CATALOG=String:"def" | TABLE_SCHEMA=String:"dbproxy_test" | TABLE_NAME=String:"conf_schema" | COLUMN_NAME=String:"amount" | ORDINAL_POSITION=System.UInt32:3 | COLUMN_DEFAULT=String:"NULL" | IS_NULLABLE=String:"YES" | DATA_TYPE=String:"decimal" | CHARACTER_MAXIMUM_LENGTH=DBNull | NUMERIC_PRECISION=System.UInt64:10 | NUMERIC_SCALE=System.UInt64:2 | DATETIME_PRECISION=DBNull | CHARACTER_SET_NAME=DBNull | COLLATION_NAME=DBNull | COLUMN_TYPE=String:"decimal(10,2)" | COLUMN_KEY=String:"" | EXTRA=String:"" | PRIVILEGES=String:"select,insert,update,references" | COLUMN_COMMENT=String:"" | GENERATION_EXPRESSION=DBNull}
+    {TABLE_CATALOG=String:"def" | TABLE_SCHEMA=String:"dbproxy_test" | TABLE_NAME=String:"conf_schema" | COLUMN_NAME=String:"note" | ORDINAL_POSITION=System.UInt32:4 | COLUMN_DEFAULT=String:"NULL" | IS_NULLABLE=String:"YES" | DATA_TYPE=String:"text" | CHARACTER_MAXIMUM_LENGTH=System.Int64:65535 | NUMERIC_PRECISION=DBNull | NUMERIC_SCALE=DBNull | DATETIME_PRECISION=DBNull | CHARACTER_SET_NAME=String:"utf8mb4" | COLLATION_NAME=String:"utf8mb4_general_ci" | COLUMN_TYPE=String:"text" | COLUMN_KEY=String:"" | EXTRA=String:"" | PRIVILEGES=String:"select,insert,update,references" | COLUMN_COMMENT=String:"" | GENERATION_EXPRESSION=DBNull}
+unknown collection -> System.ArgumentException

@@ -1,0 +1,4 @@
+duplicate in tx -> DbException code=-2147467259 sqlstate=23000 number=1062 transient=False msg="Duplicate entry '1' for key 'PRIMARY'"
+statement after error in tx = System.Int64:1
+commit after error -> ok
+count = System.Int64:1

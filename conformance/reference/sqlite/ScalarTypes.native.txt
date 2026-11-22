@@ -1,0 +1,7 @@
+scalar 1 = System.Int64:1
+scalar 1.5 = Double:1.5/3FF8000000000000
+scalar 'x' = String:"x"
+scalar NULL = DBNull
+scalar x'00ff' = Byte[]:00FF
+scalar 9223372036854775807 = System.Int64:9223372036854775807
+scalar no rows = null

@@ -1,0 +1,382 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT License. See LICENSE in the project root for license information. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.iceteagroup</groupId>
+  <artifactId>dbproxy-server</artifactId>
+  <version>1.0.0-preview.1</version>
+  <packaging>jar</packaging>
+
+  <name>DbProxy server (Java)</name>
+  <description>
+    DbProxy protocol server for Java: tunnels ADO.NET operations of the System.Data.DbProxy client over HTTPS to
+    SQLite, PostgreSQL, SQL Server and MySQL/MariaDB through JDBC. Standalone server and embeddable servlet filter.
+  </description>
+  <url>https://github.com/iceteagroup/System.Data.DbProxy</url>
+  <inceptionYear>2026</inceptionYear>
+
+  <organization>
+    <name>Ice Tea Group LLC</name>
+  </organization>
+
+  <licenses>
+    <license>
+      <name>MIT License</name>
+      <url>https://opensource.org/licenses/MIT</url>
+      <distribution>repo</distribution>
+      <comments>Copyright (c) Ice Tea Group LLC</comments>
+    </license>
+  </licenses>
+
+  <developers>
+    <developer>
+      <name>Gianluca Pivato</name>
+      <email>support@iceteagroup.com</email>
+      <organization>Ice Tea Group</organization>
+      <organizationUrl>https://iceteagroup.com</organizationUrl>
+    </developer>
+  </developers>
+
+  <scm>
+    <connection>scm:git:https://github.com/iceteagroup/System.Data.DbProxy.git</connection>
+    <developerConnection>scm:git:ssh://git@github.com/iceteagroup/System.Data.DbProxy.git</developerConnection>
+    <url>https://github.com/iceteagroup/System.Data.DbProxy</url>
+    <tag>HEAD</tag>
+  </scm>
+
+  <issueManagement>
+    <system>GitHub</system>
+    <url>https://github.com/iceteagroup/System.Data.DbProxy/issues</url>
+  </issueManagement>
+
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+    <main.class>com.iceteagroup.dbproxy.server.StandaloneServer</main.class>
+
+    <sqlite-jdbc.version>3.53.4.0</sqlite-jdbc.version>
+    <postgresql.version>42.7.14</postgresql.version>
+    <mssql-jdbc.version>13.6.2.jre11</mssql-jdbc.version>
+    <mariadb.version>3.5.11</mariadb.version>
+    <checker-qual.version>3.55.1</checker-qual.version>
+    <servlet-api.version>6.0.0</servlet-api.version>
+    <junit.version>6.0.3</junit.version>
+  </properties>
+
+  <dependencies>
+    <!-- JDBC drivers of the four provider families. MariaDB Connector/J (LGPL-2.1) is a normal dependency of this
+         library (Maven users download it from Maven Central themselves) but it is NOT bundled into the standalone jar
+         or the Docker image: their users add it next to the jar (docs/SERVER-JAVA.md). -->
+    <dependency>
+      <groupId>org.xerial</groupId>
+      <artifactId>sqlite-jdbc</artifactId>
+      <version>${sqlite-jdbc.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.postgresql</groupId>
+      <artifactId>postgresql</artifactId>
+      <version>${postgresql.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.microsoft.sqlserver</groupId>
+      <artifactId>mssql-jdbc</artifactId>
+      <version>${mssql-jdbc.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.mariadb.jdbc</groupId>
+      <artifactId>mariadb-java-client</artifactId>
+      <version>${mariadb.version}</version>
+    </dependency>
+
+    <!-- Only for the embeddable filter; the hosting container provides it. -->
+    <dependency>
+      <groupId>jakarta.servlet</groupId>
+      <artifactId>jakarta.servlet-api</artifactId>
+      <version>${servlet-api.version}</version>
+      <scope>provided</scope>
+    </dependency>
+
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+      </resource>
+      <resource>
+        <!-- build.properties: version numbers known to the code (the hint for adding the MariaDB driver). -->
+        <directory>src/main/resources-filtered</directory>
+        <filtering>true</filtering>
+      </resource>
+      <resource>
+        <!-- DbProxy's licence and the notices for third-party material in DbProxy itself, in every jar. -->
+        <directory>${project.basedir}</directory>
+        <includes>
+          <include>LICENSE</include>
+          <include>THIRD-PARTY-NOTICES.md</include>
+        </includes>
+        <targetPath>META-INF</targetPath>
+      </resource>
+    </resources>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.14.0</version>
+        <configuration>
+          <release>21</release>
+          <compilerArgs>
+            <arg>-Xlint:all,-serial,-processing</arg>
+          </compilerArgs>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.4</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <version>3.4.2</version>
+        <configuration>
+          <archive>
+            <manifest>
+              <mainClass>${main.class}</mainClass>
+              <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
+            </manifest>
+          </archive>
+        </configuration>
+      </plugin>
+      <plugin>
+        <!-- Standalone jar, prepared before the shade step: BUNDLED-COMPONENTS.txt (versions filled in) and the licence
+             text of mssql-jdbc, whose jar has none (src/standalone/licenses: the LICENSE file of its release tag). -->
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-resources-plugin</artifactId>
+        <version>3.3.1</version>
+        <executions>
+          <execution>
+            <id>standalone-notices</id>
+            <phase>prepare-package</phase>
+            <goals>
+              <goal>copy-resources</goal>
+            </goals>
+            <configuration>
+              <outputDirectory>${project.build.directory}/standalone</outputDirectory>
+              <resources>
+                <resource>
+                  <directory>src/standalone</directory>
+                  <filtering>true</filtering>
+                </resource>
+              </resources>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <version>3.8.1</version>
+        <executions>
+          <execution>
+            <!-- pgjdbc's META-INF/LICENSE would collide with DbProxy's: it is taken from its jar here and placed under
+                 META-INF/licenses/org.postgresql/ in the standalone jar. -->
+            <id>pgjdbc-licence</id>
+            <phase>prepare-package</phase>
+            <goals>
+              <goal>unpack</goal>
+            </goals>
+            <configuration>
+              <artifactItems>
+                <artifactItem>
+                  <groupId>org.postgresql</groupId>
+                  <artifactId>postgresql</artifactId>
+                  <version>${postgresql.version}</version>
+                  <includes>META-INF/LICENSE</includes>
+                  <outputDirectory>${project.build.directory}/bundled-licences/postgresql</outputDirectory>
+                </artifactItem>
+              </artifactItems>
+            </configuration>
+          </execution>
+          <execution>
+            <!-- target/mariadb-java-client.jar, found through the standalone jar's Class-Path: for local runs and the
+                 conformance suite only. It is not attached to the build and never published. -->
+            <id>mariadb-driver-for-local-runs</id>
+            <phase>package</phase>
+            <goals>
+              <goal>copy</goal>
+            </goals>
+            <configuration>
+              <artifactItems>
+                <artifactItem>
+                  <groupId>org.mariadb.jdbc</groupId>
+                  <artifactId>mariadb-java-client</artifactId>
+                  <version>${mariadb.version}</version>
+                  <destFileName>mariadb-java-client.jar</destFileName>
+                  <outputDirectory>${project.build.directory}</outputDirectory>
+                </artifactItem>
+              </artifactItems>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <!-- target/dbproxy-server-<version>-standalone.jar: the server with the SQLite, PostgreSQL and SQL Server
+             drivers, runnable with java -jar. MariaDB Connector/J (LGPL-2.1) is not bundled: the manifest's Class-Path
+             picks up mariadb-java-client.jar from the jar's own directory when it is there. -->
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-shade-plugin</artifactId>
+        <version>3.6.0</version>
+        <executions>
+          <execution>
+            <phase>package</phase>
+            <goals>
+              <goal>shade</goal>
+            </goals>
+            <configuration>
+              <shadedArtifactAttached>true</shadedArtifactAttached>
+              <shadedClassifierName>standalone</shadedClassifierName>
+              <createDependencyReducedPom>false</createDependencyReducedPom>
+              <artifactSet>
+                <excludes>
+                  <exclude>org.mariadb.jdbc:mariadb-java-client</exclude>
+                </excludes>
+              </artifactSet>
+              <filters>
+                <filter>
+                  <artifact>*:*</artifact>
+                  <excludes>
+                    <exclude>META-INF/*.SF</exclude>
+                    <exclude>META-INF/*.DSA</exclude>
+                    <exclude>META-INF/*.RSA</exclude>
+                    <exclude>META-INF/*.EC</exclude>
+                    <exclude>META-INF/versions/*/module-info.class</exclude>
+                    <exclude>module-info.class</exclude>
+                  </excludes>
+                </filter>
+                <filter>
+                  <!-- placed under META-INF/licenses/org.postgresql/ below; META-INF/LICENSE is DbProxy's -->
+                  <artifact>org.postgresql:postgresql</artifact>
+                  <excludes>
+                    <exclude>META-INF/LICENSE</exclude>
+                  </excludes>
+                </filter>
+              </filters>
+              <transformers>
+                <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                  <mainClass>${main.class}</mainClass>
+                  <manifestEntries>
+                    <Multi-Release>true</Multi-Release>
+                    <Class-Path>mariadb-java-client.jar</Class-Path>
+                    <Implementation-Title>${project.name}</Implementation-Title>
+                    <Implementation-Version>${project.version}</Implementation-Version>
+                    <Implementation-Vendor>Ice Tea Group LLC</Implementation-Vendor>
+                  </manifestEntries>
+                </transformer>
+                <transformer implementation="org.apache.maven.plugins.shade.resource.IncludeResourceTransformer">
+                  <resource>META-INF/BUNDLED-COMPONENTS.txt</resource>
+                  <file>${project.build.directory}/standalone/BUNDLED-COMPONENTS.txt</file>
+                </transformer>
+                <transformer implementation="org.apache.maven.plugins.shade.resource.IncludeResourceTransformer">
+                  <resource>META-INF/licenses/org.postgresql/postgresql-${postgresql.version}/LICENSE</resource>
+                  <file>${project.build.directory}/bundled-licences/postgresql/META-INF/LICENSE</file>
+                </transformer>
+                <transformer implementation="org.apache.maven.plugins.shade.resource.IncludeResourceTransformer">
+                  <resource>META-INF/licenses/com.microsoft.sqlserver/mssql-jdbc-${mssql-jdbc.version}/LICENSE</resource>
+                  <file>${project.build.directory}/standalone/licenses/mssql-jdbc/LICENSE</file>
+                </transformer>
+              </transformers>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+
+  <profiles>
+    <profile>
+      <!-- mvn -B -P release deploy: sources and javadoc jars, GPG signatures, upload to the Maven Central Portal
+           (settings.xml server "central"). The deployment is validated and then waits in the portal until a person
+           publishes it. Signing uses the key in the local GnuPG keyring and reads its passphrase from the environment
+           variable MAVEN_GPG_PASSPHRASE (-Dgpg.keyname=... selects a key when the keyring holds several). -->
+      <id>release</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-source-plugin</artifactId>
+            <version>3.3.1</version>
+            <executions>
+              <execution>
+                <id>attach-sources</id>
+                <goals>
+                  <goal>jar-no-fork</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-javadoc-plugin</artifactId>
+            <version>3.11.2</version>
+            <executions>
+              <execution>
+                <id>attach-javadocs</id>
+                <goals>
+                  <goal>jar</goal>
+                </goals>
+              </execution>
+            </executions>
+            <configuration>
+              <doclint>none</doclint>
+              <quiet>true</quiet>
+              <failOnWarnings>false</failOnWarnings>
+            </configuration>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-gpg-plugin</artifactId>
+            <version>3.2.7</version>
+            <executions>
+              <execution>
+                <id>sign-artifacts</id>
+                <phase>verify</phase>
+                <goals>
+                  <goal>sign</goal>
+                </goals>
+                <configuration>
+                  <gpgArguments>
+                    <arg>--pinentry-mode</arg>
+                    <arg>loopback</arg>
+                  </gpgArguments>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.sonatype.central</groupId>
+            <artifactId>central-publishing-maven-plugin</artifactId>
+            <version>0.9.0</version>
+            <extensions>true</extensions>
+            <configuration>
+              <publishingServerId>central</publishingServerId>
+              <autoPublish>false</autoPublish>
+              <waitUntil>validated</waitUntil>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
+</project>
