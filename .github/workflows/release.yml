@@ -8,10 +8,13 @@
 #                                            GitHub pre-release)
 #   tag v1.2.0 pushed           -> release  (npm dist-tag "latest", images ":1.2.0", ":1.2", ":1", ":latest")
 #   "Run workflow" by hand      -> dry run: every test and every build, nothing is published
+#   "Run workflow" on a v* tag  -> with "Publish" ticked: publishes to the registries ticked in the form (for example
+#                                  everything except nuget.org, or a registry that was skipped or failed before)
 #
 # Security model (why forks cannot publish):
 # * Only a tag push or a manual run in this repository starts the workflow; both need write access, and a ruleset
-#   limits v* tags to admins. Tags must point at a commit on main and match the version in the source.
+#   limits v* tags to admins. Tags must point at a commit on main and match the version in the source. A manual run
+#   publishes only when started on such a tag; on a branch it is always a dry run.
 # * Tests and builds run without any secret and without write permissions. They hand over finished files.
 # * Each registry gets its own small publish job in the `release` environment: it waits for a reviewer's approval,
 #   only runs for v* tags (environment rule), does not check out or build anything (it only downloads the files built
@@ -25,6 +28,31 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish (only when "Use workflow from" is a v* tag; otherwise this is a dry run)
+        type: boolean
+        default: false
+      nuget:
+        description: nuget.org
+        type: boolean
+        default: true
+      npm:
+        description: npmjs.com
+        type: boolean
+        default: true
+      maven:
+        description: Maven Central
+        type: boolean
+        default: true
+      images:
+        description: GitHub Container Registry (images)
+        type: boolean
+        default: true
+      github-release:
+        description: GitHub Release (after the ticked registries succeed)
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -51,6 +79,11 @@ jobs:
       npm-tag: ${{ steps.v.outputs.npm_tag }}
       image-tags: ${{ steps.v.outputs.image_tags }}
       publish: ${{ steps.v.outputs.publish }}
+      publish-nuget: ${{ steps.v.outputs.publish_nuget }}
+      publish-npm: ${{ steps.v.outputs.publish_npm }}
+      publish-maven: ${{ steps.v.outputs.publish_maven }}
+      publish-images: ${{ steps.v.outputs.publish_images }}
+      publish-github: ${{ steps.v.outputs.publish_github }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -58,6 +91,14 @@ jobs:
           fetch-depth: 0
       - id: v
         name: Check the version and the tag
+        env:
+          # Inputs of a manual run (empty for a tag push)
+          IN_PUBLISH: ${{ inputs.publish }}
+          IN_NUGET: ${{ inputs.nuget }}
+          IN_NPM: ${{ inputs.npm }}
+          IN_MAVEN: ${{ inputs.maven }}
+          IN_IMAGES: ${{ inputs.images }}
+          IN_GITHUB: ${{ inputs.github-release }}
         run: |
           set -euo pipefail
           props=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
@@ -74,8 +115,8 @@ jobs:
           fi
           major=${BASH_REMATCH[1]} minor=${BASH_REMATCH[2]} suffix=${BASH_REMATCH[4]}
 
-          publish=false
-          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF_TYPE" = tag ]; then
+          publish=false nuget=false npm=false maven=false images=false github=false
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
             if [ "$GITHUB_REF_NAME" != "v$props" ]; then
               echo "::error::Tag $GITHUB_REF_NAME does not match the version in the source (v$props)"
               exit 1
@@ -84,8 +125,15 @@ jobs:
               echo "::error::Tag $GITHUB_REF_NAME points at a commit that is not on main"
               exit 1
             fi
-            publish=true
-          else
+            if [ "$GITHUB_EVENT_NAME" = push ]; then
+              publish=true nuget=true npm=true maven=true images=true github=true
+            elif [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ "$IN_PUBLISH" = true ]; then
+              publish=true nuget=$IN_NUGET npm=$IN_NPM maven=$IN_MAVEN images=$IN_IMAGES github=$IN_GITHUB
+            fi
+          elif [ "$IN_PUBLISH" = true ]; then
+            echo "::warning::Publish was ticked, but the run was started on a branch: publishing needs a v* tag"
+          fi
+          if [ "$publish" != true ]; then
             echo "::notice::Dry run: everything is tested and built, nothing is published"
           fi
 
@@ -100,9 +148,18 @@ jobs:
             echo "npm_tag=$npm_tag"
             echo "image_tags=$image_tags"
             echo "publish=$publish"
+            echo "publish_nuget=$nuget"
+            echo "publish_npm=$npm"
+            echo "publish_maven=$maven"
+            echo "publish_images=$images"
+            echo "publish_github=$github"
           } >> "$GITHUB_OUTPUT"
-          echo "### DbProxy $props" >> "$GITHUB_STEP_SUMMARY"
-          echo "pre-release: $prerelease, npm dist-tag: $npm_tag, image tags: $image_tags, publish: $publish" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "### DbProxy $props"
+            echo "pre-release: $prerelease, npm dist-tag: $npm_tag, image tags: $image_tags"
+            echo
+            echo "publish: $publish (nuget.org $nuget, npmjs.com $npm, Maven Central $maven, images $images, GitHub Release $github)"
+          } >> "$GITHUB_STEP_SUMMARY"
 
   tests:
     name: Tests
@@ -296,7 +353,7 @@ jobs:
   publish-nuget:
     name: Publish to nuget.org
     needs: [version, tests, build-dotnet, build-java, build-node, build-images]
-    if: needs.version.outputs.publish == 'true'
+    if: needs.version.outputs.publish-nuget == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment:
@@ -332,7 +389,7 @@ jobs:
   publish-npm:
     name: Publish to npmjs.com
     needs: [version, tests, build-dotnet, build-java, build-node, build-images]
-    if: needs.version.outputs.publish == 'true'
+    if: needs.version.outputs.publish-npm == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment:
@@ -373,7 +430,7 @@ jobs:
   publish-maven:
     name: Upload to Maven Central
     needs: [version, tests, build-dotnet, build-java, build-node, build-images]
-    if: needs.version.outputs.publish == 'true'
+    if: needs.version.outputs.publish-maven == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     environment:
@@ -439,7 +496,7 @@ jobs:
   publish-images:
     name: Publish images to ghcr.io
     needs: [version, tests, build-dotnet, build-java, build-node, build-images]
-    if: needs.version.outputs.publish == 'true'
+    if: needs.version.outputs.publish-images == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     environment:
@@ -473,12 +530,24 @@ jobs:
 
   github-release:
     name: GitHub Release
-    needs: [version, publish-nuget, publish-npm, publish-maven, publish-images]
-    if: needs.version.outputs.publish == 'true'
+    needs: [version, tests, build-dotnet, build-java, build-node, build-images,
+            publish-nuget, publish-npm, publish-maven, publish-images]
+    # Runs after every test and build passed and every selected publish job succeeded (publish jobs that were not
+    # selected are skipped, hence always() and the explicit checks).
+    if: >-
+      always() && needs.version.outputs.publish-github == 'true' &&
+      needs.tests.result == 'success' && needs.build-dotnet.result == 'success' &&
+      needs.build-java.result == 'success' && needs.build-node.result == 'success' &&
+      needs.build-images.result == 'success' &&
+      (needs.version.outputs.publish-nuget != 'true' || needs.publish-nuget.result == 'success') &&
+      (needs.version.outputs.publish-npm != 'true' || needs.publish-npm.result == 'success') &&
+      (needs.version.outputs.publish-maven != 'true' || needs.publish-maven.result == 'success') &&
+      (needs.version.outputs.publish-images != 'true' || needs.publish-images.result == 'success')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    # No environment of its own (that would ask for a second approval): it only runs after the approved publish jobs
-    # succeeded, and its only power is the repository's own GITHUB_TOKEN with contents: write.
+    # No environment of its own (that would ask for a second approval): it runs after the approved publish jobs
+    # succeeded, and its only power is the repository's own GITHUB_TOKEN with contents: write (which whoever can start
+    # the workflow already has; a manual run with only "GitHub Release" ticked therefore needs no approval).
     permissions:
       contents: write
     env:

@@ -34,7 +34,8 @@ first preview.
 ## Why forks cannot publish
 
 * The workflow starts only on a pushed `v*` tag or a manual *Run workflow*; both need write access to this repository,
-  and a ruleset limits `v*` tags to admins. A fork can run the workflow in its own copy, but it has none of the
+  and a ruleset limits `v*` tags to admins. A manual run publishes only when it is started on a `v*` tag with *Publish*
+  ticked; on a branch it is always a dry run. A fork can run the workflow in its own copy, but it has none of the
   secrets, its token cannot write to `iceteagroup` packages, and the registries only accept the owners' credentials.
 * The tag must match the version in the source and point at a commit on `main`.
 * Pull requests (including from forks) run `ci.yml` with plain `pull_request`: read-only token, no secrets.
@@ -145,6 +146,21 @@ organization packages start private) and check that each shows this repository a
 If a publish job fails, fix the cause and re-run the failed job: NuGet and npm skip versions that are already there,
 images are pushed again, and the GitHub Release job replaces its files. A failed Maven Central deployment should be
 dropped in the portal before re-running.
+
+## Publishing to some registries only
+
+A tag push publishes everywhere. To publish a version to some registries only (for example everything except
+nuget.org), or later to a registry that was left out:
+
+1. Push the tag as usual. The run it starts waits for the `release` approval: press *Reject* (nothing is published).
+2. Actions → Release → *Run workflow* → **Use workflow from: Tags → `v1.0.0-preview.2`**, tick **Publish**, untick the
+   registries to leave out, *Run workflow*.
+3. Approve the `release` environment as usual.
+
+The same checks apply as for a tag push (the tag must match the version and be on `main`), and every test and build
+runs again. The GitHub Release is created after the ticked registries succeed; with only *GitHub Release* ticked it
+needs no approval, because it uses nothing but the repository's own token. Started on a branch, *Publish* is ignored
+and the run is a dry run.
 
 ## Not verified yet
 
