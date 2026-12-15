@@ -384,7 +384,7 @@ jobs:
       - name: Push (symbols are pushed with their packages; versions already on nuget.org are skipped)
         env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
-        run: dotnet nuget push "nuget/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+        run: dotnet nuget push "nuget/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
 
   publish-npm:
     name: Publish to npmjs.com
