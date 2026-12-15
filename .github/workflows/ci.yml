@@ -3,7 +3,7 @@
 
 # Unit tests of the client and the three servers, and the conformance suite against each server on SQLite,
 # PostgreSQL, SQL Server and MariaDB. Runs on pushes to main, on every pull request (including from forks) and is
-# called by release.yml before anything is built for publishing.
+# called by publish.yml before anything is built for publishing.
 #
 # Safe for pull requests from forks: plain `pull_request` (never `pull_request_target`), a read-only token, no
 # secrets, no caches written from untrusted code, actions pinned to full commit hashes.

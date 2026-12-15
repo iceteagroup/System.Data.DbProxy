@@ -1,6 +1,7 @@
 # Releasing DbProxy
 
-One version number for everything; one workflow ([`.github/workflows/release.yml`](../.github/workflows/release.yml))
+One version number for everything; one workflow ([`.github/workflows/publish.yml`](../.github/workflows/publish.yml), named publish.yml like the
+nuget.org publishing workflow of every NT repository)
 that tests, builds and publishes. Pull requests and pushes to `main` run [`ci.yml`](../.github/workflows/ci.yml) (unit
 tests and the conformance suite against the three servers); the release workflow runs the same tests first.
 
@@ -71,7 +72,7 @@ first preview.
 
 1. Organization **IceTeaGroup** on nuget.org owns the packages (done).
 2. Your account → *Trusted Publishing* → *Create*: package owner **IceTeaGroup**, repository owner `iceteagroup`,
-   repository `System.Data.DbProxy`, workflow file `release.yml`, environment `release`.
+   repository `System.Data.DbProxy`, workflow file `publish.yml`, environment `release`.
 3. GitHub → environment `release` → *Environment variables*: `NUGET_USER` = the nuget.org **user name** (not the
    organization) that created the policy; it is shown in the address of your profile page
    (`nuget.org/profiles/<user name>`). It is not a secret.
@@ -88,7 +89,7 @@ No API key is stored anywhere.
    Tokens → Generate New Token → *Granular*, permission *Read and write*, all packages, expiry **7 days**. Put it in
    environment `release` → *Environment secrets* → `NPM_TOKEN`.
 3. After the first release: npmjs.com → `dbproxy-server` → Settings → *Trusted publisher* → GitHub Actions: organization
-   `iceteagroup`, repository `System.Data.DbProxy`, workflow `release.yml`, environment `release`. Then, on the same
+   `iceteagroup`, repository `System.Data.DbProxy`, workflow `publish.yml`, environment `release`. Then, on the same
    page, *Publishing access* → *Require two-factor authentication and disallow tokens*. Finally delete the secret
    `NPM_TOKEN` in GitHub and revoke the token on npmjs.com; later releases authenticate with OIDC only.
 
