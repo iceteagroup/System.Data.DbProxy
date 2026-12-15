@@ -5,7 +5,7 @@ it, answer it without the database, change its result, or turn a failure into a 
 registration order.
 
 The semantics below are the same for every server implementation; the API section shows the ASP.NET Core one
-(NuGet package `DbProxy-NT.Server`). Hooks are a server-side extension point: the wire protocol is unchanged except for the error
+(NuGet package `IceTeaGroup.DbProxy-NT.Server`). Hooks are a server-side extension point: the wire protocol is unchanged except for the error
 kind `rejected` (PROTOCOL.md §8.2).
 
 ## Semantics

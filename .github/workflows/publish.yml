@@ -358,7 +358,7 @@ jobs:
     timeout-minutes: 15
     environment:
       name: release
-      url: https://www.nuget.org/packages/DbProxy-NT
+      url: https://www.nuget.org/packages/IceTeaGroup.DbProxy-NT
     permissions:
       id-token: write # trusted publishing: a short-lived nuget.org key in exchange for the workflow's OIDC token
     steps:

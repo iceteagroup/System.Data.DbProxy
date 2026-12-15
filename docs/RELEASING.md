@@ -9,8 +9,8 @@ tests and the conformance suite against the three servers); the release workflow
 
 | What | Where | Name |
 |---|---|---|
-| ADO.NET provider (desktop, mobile, browser) | nuget.org | `DbProxy-NT` (+ symbols `.snupkg`) |
-| ASP.NET Core service (library) | nuget.org | `DbProxy-NT.Server` (+ symbols) |
+| ADO.NET provider (desktop, mobile, browser) | nuget.org | `IceTeaGroup.DbProxy-NT` (+ symbols `.snupkg`) |
+| ASP.NET Core service (library) | nuget.org | `IceTeaGroup.DbProxy-NT.Server` (+ symbols) |
 | Node.js server (library + `dbproxy-server` command) | npmjs.com | `dbproxy-server` (with provenance) |
 | Java server (library + standalone jar) | Maven Central | `com.iceteagroup:dbproxy-server` (classifier `standalone` for the jar) |
 | Ready-to-run servers | GitHub Container Registry | `ghcr.io/iceteagroup/dbproxy-aspnet`, `dbproxy-node`, `dbproxy-java` (linux/amd64 and linux/arm64) |
@@ -76,8 +76,8 @@ first preview.
 3. GitHub → environment `release` → *Environment variables*: `NUGET_USER` = the nuget.org **user name** (not the
    organization) that created the policy; it is shown in the address of your profile page
    (`nuget.org/profiles/<user name>`). It is not a secret.
-4. Reserve the prefix: nuget.org → Contact support → "ID prefix reservation" for `DbProxy-NT` owned by IceTeaGroup.
-   Reserved packages get the verified check mark and nobody else can publish `DbProxy-NT.*`.
+4. Reserve the prefix: nuget.org → Contact support → "ID prefix reservation" for `IceTeaGroup` (applied for: every NT package is published under it).
+   Reserved packages get the verified check mark and nobody else can publish `IceTeaGroup.*`.
 
 No API key is stored anywhere.
 

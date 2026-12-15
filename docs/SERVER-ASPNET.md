@@ -7,7 +7,7 @@ same four families.
 
 | Project | Package id | Purpose |
 |---|---|---|
-| `server/aspnet/src/DbProxy.Server` | `DbProxy-NT.Server` | the service as a library: `AddDbProxy` + `MapDbProxy` (net8.0, net10.0) |
+| `server/aspnet/src/DbProxy.Server` | `IceTeaGroup.DbProxy-NT.Server` | the service as a library: `AddDbProxy` + `MapDbProxy` (net8.0, net10.0) |
 | `server/aspnet/src/DbProxy.Server.Host` | — | standalone server with the four drivers (net10.0) |
 | `server/aspnet/tests/DbProxy.Server.Tests` | — | security tests that need a specially configured server |
 

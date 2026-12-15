@@ -3,7 +3,7 @@
     <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
     <AssemblyName>DbProxy.Client</AssemblyName>
     <RootNamespace>System.Data.DbProxy</RootNamespace>
-    <PackageId>DbProxy-NT</PackageId>
+    <PackageId>IceTeaGroup.DbProxy-NT</PackageId>
     <Description>ADO.NET provider (System.Data.DbProxy) that tunnels every database operation over HTTPS to a DbProxy service. Works on desktop, server and browser (WebAssembly) .NET.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>ado.net;database;proxy;webassembly;wasm;dbprovider</PackageTags>

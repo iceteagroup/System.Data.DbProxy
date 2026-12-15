@@ -1,4 +1,4 @@
-# DbProxy-NT
+# IceTeaGroup.DbProxy-NT
 
 **ADO.NET for .NET apps that can only speak HTTPS.**
 
@@ -34,7 +34,7 @@ while (await reader.ReadAsync())
 
 The SQL is the real database's SQL (T-SQL for SQL Server, PostgreSQL SQL for PostgreSQL, …): DbProxy passes it
 through. You need a DbProxy server in front of the database; the quickest is the
-[DbProxy-NT.Server](https://www.nuget.org/packages/DbProxy-NT.Server) package in any ASP.NET Core app.
+[IceTeaGroup.DbProxy-NT.Server](https://www.nuget.org/packages/IceTeaGroup.DbProxy-NT.Server) package in any ASP.NET Core app.
 
 ## Highlights
 
@@ -55,7 +55,7 @@ through. You need a DbProxy server in front of the database; the quickest is the
 
 | Databases | Servers | Client platforms |
 |---|---|---|
-| SQL Server, PostgreSQL, MySQL / MariaDB, SQLite | ASP.NET Core ([DbProxy-NT.Server](https://www.nuget.org/packages/DbProxy-NT.Server)), Node.js (dbproxy-server on npm), Java (com.iceteagroup:dbproxy-server); Docker images for all three | .NET 8 and later: Windows, Linux, macOS, browser (WebAssembly) |
+| SQL Server, PostgreSQL, MySQL / MariaDB, SQLite | ASP.NET Core ([IceTeaGroup.DbProxy-NT.Server](https://www.nuget.org/packages/IceTeaGroup.DbProxy-NT.Server)), Node.js (dbproxy-server on npm), Java (com.iceteagroup:dbproxy-server); Docker images for all three | .NET 8 and later: Windows, Linux, macOS, browser (WebAssembly) |
 
 ## Connection string
 

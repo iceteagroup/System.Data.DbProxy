@@ -1,7 +1,7 @@
-# DbProxy-NT.Server
+# IceTeaGroup.DbProxy-NT.Server
 
 **The DbProxy server for ASP.NET Core:** it receives the ADO.NET operations sent by the
-[DbProxy-NT](https://www.nuget.org/packages/DbProxy-NT) provider over HTTPS and runs them on your databases with
+[DbProxy-NT](https://www.nuget.org/packages/IceTeaGroup.DbProxy-NT) provider over HTTPS and runs them on your databases with
 their own .NET drivers.
 
 Add it to any ASP.NET Core application with two calls, AddDbProxy and MapDbProxy, and reference the drivers you
@@ -15,7 +15,7 @@ use: Microsoft.Data.SqlClient, Npgsql, MySqlConnector or Microsoft.Data.Sqlite.
 
 ```bash
 dotnet new web -n DbServer && cd DbServer
-dotnet add package DbProxy-NT.Server --prerelease
+dotnet add package IceTeaGroup.DbProxy-NT.Server --prerelease
 dotnet add package Microsoft.Data.Sqlite
 ```
 

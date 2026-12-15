@@ -3,7 +3,7 @@
     <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
     <AssemblyName>DbProxy.Server</AssemblyName>
     <RootNamespace>DbProxy.Server</RootNamespace>
-    <PackageId>DbProxy-NT.Server</PackageId>
+    <PackageId>IceTeaGroup.DbProxy-NT.Server</PackageId>
     <Description>ASP.NET Core service (and middleware) of DbProxy: executes ADO.NET operations sent by the DbProxy client on configured target databases.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>ado.net;database;proxy;aspnetcore;webassembly</PackageTags>

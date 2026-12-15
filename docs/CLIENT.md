@@ -6,7 +6,7 @@
 service, which performs it with the database's own driver. The application keeps using ADO.NET (and Dapper, DataSets,
 `DbProviderFactories`) unchanged.
 
-* NuGet package: `DbProxy-NT` (assembly `DbProxy.Client.dll`, namespace `System.Data.DbProxy`). Not published; build
+* NuGet package: `IceTeaGroup.DbProxy-NT` (assembly `DbProxy.Client.dll`, namespace `System.Data.DbProxy`). Not published; build
   it with `dotnet pack client/dotnet/src/DbProxy.Client` or reference the project.
 * Targets `net8.0` and `net10.0` (one assembly runs on desktop, server, mobile and browser-wasm). .NET 8 reached end of
   support in November 2026; the `net8.0` target is kept because it was a requirement.

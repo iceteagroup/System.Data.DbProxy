@@ -29,12 +29,13 @@ can only make HTTP calls. The provider works the same on desktop, server and mob
 
 ## Install
 
-**Preview release** (1.0.0-preview). The client is one NuGet package; pick one of the servers.
+**Preview release** (1.0.0-preview). The client is one NuGet package; pick one of the servers. The NuGet packages are
+published under the IceTeaGroup.* prefix (formerly DbProxy-NT and DbProxy-NT.Server).
 
 | Part | Package |
 |---|---|
-| ADO.NET provider (.NET 8+, desktop, mobile, browser) | `dotnet add package DbProxy-NT --prerelease` |
-| ASP.NET Core service, in your application | `dotnet add package DbProxy-NT.Server --prerelease` |
+| ADO.NET provider (.NET 8+, desktop, mobile, browser) | `dotnet add package IceTeaGroup.DbProxy-NT --prerelease` |
+| ASP.NET Core service, in your application | `dotnet add package IceTeaGroup.DbProxy-NT.Server --prerelease` |
 | ASP.NET Core service, ready to run | `docker run ghcr.io/iceteagroup/dbproxy-aspnet:preview`, or a download from the GitHub release |
 | Node.js service | `npm install dbproxy-server`, or `docker run ghcr.io/iceteagroup/dbproxy-node:preview` |
 | Java service | Maven `com.iceteagroup:dbproxy-server`, the standalone jar from the GitHub release, or `docker run ghcr.io/iceteagroup/dbproxy-java:preview` |
@@ -51,8 +52,8 @@ How releases are made: [docs/RELEASING.md](docs/RELEASING.md).
 | [docs/CLIENT.md](docs/CLIENT.md) | client guide: connection strings, behaviour, sync/async and the browser, AOT |
 | [docs/SERVER-ASPNET.md](docs/SERVER-ASPNET.md), [docs/SERVER-JAVA.md](docs/SERVER-JAVA.md), [docs/SERVER-NODE.md](docs/SERVER-NODE.md) | server guides |
 | [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | measured round trips, latency, throughput, first-connection cost |
-| `client/dotnet` | the ADO.NET provider (NuGet package `DbProxy-NT`, namespace `System.Data.DbProxy`) and its unit tests |
-| `server/aspnet` | ASP.NET Core service (NuGet package `DbProxy-NT.Server`, library and middleware) and standalone host |
+| `client/dotnet` | the ADO.NET provider (NuGet package `IceTeaGroup.DbProxy-NT`, namespace `System.Data.DbProxy`) and its unit tests |
+| `server/aspnet` | ASP.NET Core service (NuGet package `IceTeaGroup.DbProxy-NT.Server`, library and middleware) and standalone host |
 | `server/java` | Java service (Maven `com.iceteagroup:dbproxy-server`; JDBC; standalone server and servlet filter) |
 | `server/node` | Node.js service (npm `dbproxy-server`; standalone server, Express and Fastify middleware) |
 | `conformance` | the shared conformance suite, reference traces of the .NET drivers, scripts per server |
