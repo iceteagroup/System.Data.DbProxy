@@ -9,6 +9,8 @@ use: Microsoft.Data.SqlClient, Npgsql, MySqlConnector or Microsoft.Data.Sqlite.
 
 > **Preview release.** Feedback is welcome on GitHub.
 
+![DbProxy: your .NET application uses DbProxy-NT; it sends the ADO.NET operations over HTTPS to a DbProxy server (DbProxy-NT.Server on ASP.NET Core, or Node.js, Java, Docker), which runs them on SQL Server, PostgreSQL, MySQL / MariaDB or SQLite with the database's own driver](https://raw.githubusercontent.com/iceteagroup/System.Data.DbProxy/main/docs/images/architecture.svg)
+
 ## Quick start (development)
 
 ```bash
