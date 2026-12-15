@@ -3,8 +3,8 @@
 **ADO.NET for .NET apps that can only speak HTTPS.**
 
 DbProxy-NT is an ADO.NET provider that sends every database operation over HTTPS to a DbProxy server, which runs it
-with the database's own .NET driver. Your code keeps using `DbConnection`, `DbCommand`, `DbDataReader`,
-`DbTransaction`, `DbDataAdapter` and `DbBatch`, and gets the same values, types and errors as with the database's own
+with the database's own .NET driver. Your code keeps using DbConnection, DbCommand, DbDataReader,
+DbTransaction, DbDataAdapter and DbBatch, and gets the same values, types and errors as with the database's own
 driver.
 
 It is made for .NET applications running in the **browser as WebAssembly** (for example WinForms-NT and WPF-NT
@@ -45,8 +45,8 @@ through. You need a DbProxy server in front of the database; the quickest is the
 * **Behaves like the database's own driver.** Values, .NET types, typed getters, errors with their numbers and
   states, transactions, schema tables: compared value by value with Microsoft.Data.SqlClient, Npgsql,
   MySqlConnector and Microsoft.Data.Sqlite by a conformance suite.
-* **The whole ADO.NET surface.** Readers with multiple results, output parameters, `DbDataAdapter` and
-  `DbCommandBuilder`, `DbBatch`, `GetSchema`, cancellation, `DbProviderFactories` (`DbProxyFactory.Register()`),
+* **The whole ADO.NET surface.** Readers with multiple results, output parameters, DbDataAdapter and
+  DbCommandBuilder, DbBatch, GetSchema, cancellation, DbProviderFactories (DbProxyFactory.Register()),
   Dapper.
 * **Sync and async, also in the browser.** The synchronous methods work in WebAssembly too (through a blocking host
   such as JSPI, or synchronous XMLHttpRequest).
@@ -59,21 +59,21 @@ through. You need a DbProxy server in front of the database; the quickest is the
 
 | Databases | Servers | Client platforms |
 |---|---|---|
-| SQL Server, PostgreSQL, MySQL / MariaDB, SQLite | ASP.NET Core ([DbProxy-NT.Server](https://www.nuget.org/packages/DbProxy-NT.Server)), Node.js (`dbproxy-server` on npm), Java (`com.iceteagroup:dbproxy-server`); Docker images for all three | .NET 8 and later: Windows, Linux, macOS, browser (WebAssembly) |
+| SQL Server, PostgreSQL, MySQL / MariaDB, SQLite | ASP.NET Core ([DbProxy-NT.Server](https://www.nuget.org/packages/DbProxy-NT.Server)), Node.js (dbproxy-server on npm), Java (com.iceteagroup:dbproxy-server); Docker images for all three | .NET 8 and later: Windows, Linux, macOS, browser (WebAssembly) |
 
 ## Connection string
 
 | Keyword | Default | Meaning |
 |---|---|---|
-| `Server` | | URL of the DbProxy server (`https://…`; `http://` only for localhost) |
-| `Target` | | name of the database configured on the server |
-| `User ID`, `Password` | | the database login |
-| `Connect Timeout`, `Command Timeout` | 15, 30 | seconds |
-| `Fetch Size` | 100 | rows in a reader's first block (later blocks grow ×4) |
-| `Prefetch` | true | request the next block while the application reads |
-| `Retry Window` | 30 | seconds during which a request lost in the network is resent |
+| Server | | URL of the DbProxy server (https://…; http:// only for localhost) |
+| Target | | name of the database configured on the server |
+| User ID, Password | | the database login |
+| Connect Timeout, Command Timeout | 15, 30 | seconds |
+| Fetch Size | 100 | rows in a reader's first block (later blocks grow ×4) |
+| Prefetch | true | request the next block while the application reads |
+| Retry Window | 30 | seconds during which a request lost in the network is resent |
 
-Other keywords (for example `Application Name`) go to the database's driver, if the server allows them.
+Other keywords (for example Application Name) go to the database's driver, if the server allows them.
 
 ## Learn more
 
