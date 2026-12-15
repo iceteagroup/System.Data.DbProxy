@@ -54,6 +54,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          # Maven Central answers 429 to parallel jobs that each download every plugin; the cache (filled by main) avoids it.
+          cache: maven
       - run: mvn -B -f server/java/pom.xml verify
 
   node:
@@ -101,6 +103,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          # Maven Central answers 429 to parallel jobs that each download every plugin; the cache (filled by main) avoids it.
+          cache: maven
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         if: matrix.server == 'node'
         with:
