@@ -1,6 +1,6 @@
 {
   "name": "dbproxy-server",
-  "version": "1.0.0-preview.1",
+  "version": "1.0.0-preview.2",
   "description": "DbProxy server for Node.js: tunnels ADO.NET operations of the System.Data.DbProxy client over HTTPS to SQLite, PostgreSQL, SQL Server, MySQL/MariaDB and Oracle.",
   "license": "MIT",
   "author": "Gianluca Pivato, Ice Tea Group",

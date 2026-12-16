@@ -425,7 +425,7 @@ jobs:
             echo "::notice::dbproxy-server@$VERSION is already on npmjs.com"
             exit 0
           fi
-          npm publish "npm/dbproxy-server-$VERSION.tgz" --tag "$NPM_TAG" --access public --provenance
+          npm publish "./npm/dbproxy-server-$VERSION.tgz" --tag "$NPM_TAG" --access public --provenance
 
   publish-maven:
     name: Upload to Maven Central

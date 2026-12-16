@@ -1,13 +1,13 @@
 # DbProxy Java server
 
 The DbProxy protocol for Java 21 (JDBC): a standalone HTTPS server and a Jakarta Servlet filter, with server hooks
-and numbered requests. Maven coordinates `com.iceteagroup:dbproxy-server:1.0.0-preview.1`. Build, configuration,
+and numbered requests. Maven coordinates `com.iceteagroup:dbproxy-server:1.0.0-preview.2`. Build, configuration,
 embedding, Docker, TLS, hooks and the conformance status are described in
 [docs/SERVER-JAVA.md](../../docs/SERVER-JAVA.md).
 
 ```bash
-mvn -q package                     # target/dbproxy-server-1.0.0-preview.1-standalone.jar
-java -jar target/dbproxy-server-1.0.0-preview.1-standalone.jar --config dbproxy.json
+mvn -q package                     # target/dbproxy-server-1.0.0-preview.2-standalone.jar
+java -jar target/dbproxy-server-1.0.0-preview.2-standalone.jar --config dbproxy.json
 ```
 
 Databases: SQLite, PostgreSQL, SQL Server, MySQL/MariaDB and Oracle. The Oracle JDBC driver (ojdbc11, thin, Oracle Free

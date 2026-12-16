@@ -1,6 +1,6 @@
 # DbProxy Node.js server
 
-`server/node` is the npm package **`dbproxy-server`** (1.0.0-preview.1, MIT): the DbProxy protocol
+`server/node` is the npm package **`dbproxy-server`** (1.0.0-preview.2, MIT): the DbProxy protocol
 ([PROTOCOL.md](PROTOCOL.md)) for Node.js 22+, as a standalone HTTPS server with a CLI, as Express/Connect middleware
 and as a Fastify plugin, with server hooks ([HOOKS.md](HOOKS.md)) and numbered requests (optional capability
 `replay`, PROTOCOL.md §5.4). It talks to the databases with the usual Node
@@ -204,7 +204,7 @@ repository root). It reads its configuration from `/etc/dbproxy/dbproxy.json` an
 settings of the file are overridden), as the non-root user `node`:
 
 ```bash
-docker run -d -p 8080:8080 -v ./dbproxy.json:/etc/dbproxy/dbproxy.json:ro ghcr.io/iceteagroup/dbproxy-node:1.0.0-preview.1
+docker run -d -p 8080:8080 -v ./dbproxy.json:/etc/dbproxy/dbproxy.json:ro ghcr.io/iceteagroup/dbproxy-node:1.0.0-preview.2
 ```
 
 The service accepts only HTTPS requests: put a TLS-terminating reverse proxy in front and list its address or network

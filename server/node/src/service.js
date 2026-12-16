@@ -22,7 +22,7 @@ import {
 } from './hooks.js';
 import { toJs, fromJs } from './js-values.js';
 
-export const IMPLEMENTATION_NAME = 'DbProxy.Server.Node/1.0.0-preview.1';
+export const IMPLEMENTATION_NAME = 'DbProxy.Server.Node/1.0.0-preview.2';
 
 const DISCOVERY = JSON.stringify({ protocol: 'dbproxy', versions: [1], server: IMPLEMENTATION_NAME });
 

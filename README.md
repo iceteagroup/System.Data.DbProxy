@@ -57,7 +57,7 @@ The NuGet packages are published under the `IceTeaGroup.*` prefix (formerly `DbP
 | Node.js server | | `dbproxy-server` (library + command) | | `dbproxy-node` | `.tgz` |
 | Java server | | | `com.iceteagroup:dbproxy-server` (library + standalone jar) | `dbproxy-java` | standalone `.jar` |
 
-Every image is multi-platform (linux/amd64 and linux/arm64). Image tags: `1.0.0-preview.1`, `preview` and
+Every image is multi-platform (linux/amd64 and linux/arm64). Image tags: `1.0.0-preview.2`, `preview` and
 `latest` for previews; `1.2.0`, `1.2`, `1` and `latest` for releases. `latest` is always the newest version published.
 
 ### Client
@@ -114,17 +114,17 @@ As a library (standalone server or Jakarta Servlet filter in your application), 
 <dependency>
   <groupId>com.iceteagroup</groupId>
   <artifactId>dbproxy-server</artifactId>
-  <version>1.0.0-preview.1</version>
+  <version>1.0.0-preview.2</version>
 </dependency>
 ```
 
-or Gradle: `implementation("com.iceteagroup:dbproxy-server:1.0.0-preview.1")`.
+or Gradle: `implementation("com.iceteagroup:dbproxy-server:1.0.0-preview.2")`.
 
 As a standalone server, with the jar from [GitHub Releases](https://github.com/iceteagroup/System.Data.DbProxy/releases)
 or in Docker (Java 21 or later):
 
 ```bash
-java -jar dbproxy-server-1.0.0-preview.1-standalone.jar --config dbproxy.json
+java -jar dbproxy-server-1.0.0-preview.2-standalone.jar --config dbproxy.json
 docker run -d -p 8080:8080 -v "$PWD/dbproxy.json:/etc/dbproxy/dbproxy.json:ro" ghcr.io/iceteagroup/dbproxy-java:preview
 ```
 

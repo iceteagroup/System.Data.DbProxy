@@ -1,6 +1,6 @@
 # DbProxy Java server
 
-`server/java` is the Maven project **`com.iceteagroup:dbproxy-server`** (1.0.0-preview.1, MIT, Java 21; Java
+`server/java` is the Maven project **`com.iceteagroup:dbproxy-server`** (1.0.0-preview.2, MIT, Java 21; Java
 packages `com.iceteagroup.dbproxy.*`): the
 DbProxy protocol ([PROTOCOL.md](PROTOCOL.md)) as a standalone HTTPS server on the JDK's built-in HTTP server and as a
 Jakarta Servlet filter, with server hooks ([HOOKS.md](HOOKS.md)) and numbered requests (optional capability `replay`,
@@ -76,10 +76,10 @@ mvn -q package                      # compiles, runs the unit tests, builds both
 mvn -q package -DskipTests          # without the unit tests (PostgresStreamingTest needs PostgreSQL, else it is skipped)
 ```
 
-* `target/dbproxy-server-1.0.0-preview.1.jar` — the library (servlet filter, service, providers); the five JDBC
+* `target/dbproxy-server-1.0.0-preview.2.jar` — the library (servlet filter, service, providers); the five JDBC
   drivers are ordinary Maven dependencies, `jakarta.servlet-api` 6.0 is `provided`. Carries `META-INF/LICENSE` and
   `META-INF/THIRD-PARTY-NOTICES.md` (material from Microsoft.Data.SqlClient, MySqlConnector and the .NET runtime).
-* `target/dbproxy-server-1.0.0-preview.1-standalone.jar` — the runnable jar (`Main-Class`
+* `target/dbproxy-server-1.0.0-preview.2-standalone.jar` — the runnable jar (`Main-Class`
   `com.iceteagroup.dbproxy.server.StandaloneServer`) with the SQLite, PostgreSQL, SQL Server and Oracle drivers inside, but
   **not MariaDB Connector/J** (see below). `META-INF/BUNDLED-COMPONENTS.txt` lists what it bundles and where each
   licence text is.
@@ -92,7 +92,7 @@ mvn -q package -DskipTests          # without the unit tests (PostgresStreamingT
 <dependency>
   <groupId>com.iceteagroup</groupId>
   <artifactId>dbproxy-server</artifactId>
-  <version>1.0.0-preview.1</version>
+  <version>1.0.0-preview.2</version>
 </dependency>
 ```
 
@@ -109,7 +109,7 @@ Docker image do not contain it. Add it yourself, version 3.5.11 (the one tested)
    `https://repo1.maven.org/maven2/org/mariadb/jdbc/mariadb-java-client/3.5.11/mariadb-java-client-3.5.11.jar`
 2. Save it as **`mariadb-java-client.jar` in the directory of the standalone jar**: the jar's manifest
    (`Class-Path: mariadb-java-client.jar`) picks it up from there. Or put it on the class path yourself:
-   `java -cp dbproxy-server-1.0.0-preview.1-standalone.jar:mariadb-java-client-3.5.11.jar com.iceteagroup.dbproxy.server.StandaloneServer --config dbproxy.json`.
+   `java -cp dbproxy-server-1.0.0-preview.2-standalone.jar:mariadb-java-client-3.5.11.jar com.iceteagroup.dbproxy.server.StandaloneServer --config dbproxy.json`.
 3. In Docker, mount it at `/opt/dbproxy/mariadb-java-client.jar` (below).
 
 When a MySQL/MariaDB target is configured and the driver is missing, the server refuses to start and prints these
@@ -198,9 +198,9 @@ server stores none.
 ## Standalone server
 
 ```bash
-java -jar dbproxy-server-1.0.0-preview.1-standalone.jar --config dbproxy.json     # or DBPROXY_CONFIG=dbproxy.json
-java -jar dbproxy-server-1.0.0-preview.1-standalone.jar --config dbproxy.json --host 0.0.0.0 --port 8443
-java -jar dbproxy-server-1.0.0-preview.1-standalone.jar --version
+java -jar dbproxy-server-1.0.0-preview.2-standalone.jar --config dbproxy.json     # or DBPROXY_CONFIG=dbproxy.json
+java -jar dbproxy-server-1.0.0-preview.2-standalone.jar --config dbproxy.json --host 0.0.0.0 --port 8443
+java -jar dbproxy-server-1.0.0-preview.2-standalone.jar --version
 ```
 
 `--host`/`--port` override the configuration's `listen`. A configuration error (including a missing MariaDB driver)
@@ -224,12 +224,12 @@ StandaloneServer server = StandaloneServer.start(ServerConfig.load(Path.of("dbpr
 from `/etc/dbproxy/dbproxy.json`:
 
 ```bash
-docker run -d -p 8080:8080 -v "$PWD/dbproxy.json:/etc/dbproxy/dbproxy.json:ro" ghcr.io/iceteagroup/dbproxy-java:1.0.0-preview.1
+docker run -d -p 8080:8080 -v "$PWD/dbproxy.json:/etc/dbproxy/dbproxy.json:ro" ghcr.io/iceteagroup/dbproxy-java:1.0.0-preview.2
 
 # with MySQL/MariaDB targets, also mount MariaDB Connector/J:
 docker run -d -p 8080:8080 -v "$PWD/dbproxy.json:/etc/dbproxy/dbproxy.json:ro" \
   -v "$PWD/mariadb-java-client-3.5.11.jar:/opt/dbproxy/mariadb-java-client.jar:ro" \
-  ghcr.io/iceteagroup/dbproxy-java:1.0.0-preview.1
+  ghcr.io/iceteagroup/dbproxy-java:1.0.0-preview.2
 
 docker build -t dbproxy-java server/java          # building it yourself
 ```

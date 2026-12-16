@@ -78,7 +78,7 @@ docker run -d -p 8080:8080 \
   -e "DbProxy__Targets__sales__ConnectionString=Server=sql.internal;Database=Sales;Encrypt=true" \
   -e DbProxy__AllowedOrigins__0=https://app.example.com \
   -e DbProxy__TrustedProxies__0=172.16.0.0/12 \
-  ghcr.io/iceteagroup/dbproxy-aspnet:1.0.0-preview.1
+  ghcr.io/iceteagroup/dbproxy-aspnet:1.0.0-preview.2
 ```
 
 The service accepts only HTTPS requests, so either put a TLS-terminating reverse proxy in front and list its address
