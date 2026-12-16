@@ -19,7 +19,8 @@ public sealed class ResultTests : ConformanceTest
             sqlite: "CREATE TABLE conf_items (id INTEGER PRIMARY KEY, name TEXT NOT NULL, qty INTEGER, price NUMERIC(10,2))",
             postgresql: "CREATE TABLE conf_items (id int PRIMARY KEY, name text NOT NULL, qty int, price numeric(10,2))",
             sqlserver: "CREATE TABLE conf_items (id int PRIMARY KEY, name nvarchar(50) NOT NULL, qty int, price decimal(10,2))",
-            mysql: "CREATE TABLE conf_items (id INT PRIMARY KEY, name VARCHAR(50) NOT NULL, qty INT, price DECIMAL(10,2))"));
+            mysql: "CREATE TABLE conf_items (id INT PRIMARY KEY, name VARCHAR(50) NOT NULL, qty INT, price DECIMAL(10,2))",
+            oracle: "CREATE TABLE conf_items (id NUMBER(10) PRIMARY KEY, name VARCHAR2(50) NOT NULL, qty NUMBER(10), price NUMBER(10,2))"));
         if (rows <= 0) return;
         var sb = new StringBuilder();
         for (var i = 1; i <= rows; i++)
@@ -48,7 +49,8 @@ public sealed class ResultTests : ConformanceTest
                    sqlite: "CREATE TABLE IF NOT EXISTS conf_ddl (x int)",
                    postgresql: "CREATE TABLE IF NOT EXISTS conf_ddl (x int)",
                    sqlserver: "IF OBJECT_ID('conf_ddl') IS NULL CREATE TABLE conf_ddl (x int)",
-                   mysql: "CREATE TABLE IF NOT EXISTS conf_ddl (x int)")))
+                   mysql: "CREATE TABLE IF NOT EXISTS conf_ddl (x int)",
+                   oracle: "CREATE TABLE IF NOT EXISTS conf_ddl (x int)")))
             ctx.T.Try("ddl", () => cmd.ExecuteNonQuery());
         ctx.ExecQuiet(ctx.DropTable("conf_ddl"));
         using (var cmd = ctx.Cmd("UPDATE conf_items SET qty = 1 WHERE id = 1"))
@@ -68,7 +70,8 @@ public sealed class ResultTests : ConformanceTest
             sqlite: "SELECT id, name FROM conf_items WHERE id <= 2; UPDATE conf_items SET qty = 5 WHERE id <= 3; SELECT count(*) AS n FROM conf_items; SELECT 1 WHERE 1 = 0",
             postgresql: "SELECT id, name FROM conf_items WHERE id <= 2; UPDATE conf_items SET qty = 5 WHERE id <= 3; SELECT count(*) AS n FROM conf_items; SELECT 1 WHERE false",
             sqlserver: "SELECT id, name FROM conf_items WHERE id <= 2; UPDATE conf_items SET qty = 5 WHERE id <= 3; SELECT count(*) AS n FROM conf_items; SELECT 1 AS x WHERE 1 = 0",
-            mysql: "SELECT id, name FROM conf_items WHERE id <= 2; UPDATE conf_items SET qty = 5 WHERE id <= 3; SELECT count(*) AS n FROM conf_items; SELECT 1 FROM DUAL WHERE 1 = 0");
+            mysql: "SELECT id, name FROM conf_items WHERE id <= 2; UPDATE conf_items SET qty = 5 WHERE id <= 3; SELECT count(*) AS n FROM conf_items; SELECT 1 FROM DUAL WHERE 1 = 0",
+            oracle: ctx.Script("SELECT id, name FROM conf_items WHERE id <= 2", "UPDATE conf_items SET qty = 5 WHERE id <= 3", "SELECT count(*) AS n FROM conf_items", "SELECT 1 FROM DUAL WHERE 1 = 0"));
         using (var cmd = ctx.Cmd(sql))
         using (var r = await cmd.ExecuteReaderAsync())
         {

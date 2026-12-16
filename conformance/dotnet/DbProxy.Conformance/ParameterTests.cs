@@ -24,7 +24,7 @@ public sealed class ParameterTests : ConformanceTest
         ("intArray", new[] { 1, 2, 3 }), ("stringArray", new[] { "a", null, "c" }),
     };
 
-    private static string SelectParam(Ctx ctx) => ctx.Sql(sqlite: "SELECT @p", postgresql: "SELECT @p", sqlserver: "SELECT @p", mysql: "SELECT @p");
+    private static string SelectParam(Ctx ctx) => ctx.Sql(sqlite: "SELECT @p", postgresql: "SELECT @p", sqlserver: "SELECT @p", mysql: "SELECT @p", oracle: "SELECT :p");
 
     [Theory]
     [MemberData(nameof(AllDatabases))]
@@ -32,7 +32,18 @@ public sealed class ParameterTests : ConformanceTest
     {
         foreach (var (name, value) in Values)
         {
-            using var cmd = ctx.Cmd(SelectParam(ctx), ("@p", value));
+            DbCommand built;
+            try
+            {
+                built = ctx.Cmd(SelectParam(ctx), ("@p", value));
+            }
+            catch (Exception ex)
+            {
+                // ODP.NET refuses some CLR types when the value is assigned.
+                ctx.T.Add($"param {name} value -> {Trace.CanonException(ex)}");
+                continue;
+            }
+            using var cmd = built;
             await ctx.T.DoAsync("param " + name, async () =>
             {
                 using var r = await cmd.ExecuteReaderAsync();
@@ -64,8 +75,17 @@ public sealed class ParameterTests : ConformanceTest
             using var cmd = ctx.Cmd(SelectParam(ctx));
             var p = cmd.CreateParameter();
             p.ParameterName = "@p";
-            p.DbType = type;
-            p.Value = value;
+            try
+            {
+                p.DbType = type;
+                p.Value = value;
+            }
+            catch (Exception ex)
+            {
+                // ODP.NET refuses DbTypes without an OracleDbType when they are assigned.
+                ctx.T.Add($"{label} set -> {Trace.CanonException(ex)}");
+                continue;
+            }
             cmd.Parameters.Add(p);
             await ctx.T.DoAsync(label, async () =>
             {
@@ -79,7 +99,7 @@ public sealed class ParameterTests : ConformanceTest
     [MemberData(nameof(AllDatabases))]
     public Task NamesAndMissing(string db) => Compare(db, async ctx =>
     {
-        using (var cmd = ctx.Cmd(ctx.Sql(sqlite: "SELECT @a + @b", postgresql: "SELECT @a + @b", sqlserver: "SELECT @a + @b", mysql: "SELECT @a + @b"),
+        using (var cmd = ctx.Cmd(ctx.Sql(sqlite: "SELECT @a + @b", postgresql: "SELECT @a + @b", sqlserver: "SELECT @a + @b", mysql: "SELECT @a + @b", oracle: "SELECT :a + :b"),
                    ("a", 1), ("@b", 2)))
         {
             await ctx.T.TryAsync("names without prefix", () => cmd.ExecuteScalarAsync());
@@ -92,11 +112,11 @@ public sealed class ParameterTests : ConformanceTest
         {
             await ctx.T.TryAsync("null (not DBNull) value", () => cmd.ExecuteScalarAsync());
         }
-        using (var cmd = ctx.Cmd("SELECT '@p'", ("@p", 1)))
+        using (var cmd = ctx.Cmd(ctx.Db.IsOracle ? "SELECT ':p'" : "SELECT '@p'", ("@p", 1)))
         {
             await ctx.T.TryAsync("marker inside literal", () => cmd.ExecuteScalarAsync());
         }
-        using (var cmd = ctx.Cmd(ctx.Sql(sqlite: "SELECT @p -- @q", postgresql: "SELECT @p -- @q", sqlserver: "SELECT @p -- @q", mysql: "SELECT @p -- @q"), ("@p", 5)))
+        using (var cmd = ctx.Cmd(ctx.Sql(sqlite: "SELECT @p -- @q", postgresql: "SELECT @p -- @q", sqlserver: "SELECT @p -- @q", mysql: "SELECT @p -- @q", oracle: "SELECT :p -- :q"), ("@p", 5)))
         {
             await ctx.T.TryAsync("marker inside comment", () => cmd.ExecuteScalarAsync());
         }
@@ -137,6 +157,11 @@ public sealed class ParameterTests : ConformanceTest
                 ctx.ExecQuiet("DROP PROCEDURE IF EXISTS conf_proc");
                 ctx.Exec("CREATE PROCEDURE conf_proc(IN a INT, OUT b INT, OUT c VARCHAR(20)) BEGIN SET b = a * 2; SET c = 'done'; SELECT a AS a; END");
                 break;
+            case "oracle":
+                ctx.Exec(@"CREATE OR REPLACE PROCEDURE conf_proc(a IN NUMBER, b OUT NUMBER, c OUT VARCHAR2) AS
+                    rc SYS_REFCURSOR;
+                    BEGIN b := a * 2; c := 'done'; OPEN rc FOR SELECT a AS a FROM DUAL; DBMS_SQL.RETURN_RESULT(rc); END;");
+                break;
         }
 
         using var cmd = ctx.Conn.CreateCommand();
@@ -176,7 +201,22 @@ public sealed class ParameterTests : ConformanceTest
         ctx.T.Value("out c after close", c.Value);
         if (ret is not null) ctx.T.Value("return after close", ret.Value);
 
-        // Output parameter on a plain text command (SQL Server).
+        // Output parameter on a plain text command (SQL Server, and an anonymous PL/SQL block on Oracle).
+        if (ctx.Db.IsOracle)
+        {
+            using var t = ctx.Cmd("BEGIN :o := 99; END;");
+            var o = t.CreateParameter(); o.ParameterName = "o"; o.DbType = DbType.Int32; o.Direction = ParameterDirection.Output;
+            t.Parameters.Add(o);
+            await ctx.T.TryAsync("text output nonquery", async () => await t.ExecuteNonQueryAsync());
+            ctx.T.Value("text output", o.Value);
+
+            using var f = ctx.Cmd("BEGIN :r := UPPER(:s); END;");
+            var r = f.CreateParameter(); r.ParameterName = "r"; r.DbType = DbType.String; r.Size = 20; r.Direction = ParameterDirection.Output;
+            f.Parameters.Add(r);
+            var s = f.CreateParameter(); s.ParameterName = "s"; s.Value = "abc"; f.Parameters.Add(s);
+            await ctx.T.TryAsync("text output string", async () => await f.ExecuteNonQueryAsync());
+            ctx.T.Value("text output string value", r.Value);
+        }
         if (ctx.Db.IsSqlServer)
         {
             using var t = ctx.Cmd("SET @o = 99; SELECT 1");

@@ -16,6 +16,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using MySqlConnector;
 using Npgsql;
+using Oracle.ManagedDataAccess.Client;
 
 namespace DbProxy.Conformance;
 
@@ -34,6 +35,7 @@ public sealed class Db
     public bool IsPostgres => Provider == "postgresql";
     public bool IsSqlServer => Provider == "sqlserver";
     public bool IsMySql => Provider == "mysql";
+    public bool IsOracle => Provider == "oracle";
 
     public DbConnection CreateNative() => Provider switch
     {
@@ -41,6 +43,7 @@ public sealed class Db
         "postgresql" => new NpgsqlConnection(NativeConnectionString),
         "sqlserver" => new SqlConnection(NativeConnectionString),
         "mysql" => new MySqlConnection(NativeConnectionString),
+        "oracle" => new OracleConnection(NativeConnectionString),
         _ => throw new InvalidOperationException(Provider),
     };
 
@@ -50,6 +53,7 @@ public sealed class Db
         "postgresql" => NpgsqlFactory.Instance,
         "sqlserver" => SqlClientFactory.Instance,
         "mysql" => MySqlConnectorFactory.Instance,
+        "oracle" => OracleClientFactory.Instance,
         _ => throw new InvalidOperationException(Provider),
     };
 
@@ -82,14 +86,14 @@ public static class ConformanceEnvironment
     public static string Password { get; private set; } = string.Empty;
     public static Dictionary<string, Db> Databases { get; } = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>Names of the databases enabled for this run (DBPROXY_DATABASES, default all four).</summary>
+    /// <summary>Names of the databases enabled for this run (DBPROXY_DATABASES, default all five).</summary>
     public static IEnumerable<string> DatabaseNames
     {
         get
         {
             var env = System.Environment.GetEnvironmentVariable("DBPROXY_DATABASES");
             return string.IsNullOrWhiteSpace(env)
-                ? new[] { "sqlite", "postgresql", "sqlserver", "mysql" }
+                ? new[] { "sqlite", "postgresql", "sqlserver", "mysql", "oracle" }
                 : env.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         }
     }
@@ -142,6 +146,16 @@ public static class ConformanceEnvironment
                 case "mysql":
                     server = $"Server={e.GetProperty("host").GetString()};Port={e.GetProperty("port").GetInt32()};Database={Database(e)}";
                     native = server + $";User ID={user};Password={Password}";
+                    break;
+                case "oracle":
+                    // Oracle has no databases inside an instance in the sense of the others: each run uses its own
+                    // schema, i.e. its own user, named like the database of the other targets.
+                    user = Database(e);
+                    // Self Tuning (ODP.NET's default with pooling) caches statements per pooled connection, so the
+                    // outcome of re-running a statement with other parameter types depends on what that pooled
+                    // connection ran before (ORA-24449). The suite turns it off on both sides.
+                    server = $"Data Source={e.GetProperty("host").GetString()}:{e.GetProperty("port").GetInt32()}/{e.GetProperty("service").GetString()};Self Tuning=false";
+                    native = server + $";User Id={user};Password={Password}";
                     break;
                 default:
                     throw new InvalidOperationException("Unknown provider " + provider);
@@ -203,6 +217,7 @@ public static class ConformanceEnvironment
             o.ProviderFactories["postgresql"] = NpgsqlFactory.Instance;
             o.ProviderFactories["sqlserver"] = SqlClientFactory.Instance;
             o.ProviderFactories["mysql"] = MySqlConnectorFactory.Instance;
+            o.ProviderFactories["oracle"] = OracleClientFactory.Instance;
             var allowed = root.GetProperty("allowedOptions");
             foreach (var origin in root.GetProperty("allowedOrigins").EnumerateArray()) o.AllowedOrigins.Add(origin.GetString()!);
             var allowChange = root.GetProperty("allowChangeDatabase").GetBoolean();

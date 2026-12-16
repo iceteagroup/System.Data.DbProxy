@@ -19,6 +19,7 @@ namespace System.Data.DbProxy
         private string _connectionString = string.Empty;
         private DbProxyConnectionStringBuilder _settings = new();
         private ConnectionState _state = ConnectionState.Closed;
+        private bool _openedBefore;
         private DbProxySession? _session;
         private bool _hidePassword;
         private readonly List<DbProxyDataReader> _openReaders = new();
@@ -205,10 +206,17 @@ namespace System.Data.DbProxy
             }
             _state = ConnectionState.Open;
             _hidePassword = !settings.PersistSecurityInfo;
+            var openedBefore = _openedBefore;
+            _openedBefore = true;
             if (_session.Info.Provider == ValueConverter.MySql)
             {
                 // MySqlConnector reports the Connecting state as well.
                 OnStateChange(new StateChangeEventArgs(ConnectionState.Closed, ConnectionState.Connecting));
+                OnStateChange(new StateChangeEventArgs(ConnectionState.Connecting, ConnectionState.Open));
+            }
+            else if (_session.Info.Provider == ValueConverter.Oracle && !openedBefore)
+            {
+                // ODP.NET reports Connecting->Open for the first Open of a connection object, Closed->Open afterwards.
                 OnStateChange(new StateChangeEventArgs(ConnectionState.Connecting, ConnectionState.Open));
             }
             else

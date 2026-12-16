@@ -1,0 +1,17 @@
+scalar 1 = Decimal:1
+scalar 1.5 = Decimal:1.5
+scalar 'x' = String:"x"
+scalar '' = DBNull
+scalar NULL = DBNull
+scalar CAST(1.5 AS BINARY_DOUBLE) = Double:1.5/3FF8000000000000
+scalar CAST(1.5 AS BINARY_FLOAT) = Single:1.5/3FC00000
+scalar DATE '2024-01-02' = DateTime:638397504000000000/Unspecified
+scalar TIMESTAMP '2024-01-02 03:04:05.1234567' = DateTime:638397614451234567/Unspecified
+scalar 1e40 -> System.OverflowException
+scalar CAST(7 AS NUMBER(5)) = System.Int32:7
+scalar INTERVAL '1-2' YEAR TO MONTH = System.Int64:14
+scalar INTERVAL '1 02:03:04.5' DAY TO SECOND = TimeSpan:937845000000
+scalar TRUE = Boolean:True
+scalar HEXTORAW('00FF') = Byte[]:00FF
+scalar TO_CLOB('clob') = String:"clob"
+scalar no rows = null

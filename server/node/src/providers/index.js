@@ -16,6 +16,7 @@ const loaders = {
   postgresql: () => import('./postgres.js'),
   sqlserver: () => import('./sqlserver.js'),
   mysql: () => import('./mysql.js'),
+  oracle: () => import('./oracle.js'),
 };
 
 export async function openConnection(target, settings) {

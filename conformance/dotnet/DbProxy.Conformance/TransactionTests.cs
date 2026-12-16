@@ -17,7 +17,8 @@ public sealed class TransactionTests : ConformanceTest
             sqlite: "CREATE TABLE conf_tx (id INTEGER PRIMARY KEY, v TEXT)",
             postgresql: "CREATE TABLE conf_tx (id int PRIMARY KEY, v text)",
             sqlserver: "CREATE TABLE conf_tx (id int PRIMARY KEY, v nvarchar(20))",
-            mysql: "CREATE TABLE conf_tx (id INT PRIMARY KEY, v VARCHAR(20)) ENGINE=InnoDB"));
+            mysql: "CREATE TABLE conf_tx (id INT PRIMARY KEY, v VARCHAR(20)) ENGINE=InnoDB",
+            oracle: "CREATE TABLE conf_tx (id NUMBER(10) PRIMARY KEY, v VARCHAR2(20))"));
     }
 
     private static object? Count(Ctx ctx, DbTransaction? tx = null)
@@ -86,7 +87,9 @@ public sealed class TransactionTests : ConformanceTest
                     sqlite: "SELECT 1",
                     postgresql: "SELECT current_setting('transaction_isolation')",
                     sqlserver: "SELECT transaction_isolation_level FROM sys.dm_exec_sessions WHERE session_id = @@SPID",
-                    mysql: "SELECT @@transaction_isolation"));
+                    mysql: "SELECT @@transaction_isolation",
+                    // The transaction starts with the first statement; this one reads the level the session will use.
+                    oracle: "SELECT isolation_level FROM (SELECT CASE WHEN BITAND(t.flag, 268435456) = 0 THEN 'READ COMMITTED' ELSE 'SERIALIZABLE' END AS isolation_level FROM v$transaction t JOIN v$session s ON t.addr = s.taddr WHERE s.sid = SYS_CONTEXT('USERENV', 'SID') UNION ALL SELECT 'none' FROM DUAL) WHERE ROWNUM = 1"));
                 c.Transaction = tx;
                 ctx.T.Try("server level " + level, () => c.ExecuteScalar());
                 await tx.RollbackAsync();
@@ -94,7 +97,8 @@ public sealed class TransactionTests : ConformanceTest
         }
         // Isolation levels survive in pooled sessions on some servers: put the default back.
         ctx.ExecQuiet(ctx.Sql(sqlite: "SELECT 1", postgresql: "SELECT 1",
-            sqlserver: "SET TRANSACTION ISOLATION LEVEL READ COMMITTED", mysql: "SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ"));
+            sqlserver: "SET TRANSACTION ISOLATION LEVEL READ COMMITTED", mysql: "SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ",
+            oracle: "SELECT 1"));
     });
 
     [Theory]

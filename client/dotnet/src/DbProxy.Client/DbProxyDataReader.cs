@@ -41,6 +41,9 @@ namespace System.Data.DbProxy
         private bool _onRow;
         private bool _endOfResult;
         private bool _closed;
+
+        /// <summary>ODP.NET keeps reporting the field count of the last result set after NextResult returned false.</summary>
+        private int _fieldCountAfterEnd;
         private bool _serverClosed;
         private int _recordsAffected;
         private WireStruct? _pendingError;
@@ -81,6 +84,8 @@ namespace System.Data.DbProxy
             public bool[] Dynamic = Array.Empty<bool>();
             public bool[] DataTypeFromValue = Array.Empty<bool>();
             public string?[] FieldTypeErrors = Array.Empty<string?>();
+            public int[] Precisions = Array.Empty<int>();
+            public int[] Scales = Array.Empty<int>();
             public Type?[] LastSeenTypes = Array.Empty<Type?>();
             public bool HasRows;
             public int VisibleFieldCount;
@@ -103,6 +108,8 @@ namespace System.Data.DbProxy
                 info.Dynamic = new bool[n];
                 info.DataTypeFromValue = new bool[n];
                 info.FieldTypeErrors = new string?[n];
+                info.Precisions = new int[n];
+                info.Scales = new int[n];
                 info.LastSeenTypes = new Type?[n];
                 for (var i = 0; i < n; i++)
                 {
@@ -112,6 +119,8 @@ namespace System.Data.DbProxy
                     info.FieldTypes[i] = ClrTypeMap.FindOrObject(f.GetString(F.FieldType));
                     info.Dynamic[i] = f.GetBool(F.FieldDynamicType);
                     info.FieldTypeErrors[i] = f.GetString(F.FieldTypeError);
+                    info.Precisions[i] = f.GetInt32(F.FieldPrecision, -1);
+                    info.Scales[i] = f.GetInt32(F.FieldScale, -1);
                     info.DataTypeFromValue[i] = f.GetBool(F.FieldDataTypeFromValue);
                 }
             }
@@ -168,6 +177,8 @@ namespace System.Data.DbProxy
                     {
                         // The server hit this error while reading ahead; it belongs to this Read() call.
                         _pendingError = null;
+                        // ODP.NET: fetching again from a cursor that failed is ORA-01002.
+                        if (_provider == ValueConverter.Oracle) _pendingError = OracleClientErrors.FetchOutOfSequence();
                         throw ErrorMapper.ToException(error, cancellationToken);
                     }
                     return false;
@@ -329,6 +340,7 @@ namespace System.Data.DbProxy
                 return true;
             }
             _serverClosed = true;
+            if (_provider == ValueConverter.Oracle) _fieldCountAfterEnd = _result?.Names.Length ?? 0;
             _result = null;
             _block = RowBlock.Empty;
             _onRow = false;
@@ -442,7 +454,7 @@ namespace System.Data.DbProxy
             get
             {
                 if (_closed) throw new InvalidOperationException("Invalid attempt to call FieldCount when reader is closed.");
-                return _result?.Names.Length ?? 0;
+                return _result?.Names.Length ?? _fieldCountAfterEnd;
             }
         }
 
@@ -734,7 +746,8 @@ namespace System.Data.DbProxy
             var v = DecodeNonNull(ordinal, access);
             if (v is T t && v is not WireValueError) return t;
             var info = _result!;
-            return (T)ValueConverter.Convert(_provider, v, typeof(T), fieldValue: false, nullable: false, info.FieldTypes[ordinal], info.DataTypeNames[ordinal]);
+            return (T)ValueConverter.Convert(_provider, v, typeof(T), fieldValue: false, nullable: false, info.FieldTypes[ordinal], info.DataTypeNames[ordinal],
+                info.Precisions[ordinal], info.Scales[ordinal]);
         }
 
         /// <inheritdoc />
@@ -814,6 +827,8 @@ namespace System.Data.DbProxy
         {
             if (_provider == ValueConverter.SqlServer)
                 throw new NotSupportedException("SqlClient does not support GetChar; use GetString.");
+            if (_provider == ValueConverter.Oracle)
+                throw new NotSupportedException("Specified method is not supported.");
             return Typed<char>(ordinal);
         }
 

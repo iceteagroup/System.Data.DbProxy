@@ -97,6 +97,26 @@ namespace DbProxy.Server
             w.EndStruct();
         }
 
+        /// <summary>The error ODP.NET raises when DbCommand.Cancel() stops a running command (ORA-01013).</summary>
+        public static void WriteOracleCancel(WireWriter w)
+        {
+            const string message = "ORA-01013: User requested cancel of current operation.\nhttps://docs.oracle.com/error-help/db/ora-01013/";
+            w.Field(F.Error);
+            w.BeginStruct();
+            w.FieldString(F.ErrKind, ErrorKinds.Database);
+            w.FieldString(F.ErrMessage, message);
+            w.FieldString(F.ErrExceptionType, "Oracle.ManagedDataAccess.Client.OracleException");
+            w.FieldInt32(F.ErrErrorCode, -2147467259);
+            w.FieldInt32(F.ErrNumber, 1013);
+            w.Field(F.ErrErrors);
+            w.BeginList(1);
+            w.BeginStruct();
+            w.FieldString(F.ErrMessage, message);
+            w.FieldInt32(F.ErrNumber, 1013);
+            w.EndStruct();
+            w.EndStruct();
+        }
+
         private static void Basic(WireWriter w, string kind, string message)
         {
             w.FieldString(F.ErrKind, kind);

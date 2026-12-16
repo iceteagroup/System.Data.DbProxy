@@ -1,0 +1,14 @@
+sync: first result, read 37: 1..37
+sync: NextResult = Boolean:True
+sync: second result: a,b,c
+sync: NextResult = Boolean:True
+sync: third result, read 95: 1..95
+sync: NextResult = Boolean:False
+sync: RecordsAffected = System.Int32:-1
+async: first result, read 37: 1..37
+async: NextResult = Boolean:True
+async: second result: a,b,c
+async: NextResult = Boolean:True
+async: third result, read 95: 1..95
+async: NextResult = Boolean:False
+async: RecordsAffected = System.Int32:-1

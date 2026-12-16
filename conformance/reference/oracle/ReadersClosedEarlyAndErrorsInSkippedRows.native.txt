@@ -1,0 +1,26 @@
+sync: close after 23 of 500 -> ok
+sync: RecordsAffected = System.Int32:-1
+sync: connection usable = System.Int32:8
+sync: skip rows containing an error -> DbException code=-2147467259 sqlstate=- number=1476 transient=False msg="ORA-01476: divisor is equal to zero\nhttps://docs.oracle.com/error-help/db/ora-01476/"
+sync: skip rows containing an error -> DbException code=-2147467259 sqlstate=- number=1476 transient=False msg="ORA-01476: divisor is equal to zero\nhttps://docs.oracle.com/error-help/db/ora-01476/"
+sync: skip rows containing an error -> DbException code=-2147467259 sqlstate=- number=1476 transient=False msg="ORA-01476: divisor is equal to zero\nhttps://docs.oracle.com/error-help/db/ora-01476/"
+sync: Read failed after 25 rows: DbException code=-2147467259 sqlstate=- number=1476 transient=False msg="ORA-01476: divisor is equal to zero\nhttps://docs.oracle.com/error-help/db/ora-01476/"
+sync: close after 25 rows, error at 50 -> ok
+sync: Read failed after 25 rows: DbException code=-2147467259 sqlstate=- number=1476 transient=False msg="ORA-01476: divisor is equal to zero\nhttps://docs.oracle.com/error-help/db/ora-01476/"
+sync: close after 25 rows, error at 50 -> ok
+sync: Read failed after 25 rows: DbException code=-2147467259 sqlstate=- number=1476 transient=False msg="ORA-01476: divisor is equal to zero\nhttps://docs.oracle.com/error-help/db/ora-01476/"
+sync: close after 25 rows, error at 50 -> ok
+sync: connection usable after = System.Int32:10
+async: close after 23 of 500 -> ok
+async: RecordsAffected = System.Int32:-1
+async: connection usable = System.Int32:8
+async: skip rows containing an error -> DbException code=-2147467259 sqlstate=- number=1476 transient=False msg="ORA-01476: divisor is equal to zero\nhttps://docs.oracle.com/error-help/db/ora-01476/"
+async: skip rows containing an error -> DbException code=-2147467259 sqlstate=- number=1476 transient=False msg="ORA-01476: divisor is equal to zero\nhttps://docs.oracle.com/error-help/db/ora-01476/"
+async: skip rows containing an error -> DbException code=-2147467259 sqlstate=- number=1476 transient=False msg="ORA-01476: divisor is equal to zero\nhttps://docs.oracle.com/error-help/db/ora-01476/"
+async: Read failed after 25 rows: DbException code=-2147467259 sqlstate=- number=1476 transient=False msg="ORA-01476: divisor is equal to zero\nhttps://docs.oracle.com/error-help/db/ora-01476/"
+async: close after 25 rows, error at 50 -> ok
+async: Read failed after 25 rows: DbException code=-2147467259 sqlstate=- number=1476 transient=False msg="ORA-01476: divisor is equal to zero\nhttps://docs.oracle.com/error-help/db/ora-01476/"
+async: close after 25 rows, error at 50 -> ok
+async: Read failed after 25 rows: DbException code=-2147467259 sqlstate=- number=1476 transient=False msg="ORA-01476: divisor is equal to zero\nhttps://docs.oracle.com/error-help/db/ora-01476/"
+async: close after 25 rows, error at 50 -> ok
+async: connection usable after = System.Int32:10

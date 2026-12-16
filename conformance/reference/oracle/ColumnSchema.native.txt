@@ -1,0 +1,6 @@
+col 0 ID: type=System.Int64 dtn= size=22 prec= scale= null=False key=True unique=True auto=True identity=True ro=False expr=False alias=False hidden=False long=False base=.CONF_SCHEMA.ID catalog=
+col 1 CODE: type=System.String dtn= size=10 prec= scale= null=False key=False unique=True auto=False identity=False ro=False expr=False alias=False hidden=False long=False base=.CONF_SCHEMA.CODE catalog=
+col 2 AMOUNT: type=System.Double dtn= size=22 prec= scale= null=True key=False unique=False auto=False identity=False ro=False expr=False alias=False hidden=False long=False base=.CONF_SCHEMA.AMOUNT catalog=
+col 3 NOTE: type=System.String dtn= size=2147483647 prec= scale= null=True key=False unique=False auto=False identity=False ro=False expr=False alias=False hidden=False long=True base=.CONF_SCHEMA.NOTE catalog=
+col 4 ALIAS: type=System.String dtn= size=10 prec= scale= null=False key=False unique=True auto=False identity=False ro=False expr=False alias=True hidden=False long=False base=.CONF_SCHEMA.CODE catalog=
+col 5 EXPR: type=System.Decimal dtn= size=22 prec= scale= null=True key=False unique=False auto=False identity=False ro=True expr=True alias=True hidden=False long=False base=.. catalog=

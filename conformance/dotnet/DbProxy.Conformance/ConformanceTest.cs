@@ -58,24 +58,68 @@ public sealed class Ctx
     public DbConnection NewConnection(string? extra = null) => IsProxy ? Db.CreateProxy(extra) : Db.CreateNative();
 
     /// <summary>Picks the SQL for the current database.</summary>
-    public string Sql(string? sqlite = null, string? postgresql = null, string? sqlserver = null, string? mysql = null)
+    public string Sql(string? sqlite = null, string? postgresql = null, string? sqlserver = null, string? mysql = null, string? oracle = null)
         => Db.Provider switch
         {
             "sqlite" => sqlite,
             "postgresql" => postgresql,
             "sqlserver" => sqlserver,
             "mysql" => mysql,
+            "oracle" => oracle,
             _ => null,
         } ?? throw new InvalidOperationException("No SQL for " + Db.Provider);
 
-    public string DropTable(string name) => Db.IsSqlServer
-        ? $"IF OBJECT_ID('{name}') IS NOT NULL DROP TABLE {name}"
-        : $"DROP TABLE IF EXISTS {name}";
+    public string DropTable(string name) => DropTableSql(Db, name);
+
+    public static string DropTableSql(Db db, string name) => db.Provider switch
+    {
+        "sqlserver" => $"IF OBJECT_ID('{name}') IS NOT NULL DROP TABLE {name}",
+        "oracle" => $"DROP TABLE IF EXISTS {name} PURGE",
+        _ => $"DROP TABLE IF EXISTS {name}",
+    };
+
+    /// <summary>
+    /// Several statements as one command. Oracle runs one statement per command: there the statements become a PL/SQL
+    /// block that returns each query as an implicit result set (DBMS_SQL.RETURN_RESULT).
+    /// </summary>
+    public string Script(params string[] statements) => ScriptSql(Db, statements);
+
+    public static string ScriptSql(Db db, params string[] statements)
+    {
+        if (!db.IsOracle) return string.Join(";\n", statements);
+        var sb = new StringBuilder("DECLARE\n");
+        var queries = 0;
+        foreach (var s in statements) if (IsQuery(s)) sb.Append($"  c{++queries} SYS_REFCURSOR;\n");
+        sb.Append("BEGIN\n");
+        queries = 0;
+        foreach (var s in statements)
+        {
+            if (IsQuery(s))
+            {
+                queries++;
+                sb.Append($"  OPEN c{queries} FOR {s};\n  DBMS_SQL.RETURN_RESULT(c{queries});\n");
+            }
+            else
+            {
+                sb.Append($"  {s};\n");
+            }
+        }
+        return sb.Append("END;").ToString();
+    }
+
+    private static bool IsQuery(string sql)
+    {
+        var s = sql.TrimStart();
+        return s.StartsWith("SELECT", StringComparison.OrdinalIgnoreCase) || s.StartsWith("WITH", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>A named parameter marker in SQL text: ':name' for Oracle, '@name' for the others.</summary>
+    public string P(string name) => (Db.IsOracle ? ":" : "@") + name;
 }
 
 public abstract class ConformanceTest
 {
-    public static TheoryData<string> AllDatabases => new() { "sqlite", "postgresql", "sqlserver", "mysql" };
+    public static TheoryData<string> AllDatabases => new() { "sqlite", "postgresql", "sqlserver", "mysql", "oracle" };
 
     /// <summary>Returns the database, or skips the test (with the reason) when it is not available.</summary>
     protected static async Task<Db> RequireAsync(string name)

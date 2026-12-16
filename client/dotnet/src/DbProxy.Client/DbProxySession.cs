@@ -202,6 +202,10 @@ namespace System.Data.DbProxy
                     IsBroken = true;
                     _owner.OnSessionBroken();
                 }
+                // ODP.NET: a command cancelled or timed out raises ORA-01013 from synchronous calls and
+                // OperationCanceledException (same message) from asynchronous ones.
+                if (async && Info.Provider == ValueConverter.Oracle && error.GetString(F.ErrKind) == ErrorKinds.Database && error.GetInt32(F.ErrNumber) == 1013)
+                    throw new OperationCanceledException(error.GetString(F.ErrMessage), cancellationToken);
                 throw ErrorMapper.ToException(error, cancellationToken);
             }
             return response;

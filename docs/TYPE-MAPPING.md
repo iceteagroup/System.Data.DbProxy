@@ -213,3 +213,68 @@ literal expressions (`TypeTests.LiteralMatrix`). A DbProxy server must make the 
 | dt | `DATETIME` | DateTime | DateTime (`638447653235000000/Unspecified`) |
 | tm | `TIME` | TimeSpan | TimeSpan (`37230000000`) |
 
+## Oracle (Oracle.ManagedDataAccess.Core)
+
+### Table columns
+
+| column | GetDataTypeName | GetFieldType | GetValue types (examples) |
+|---|---|---|---|
+| ID | `Int64` | Int64 | Int64 (`1`) |
+| C_NUMBER | `Decimal` | Decimal | Decimal (`12.5`); throws OverflowException |
+| C_NUM4 | `Int16` | Int16 | Int16 (`9999`) |
+| C_NUM9 | `Int32` | Int32 | Int32 (`999999999`) |
+| C_NUM18 | `Int64` | Int64 | Int64 (`999999999999999999`) |
+| C_NUM38 | `Decimal` | Decimal | Decimal (`1234567890123456789012345678`); throws OverflowException |
+| C_DEC | `Double` | Double | Double (`12.34/4028AE147AE147AE`) |
+| C_NEGSCALE | `Int32` | Int32 | Int32 (`12300`) |
+| C_FLOAT | `Decimal` | Decimal | Decimal (`1.5`); throws OverflowException |
+| C_FLOAT10 | `Double` | Double | Double (`2.25/4002000000000000`) |
+| C_BFLOAT | `BinaryFloat` | Single | Single (`1.5/3FC00000`) |
+| C_BDOUBLE | `BinaryDouble` | Double | Double (`2.25/4002000000000000`) |
+| C_CHAR | `Char` | String | String (`"c    "`) |
+| C_NCHAR | `NChar` | String | String (`"n    "`) |
+| C_VARCHAR | `Varchar2` | String | String (`"wörld \uD83D\uDE00"`) |
+| C_NVARCHAR | `NVarchar2` | String | String (`"wörld \uD83D\uDE00"`) |
+| C_CLOB | `Clob` | String | String (`"clob text"`) |
+| C_NCLOB | `NClob` | String | String (`"nclob \uD83D\uDE00"`) |
+| C_RAW | `Raw` | Byte[] | Byte[] (`00FF10`) |
+| C_BLOB | `Blob` | Byte[] | Byte[] (`0102`) |
+| C_DATE | `Date` | DateTime | DateTime (`638447616000000000/Unspecified`) |
+| C_TS | `TimeStamp` | DateTime | DateTime (`638448092551234560/Unspecified`) |
+| C_TS3 | `TimeStamp` | DateTime | DateTime (`638448092551230000/Unspecified`) |
+| C_TS9 | `TimeStamp` | DateTime | DateTime (`638448092551234567/Unspecified`) |
+| C_TSTZ | `TimeStampTZ` | DateTimeOffset | DateTimeOffset (`638448092551234560/02:00:00`) |
+| C_TSLTZ | `TimeStampLTZ` | DateTime | DateTime (`638448092551234560/Unspecified`) |
+| C_IYM | `IntervalYM` | Int64 | Int64 (`14`) |
+| C_IDS | `IntervalDS` | TimeSpan | TimeSpan (`937845000000`) |
+| C_BOOL | `Boolean` | Boolean | Boolean (`True`) |
+| C_JSON | `Json` | String | String (`"{\"a\":1}"`) |
+
+### Literal expressions
+
+| column | GetDataTypeName | GetFieldType | GetValue types (examples) |
+|---|---|---|---|
+| I | `Decimal` | Decimal | Decimal (`1`) |
+| N | `Decimal` | Decimal | Decimal (`1.5`) |
+| T | `Char` | String | String (`"x"`) |
+| NT | `NChar` | String | String (`"x"`) |
+| U | `Varchar2` | String | only NULL |
+| E | `Char` | String | only NULL |
+| B | `Boolean` | Boolean | Boolean (`True`) |
+| CMP | `Boolean` | Boolean | Boolean (`True`) |
+| BF | `BinaryFloat` | Single | Single (`1.5/3FC00000`) |
+| BD | `BinaryDouble` | Double | Double (`1.5/3FF8000000000000`) |
+| N5 | `Int32` | Int32 | Int32 (`1`) |
+| N12 | `Int64` | Int64 | Int64 (`1`) |
+| IG | `Decimal` | Decimal | Decimal (`1`) |
+| BIG | `Decimal` | Decimal | throws OverflowException |
+| TINY | `Decimal` | Decimal | throws OverflowException |
+| D | `Date` | DateTime | DateTime (`638447616000000000/Unspecified`) |
+| TS | `TimeStamp` | DateTime | DateTime (`638447653235000000/Unspecified`) |
+| IV | `IntervalDS` | TimeSpan | TimeSpan (`864000000000`) |
+| IVM | `IntervalYM` | Int64 | Int64 (`3`) |
+| R | `Raw` | Byte[] | Byte[] (`0A`) |
+| UNI | `NVarchar2` | String | String (`"é\uD83D\uDE00"`) |
+| CH | `Char` | String | String (`"ab  "`) |
+| RID | `Varchar2` | String | only NULL |
+

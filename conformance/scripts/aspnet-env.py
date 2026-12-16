@@ -18,6 +18,9 @@ for t in c["targets"]:
         cs = f"Host={t['host']};Port={t['port']};Database={t['database']}"
     elif t["provider"] == "sqlserver":
         cs = f"Server={t['host']},{t['port']};Database={t['database']};TrustServerCertificate=true"
+    elif t["provider"] == "oracle":
+        # the schema is the user given by the client; Self Tuning off keeps statement caching deterministic
+        cs = f"Data Source={t['host']}:{t['port']}/{t['service']};Self Tuning=false"
     else:
         cs = f"Server={t['host']};Port={t['port']};Database={t['database']}"
     env[p + "ConnectionString"] = cs

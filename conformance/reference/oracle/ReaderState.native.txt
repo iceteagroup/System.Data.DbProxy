@@ -1,0 +1,15 @@
+empty hasRows = Boolean:False
+value before read -> System.InvalidOperationException
+read = Boolean:False
+value after end -> System.InvalidOperationException
+ordinal = System.Int32:1
+ordinal missing -> System.IndexOutOfRangeException
+name out of range -> System.IndexOutOfRangeException
+closed = Boolean:True
+read after close -> System.InvalidOperationException
+records after close = System.Int32:-1
+second reader on busy connection = Decimal:1
+GetValues = System.Int32:2
+values = System.Object[]{System.Int64:1,String:"item 1",null,null,null}
+indexer by name = String:"item 1"
+connection usable after reader = Decimal:1

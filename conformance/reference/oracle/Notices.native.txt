@@ -1,0 +1,3 @@
+execute = System.Int32:-1
+notice 24344/0/0: ORA-24344: A compilation error occurred while creating an object.
+https://docs.oracle.com/error-help/db/ora-24344/

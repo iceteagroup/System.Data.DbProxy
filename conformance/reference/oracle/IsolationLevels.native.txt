@@ -1,0 +1,13 @@
+reported Unspecified = System.Data.IsolationLevel:ReadCommitted
+server level Unspecified = String:"none"
+begin Unspecified -> ok
+begin ReadUncommitted -> System.ArgumentException
+reported ReadCommitted = System.Data.IsolationLevel:ReadCommitted
+server level ReadCommitted = String:"none"
+begin ReadCommitted -> ok
+begin RepeatableRead -> System.ArgumentException
+reported Serializable = System.Data.IsolationLevel:Serializable
+server level Serializable = String:"none"
+begin Serializable -> ok
+begin Snapshot -> System.ArgumentException
+begin Chaos -> System.ArgumentException

@@ -17,6 +17,7 @@ public sealed class BehaviorTests : ConformanceTest
         "sqlserver" => $"WAITFOR DELAY '00:00:{seconds:00}'",
         "postgresql" => $"SELECT pg_sleep({seconds})",
         "mysql" => $"SELECT SLEEP({seconds})",
+        "oracle" => $"BEGIN DBMS_SESSION.SLEEP({seconds}); END;",
         _ => null, // SQLite has no sleep and its CommandTimeout only covers lock waits
     };
 
@@ -118,6 +119,12 @@ public sealed class BehaviorTests : ConformanceTest
             case Npgsql.NpgsqlConnection n:
                 n.Notice += (_, e) => sink.Add($"{e.Notice.SqlState}: {e.Notice.MessageText}");
                 break;
+            case Oracle.ManagedDataAccess.Client.OracleConnection o:
+                o.InfoMessage += (_, e) =>
+                {
+                    foreach (Oracle.ManagedDataAccess.Client.OracleError err in e.Errors) sink.Add($"{err.Number}/0/0: {err.Message}");
+                };
+                break;
             case MySqlConnector.MySqlConnection m:
                 m.InfoMessage += (_, e) =>
                 {
@@ -138,6 +145,8 @@ public sealed class BehaviorTests : ConformanceTest
             "sqlserver" => "PRINT 'hello'; RAISERROR('warning %d', 10, 3, 7); SELECT 1",
             "postgresql" => "DO $$ BEGIN RAISE NOTICE 'hello %', 42; RAISE WARNING 'careful'; END $$",
             "mysql" => "DROP TABLE IF EXISTS conf_no_such_table_for_notice",
+            // Compiles with errors: ORA-24344 "success with compilation error" is a warning, not an error.
+            "oracle" => "CREATE OR REPLACE PROCEDURE conf_notice AS BEGIN no_such_procedure; END;",
             _ => "SELECT 1",
         };
         using var cmd = ctx.Cmd(sql);
@@ -191,6 +200,7 @@ public sealed class BehaviorTests : ConformanceTest
             "sqlserver" => "master",
             "postgresql" => "postgres",
             "mysql" => "mysql",
+            "oracle" => "FREEPDB1",
             _ => "main",
         };
         await ctx.T.DoAsync("change database", () => ctx.Conn.ChangeDatabaseAsync(other));

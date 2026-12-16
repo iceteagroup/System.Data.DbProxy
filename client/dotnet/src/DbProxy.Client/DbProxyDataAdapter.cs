@@ -130,8 +130,11 @@ namespace System.Data.DbProxy
                 QuoteSuffix = info.QuoteSuffix;
                 CatalogSeparator = info.CatalogSeparator;
                 SchemaSeparator = info.SchemaSeparator;
+                _parameterMarker = info.ParameterMarker;
             }
         }
+
+        private string _parameterMarker = "@";
 
         public new DbProxyCommand GetInsertCommand() => (DbProxyCommand)base.GetInsertCommand();
         public new DbProxyCommand GetInsertCommand(bool useColumnsForParameterNames) => (DbProxyCommand)base.GetInsertCommand(useColumnsForParameterNames);
@@ -151,10 +154,10 @@ namespace System.Data.DbProxy
         }
 
         /// <inheritdoc />
-        protected override string GetParameterName(int parameterOrdinal) => "@p" + parameterOrdinal.ToString(Globalization.CultureInfo.InvariantCulture);
+        protected override string GetParameterName(int parameterOrdinal) => _parameterMarker + "p" + parameterOrdinal.ToString(Globalization.CultureInfo.InvariantCulture);
 
         /// <inheritdoc />
-        protected override string GetParameterName(string parameterName) => "@" + parameterName;
+        protected override string GetParameterName(string parameterName) => _parameterMarker + parameterName;
 
         /// <inheritdoc />
         protected override string GetParameterPlaceholder(int parameterOrdinal) => GetParameterName(parameterOrdinal);

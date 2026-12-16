@@ -1,0 +1,52 @@
+batch result 0: fields=2 visible=2 hasRows=True
+batch result 0 col 0 name = String:"ID"
+batch result 0 col 0 type = Type:System.Int64
+batch result 0 col 0 dtn = String:"Int64"
+batch result 0 col 1 name = String:"NAME"
+batch result 0 col 1 type = Type:System.String
+batch result 0 col 1 dtn = String:"Varchar2"
+batch r0.0.0 = System.Int64:1
+batch r0.0.0 isnull = Boolean:False
+batch r0.0.0 type = Type:System.Int64
+batch r0.0.1 = String:"item 1"
+batch r0.0.1 isnull = Boolean:False
+batch r0.0.1 type = Type:System.String
+batch r0.1.0 = System.Int64:2
+batch r0.1.0 isnull = Boolean:False
+batch r0.1.0 type = Type:System.Int64
+batch r0.1.1 = String:"item 2"
+batch r0.1.1 isnull = Boolean:False
+batch r0.1.1 type = Type:System.String
+batch result 0: rows=2
+batch result 1: fields=1 visible=1 hasRows=True
+batch result 1 col 0 name = String:"N"
+batch result 1 col 0 type = Type:System.Decimal
+batch result 1 col 0 dtn = String:"Decimal"
+batch r1.0.0 = Decimal:5
+batch r1.0.0 isnull = Boolean:False
+batch r1.0.0 type = Type:System.Decimal
+batch result 1: rows=1
+batch result 2: fields=1 visible=1 hasRows=False
+batch result 2 col 0 name = String:"1"
+batch result 2 col 0 type = Type:System.Decimal
+batch result 2 col 0 dtn = String:"Decimal"
+batch result 2: rows=0
+batch results=3
+batch records = System.Int32:-1
+batch NextResult again = Boolean:False
+batch FieldCount at end = System.Int32:1
+batch Read at end = Boolean:False
+batch async result 0: fields=2 hasRows=True
+batch async r0.0.0 = System.Int64:1
+batch async r0.0.1 = String:"item 1"
+batch async r0.1.0 = System.Int64:2
+batch async r0.1.1 = String:"item 2"
+batch async result 0: rows=2
+batch async result 1: fields=1 hasRows=True
+batch async r1.0.0 = Decimal:5
+batch async result 1: rows=1
+batch async result 2: fields=1 hasRows=False
+batch async result 2: rows=0
+batch async results=3
+batch scalar = System.Int64:1
+batch nonquery = System.Int32:-1

@@ -11,7 +11,8 @@ import os, re, sys, collections
 
 root = sys.argv[1]
 TITLES = {'sqlite': 'SQLite (Microsoft.Data.Sqlite)', 'postgresql': 'PostgreSQL (Npgsql)',
-          'sqlserver': 'SQL Server (Microsoft.Data.SqlClient)', 'mysql': 'MySQL / MariaDB (MySqlConnector)'}
+          'sqlserver': 'SQL Server (Microsoft.Data.SqlClient)', 'mysql': 'MySQL / MariaDB (MySqlConnector)',
+          'oracle': 'Oracle (Oracle.ManagedDataAccess.Core)'}
 
 def short(t):
     return t.replace('System.', '')
@@ -68,7 +69,7 @@ print('Each row is what the reference .NET driver reports for a column of the co
 print('(`TypeTests.TypeMatrix`, column definitions in `conformance/dotnet/DbProxy.Conformance/TypeTests.cs`) and for')
 print('literal expressions (`TypeTests.LiteralMatrix`). A DbProxy server must make the client report exactly the same;')
 print('"throws X" means the reference driver throws X when the value is read, which DbProxy carries as a ValueError.\n')
-for db in ['sqlite', 'postgresql', 'sqlserver', 'mysql']:
+for db in ['sqlite', 'postgresql', 'sqlserver', 'mysql', 'oracle']:
     print(f'## {TITLES[db]}\n')
     t = table_for(db, 'TypeMatrix', 'table')
     if t:

@@ -36,6 +36,8 @@ const PROVIDER_ALIASES = {
   mssql: 'sqlserver',
   mysql: 'mysql',
   mariadb: 'mysql',
+  oracle: 'oracle',
+  odp: 'oracle',
 };
 
 /** Keywords that choose where or as whom the server connects (ProviderAdapter.cs). Never accepted by default. */
@@ -49,6 +51,8 @@ export const UNSAFE_OPTIONS = new Set([
   'credential', 'keytab', 'load balance hosts', 'target session attributes', 'failover partner',
   'multi subnet failover', 'multisubnetfailover', 'plugin', 'allowloadlocalinfile', 'allow load local infile',
   'server rsa public key file', 'serverrsapublickeyfile', 'host recheck seconds', 'mode', 'vfs',
+  'dba privilege', 'proxy user id', 'proxy password', 'tns_admin', 'wallet_location', 'wallet location',
+  'token authentication', 'token location', 'connectstring', 'connect string', 'connectionstring',
 ]);
 
 export function isUnsafeOption(key) {
@@ -120,6 +124,14 @@ export const KEYWORD_SYNONYMS = {
     pooling: 'Pooling',
     'maximum pool size': 'Maximum Pool Size',
     'minimum pool size': 'Minimum Pool Size',
+  },
+  oracle: {
+    'connection timeout': 'Connection Timeout',
+    'connect timeout': 'Connection Timeout',
+    'statement cache size': 'Statement Cache Size',
+    pooling: 'Pooling',
+    'max pool size': 'Max Pool Size',
+    'min pool size': 'Min Pool Size',
   },
   sqlite: {
     'foreign keys': 'Foreign Keys',
@@ -229,7 +241,7 @@ function resolveTls(tls, baseDir) {
 function normalizeTarget(name, t, baseDir) {
   if (!t || typeof t !== 'object') throw new ConfigError(`Target '${name}' must be an object.`);
   const provider = PROVIDER_ALIASES[String(t.provider ?? '').toLowerCase()];
-  if (!provider) throw new ConfigError(`Target '${name}': unknown provider '${t.provider}'. Use sqlite, postgresql, sqlserver or mysql.`);
+  if (!provider) throw new ConfigError(`Target '${name}': unknown provider '${t.provider}'. Use sqlite, postgresql, sqlserver, mysql or oracle.`);
   const connection = { ...(t.connection ?? {}) };
   for (const k of Object.keys(connection)) {
     if (CREDENTIAL_KEYS.has(k.toLowerCase())) {

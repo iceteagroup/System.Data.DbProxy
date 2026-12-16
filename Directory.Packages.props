@@ -1,5 +1,5 @@
 <Project>
-  <!-- Central package versions. The four drivers are the reference .NET drivers of the conformance suite. -->
+  <!-- Central package versions. The five drivers are the reference .NET drivers of the conformance suite. -->
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
@@ -8,6 +8,7 @@
     <PackageVersion Include="Npgsql" Version="11.0.0" />
     <PackageVersion Include="Microsoft.Data.SqlClient" Version="7.1.2" />
     <PackageVersion Include="MySqlConnector" Version="3.0.0" />
+    <PackageVersion Include="Oracle.ManagedDataAccess.Core" Version="23.26.401" />
     <PackageVersion Include="Dapper" Version="2.1.100" />
     <PackageVersion Include="xunit.v3" Version="4.0.3" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />

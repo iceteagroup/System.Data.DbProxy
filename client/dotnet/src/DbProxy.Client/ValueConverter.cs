@@ -14,12 +14,13 @@ namespace System.Data.DbProxy
     /// values on the client (PROTOCOL.md 10.7). The rules were measured with the conformance suite's
     /// TypeMatrix test against Microsoft.Data.SqlClient, Npgsql, MySqlConnector and Microsoft.Data.Sqlite.
     /// </summary>
-    internal static class ValueConverter
+    internal static partial class ValueConverter
     {
         public const string Sqlite = "sqlite";
         public const string PostgreSql = "postgresql";
         public const string SqlServer = "sqlserver";
         public const string MySql = "mysql";
+        public const string Oracle = "oracle";
 
         private static readonly long s_pgEpochTicks = new DateTime(2000, 1, 1).Ticks;
         private static readonly int s_pgEpochDay = new DateOnly(2000, 1, 1).DayNumber;
@@ -33,6 +34,7 @@ namespace System.Data.DbProxy
                     throw e.ToException();
                 case WireBigDecimal big:
                     if (provider == MySql) return MySqlDecimal(big);
+                    if (provider == Oracle) throw OracleOverflow();
                     throw new OverflowException(provider == PostgreSql ? "Numeric value does not fit in a System.Decimal" : "Conversion overflows.");
                 case WireDecimalSpecialValue s:
                     throw new InvalidCastException($"Numeric {s} value cannot be read as System.Decimal.");
@@ -48,6 +50,7 @@ namespace System.Data.DbProxy
             Sqlite => new InvalidOperationException(
                 $"The data is NULL at ordinal {ordinal}. This method can't be called on NULL values. Check using IsDBNull before calling."),
             MySql => new InvalidCastException($"Column '{columnName}' is null."),
+            Oracle => new InvalidCastException("ORA-50032: Column contains NULL data"),
             _ => new InvalidCastException($"Column '{columnName}' is null."),
         };
 
@@ -62,7 +65,8 @@ namespace System.Data.DbProxy
         /// for GetFieldValue&lt;T&gt; (some drivers apply cast rather than conversion semantics there), and
         /// <paramref name="nullable"/> when T was Nullable&lt;target&gt;.
         /// </summary>
-        public static object Convert(string provider, object value, Type target, bool fieldValue, bool nullable, Type fieldType, string dataTypeName)
+        public static object Convert(string provider, object value, Type target, bool fieldValue, bool nullable, Type fieldType, string dataTypeName,
+            int precision = -1, int scale = -1)
         {
             if (value is WireValueError error)
             {
@@ -80,6 +84,7 @@ namespace System.Data.DbProxy
                 PostgreSql => PostgresConvert(value, target, dataTypeName),
                 MySql => MySqlConvert(value, target, fieldValue, nullable),
                 Sqlite => SqliteConvert(value, target),
+                Oracle => OracleConvert(value, target, fieldValue, dataTypeName, precision, scale),
                 _ => target.IsInstanceOfType(value) ? value : throw CastError(value, target),
             };
         }

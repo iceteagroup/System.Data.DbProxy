@@ -14,7 +14,7 @@ namespace DbProxy.Server
         public Dictionary<string, DbProxyTarget> Targets { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>
-        /// ADO.NET provider factories by provider family ("sqlite", "postgresql", "sqlserver", "mysql").
+        /// ADO.NET provider factories by provider family ("sqlite", "postgresql", "sqlserver", "mysql", "oracle").
         /// The host registers the drivers it ships; the library references none.
         /// </summary>
         public Dictionary<string, DbProviderFactory> ProviderFactories { get; } = new(StringComparer.OrdinalIgnoreCase);
@@ -56,7 +56,7 @@ namespace DbProxy.Server
     /// <summary>One database the service tunnels to.</summary>
     public sealed class DbProxyTarget
     {
-        /// <summary>Provider family: sqlite, postgresql, sqlserver or mysql.</summary>
+        /// <summary>Provider family: sqlite, postgresql, sqlserver, mysql or oracle.</summary>
         public string Provider { get; set; } = string.Empty;
 
         /// <summary>

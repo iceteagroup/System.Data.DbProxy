@@ -1,0 +1,49 @@
+fill = System.Int32:3
+pk=
+Table.ID: System.Int64 null=True auto=False max=-1 unique=False ro=False
+Table.NAME: System.String null=True auto=False max=-1 unique=False ro=False
+Table.PRICE: System.Double null=True auto=False max=-1 unique=False ro=False
+Table.ADDED: System.DateTime null=True auto=False max=-1 unique=False ro=False
+Table 'Table' columns=[ID:System.Int64;NAME:System.String;PRICE:System.Double;ADDED:System.DateTime;] rows=3
+    {ID=System.Int64:1 | NAME=String:"one" | PRICE=Double:1.1/3FF199999999999A | ADDED=DateTime:638397000000000000/Unspecified}
+    {ID=System.Int64:2 | NAME=String:"two" | PRICE=DBNull | ADDED=DBNull}
+    {ID=System.Int64:3 | NAME=String:"three" | PRICE=Double:3.3/400A666666666666 | ADDED=DateTime:638450317830000000/Unspecified}
+pk=
+Table1.N: System.Decimal null=True auto=False max=-1 unique=False ro=False
+Table 'Table1' columns=[N:System.Decimal;] rows=1
+    {N=Decimal:3}
+fill with key = System.Int32:3
+pk=ID
+items.ID: System.Int64 null=False auto=False max=-1 unique=True ro=False
+items.NAME: System.String null=False auto=False max=30 unique=False ro=False
+items.PRICE: System.Double null=True auto=False max=-1 unique=False ro=False
+items.ADDED: System.DateTime null=True auto=False max=-1 unique=False ro=False
+Table 'items' columns=[ID:System.Int64;NAME:System.String;PRICE:System.Double;ADDED:System.DateTime;] rows=3
+    {ID=System.Int64:1 | NAME=String:"one" | PRICE=Double:1.1/3FF199999999999A | ADDED=DateTime:638397000000000000/Unspecified}
+    {ID=System.Int64:2 | NAME=String:"two" | PRICE=DBNull | ADDED=DBNull}
+    {ID=System.Int64:3 | NAME=String:"three" | PRICE=Double:3.3/400A666666666666 | ADDED=DateTime:638450317830000000/Unspecified}
+fill schema = System.Int32:1
+pk=ID
+items.ID: System.Int64 null=False auto=False max=-1 unique=True ro=False
+items.NAME: System.String null=False auto=False max=30 unique=False ro=False
+items.PRICE: System.Double null=True auto=False max=-1 unique=False ro=False
+items.ADDED: System.DateTime null=True auto=False max=-1 unique=False ro=False
+Table 'items' columns=[ID:System.Int64;NAME:System.String;PRICE:System.Double;ADDED:System.DateTime;] rows=0
+fill paged = System.Int32:1
+pk=ID
+page.ID: System.Int64 null=False auto=False max=-1 unique=True ro=False
+page.NAME: System.String null=False auto=False max=30 unique=False ro=False
+page.PRICE: System.Double null=True auto=False max=-1 unique=False ro=False
+page.ADDED: System.DateTime null=True auto=False max=-1 unique=False ro=False
+Table 'page' columns=[ID:System.Int64;NAME:System.String;PRICE:System.Double;ADDED:System.DateTime;] rows=1
+    {ID=System.Int64:2 | NAME=String:"two" | PRICE=DBNull | ADDED=DBNull}
+DataTable.Load -> ok
+pk=
+CONF_ADAPTER.ID: System.Int64 null=False auto=False max=-1 unique=False ro=False
+CONF_ADAPTER.NAME: System.String null=False auto=False max=30 unique=False ro=False
+CONF_ADAPTER.PRICE: System.Double null=True auto=False max=-1 unique=False ro=False
+CONF_ADAPTER.ADDED: System.DateTime null=True auto=False max=-1 unique=False ro=False
+Table 'CONF_ADAPTER' columns=[ID:System.Int64;NAME:System.String;PRICE:System.Double;ADDED:System.DateTime;] rows=3
+    {ID=System.Int64:1 | NAME=String:"one" | PRICE=Double:1.1/3FF199999999999A | ADDED=DateTime:638397000000000000/Unspecified}
+    {ID=System.Int64:2 | NAME=String:"two" | PRICE=DBNull | ADDED=DBNull}
+    {ID=System.Int64:3 | NAME=String:"three" | PRICE=Double:3.3/400A666666666666 | ADDED=DateTime:638450317830000000/Unspecified}

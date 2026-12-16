@@ -1,0 +1,47 @@
+syntax -> DbException code=-2147467259 sqlstate=- number=900 transient=False msg="ORA-00900: invalid SQL statement\nhttps://docs.oracle.com/error-help/db/ora-00900/"
+syntax details: proc= errors=1;   err 900: ORA-00900: invalid SQL statement
+https://docs.oracle.com/error-help/db/ora-00900/
+unknown table -> DbException code=-2147467259 sqlstate=- number=942 transient=False msg="ORA-00942: table or view \"DBPROXY_TEST\".\"CONF_NOSUCH\" does not exist\nhttps://docs.oracle.com/error-help/db/ora-00942/"
+unknown table details: proc= errors=1;   err 942: ORA-00942: table or view "DBPROXY_TEST"."CONF_NOSUCH" does not exist
+https://docs.oracle.com/error-help/db/ora-00942/
+unknown column -> DbException code=-2147467259 sqlstate=- number=904 transient=False msg="ORA-00904: \"NOSUCH\": invalid identifier\nhttps://docs.oracle.com/error-help/db/ora-00904/"
+unknown column details: proc= errors=1;   err 904: ORA-00904: "NOSUCH": invalid identifier
+https://docs.oracle.com/error-help/db/ora-00904/
+duplicate key -> DbException code=-2147467259 sqlstate=- number=1 transient=False msg="ORA-00001: unique constraint (DBPROXY_TEST.PK_CONF_ERR) violated on table DBPROXY_TEST.CONF_ERR columns (ID)\nORA-03301: (ORA-00001 details) row with column values (ID:1) already exists\nhttps://docs.oracle.com/error-help/db/ora-00001/"
+duplicate key details: proc= errors=1;   err 1: ORA-00001: unique constraint (DBPROXY_TEST.PK_CONF_ERR) violated on table DBPROXY_TEST.CONF_ERR columns (ID)
+ORA-03301: (ORA-00001 details) row with column values (ID:1) already exists
+https://docs.oracle.com/error-help/db/ora-00001/
+unique -> DbException code=-2147467259 sqlstate=- number=1 transient=False msg="ORA-00001: unique constraint (DBPROXY_TEST.UQ_CONF_ERR) violated on table DBPROXY_TEST.CONF_ERR columns (CODE)\nORA-03301: (ORA-00001 details) row with column values (CODE:'a') already exists\nhttps://docs.oracle.com/error-help/db/ora-00001/"
+unique details: proc= errors=1;   err 1: ORA-00001: unique constraint (DBPROXY_TEST.UQ_CONF_ERR) violated on table DBPROXY_TEST.CONF_ERR columns (CODE)
+ORA-03301: (ORA-00001 details) row with column values (CODE:'a') already exists
+https://docs.oracle.com/error-help/db/ora-00001/
+not null -> DbException code=-2147467259 sqlstate=- number=1400 transient=False msg="ORA-01400: cannot insert NULL into (\"DBPROXY_TEST\".\"CONF_ERR\".\"CODE\")\nhttps://docs.oracle.com/error-help/db/ora-01400/"
+not null details: proc= errors=1;   err 1400: ORA-01400: cannot insert NULL into ("DBPROXY_TEST"."CONF_ERR"."CODE")
+https://docs.oracle.com/error-help/db/ora-01400/
+divide by zero -> DbException code=-2147467259 sqlstate=- number=1476 transient=False msg="ORA-01476: divisor is equal to zero\nhttps://docs.oracle.com/error-help/db/ora-01476/"
+divide by zero details: proc= errors=1;   err 1476: ORA-01476: divisor is equal to zero
+https://docs.oracle.com/error-help/db/ora-01476/
+conversion -> DbException code=-2147467259 sqlstate=- number=1722 transient=False msg="ORA-01722: unable to convert string value containing 'x' to a number: \nORA-03302: (ORA-01722 details) invalid string value: x\nhttps://docs.oracle.com/error-help/db/ora-01722/"
+conversion details: proc= errors=1;   err 1722: ORA-01722: unable to convert string value containing 'x' to a number: 
+ORA-03302: (ORA-01722 details) invalid string value: x
+https://docs.oracle.com/error-help/db/ora-01722/
+custom -> DbException code=-2147467259 sqlstate=- number=20042 transient=False msg="ORA-20042: custom failure\nORA-06512: at line 1\nhttps://docs.oracle.com/error-help/db/ora-20042/"
+custom details: proc= errors=1;   err 20042: ORA-20042: custom failure
+ORA-06512: at line 1
+https://docs.oracle.com/error-help/db/ora-20042/
+error after first result -> DbException code=-2147467259 sqlstate=- number=942 transient=False msg="ORA-00942: table or view \"DBPROXY_TEST\".\"CONF_NOSUCH\" does not exist\nORA-06512: at line 6\nhttps://docs.oracle.com/error-help/db/ora-00942/"
+error after first result details: proc= errors=1;   err 942: ORA-00942: table or view "DBPROXY_TEST"."CONF_NOSUCH" does not exist
+ORA-06512: at line 6
+https://docs.oracle.com/error-help/db/ora-00942/
+error in nested procedure -> DbException code=-2147467259 sqlstate=- number=20001 transient=False msg="ORA-20001: inner failure\nORA-06512: at line 2\nORA-06512: at line 3\nhttps://docs.oracle.com/error-help/db/ora-20001/"
+error in nested procedure details: proc= errors=1;   err 20001: ORA-20001: inner failure
+ORA-06512: at line 2
+ORA-06512: at line 3
+https://docs.oracle.com/error-help/db/ora-20001/
+value too large -> DbException code=-2147467259 sqlstate=- number=12899 transient=False msg="ORA-12899: value too large for column \"DBPROXY_TEST\".\"CONF_ERR\".\"CODE\" (actual: 16, maximum: 10)\nhttps://docs.oracle.com/error-help/db/ora-12899/"
+value too large details: proc= errors=1;   err 12899: ORA-12899: value too large for column "DBPROXY_TEST"."CONF_ERR"."CODE" (actual: 16, maximum: 10)
+https://docs.oracle.com/error-help/db/ora-12899/
+two statements -> DbException code=-2147467259 sqlstate=- number=3405 transient=False msg="ORA-03405: End of query reached; no additional text should follow.\nhttps://docs.oracle.com/error-help/db/ora-03405/"
+two statements details: proc= errors=1;   err 3405: ORA-03405: End of query reached; no additional text should follow.
+https://docs.oracle.com/error-help/db/ora-03405/
+connection usable after errors = Decimal:1

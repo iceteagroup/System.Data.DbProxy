@@ -1,0 +1,4 @@
+timeout -> OperationCanceledException
+timed out within 4s = Boolean:False
+state after timeout = System.Data.ConnectionState:Open
+usable after timeout = Decimal:1

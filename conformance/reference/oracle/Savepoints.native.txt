@@ -1,0 +1,9 @@
+supports savepoints = Boolean:True
+save s1 -> ok
+rollback s1 -> ok
+count after rollback to s1 = Decimal:1
+save s2 -> ok
+release s2 -> ok
+rollback unknown savepoint -> DbException code=-2147467259 sqlstate=- number=1086 transient=False msg="ORA-01086: savepoint 'NOPE' never established in this session or is invalid\nORA-06512: at line 1\nhttps://docs.oracle.com/error-help/db/ora-01086/"
+commit -> ok
+count after commit = Decimal:2

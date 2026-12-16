@@ -1,0 +1,229 @@
+param int result 0: fields=1 visible=1 hasRows=True
+param int result 0 col 0 name = String:":P"
+param int result 0 col 0 type = Type:System.Decimal
+param int result 0 col 0 dtn = String:"Decimal"
+param int r0.0.0 = Decimal:42
+param int r0.0.0 isnull = Boolean:False
+param int r0.0.0 type = Type:System.Decimal
+param int result 0: rows=1
+param int results=1
+param int -> ok
+param int dbtype = System.Data.DbType:Int32
+param long result 0: fields=1 visible=1 hasRows=True
+param long result 0 col 0 name = String:":P"
+param long result 0 col 0 type = Type:System.Decimal
+param long result 0 col 0 dtn = String:"Decimal"
+param long r0.0.0 = Decimal:9223372036854775807
+param long r0.0.0 isnull = Boolean:False
+param long r0.0.0 type = Type:System.Decimal
+param long result 0: rows=1
+param long results=1
+param long -> ok
+param long dbtype = System.Data.DbType:Int64
+param short result 0: fields=1 visible=1 hasRows=True
+param short result 0 col 0 name = String:":P"
+param short result 0 col 0 type = Type:System.Decimal
+param short result 0 col 0 dtn = String:"Decimal"
+param short r0.0.0 = Decimal:-7
+param short r0.0.0 isnull = Boolean:False
+param short r0.0.0 type = Type:System.Decimal
+param short result 0: rows=1
+param short results=1
+param short -> ok
+param short dbtype = System.Data.DbType:Int16
+param byte result 0: fields=1 visible=1 hasRows=True
+param byte result 0 col 0 name = String:":P"
+param byte result 0 col 0 type = Type:System.Decimal
+param byte result 0 col 0 dtn = String:"Decimal"
+param byte r0.0.0 = Decimal:200
+param byte r0.0.0 isnull = Boolean:False
+param byte r0.0.0 type = Type:System.Decimal
+param byte result 0: rows=1
+param byte results=1
+param byte -> ok
+param byte dbtype = System.Data.DbType:Byte
+param sbyte value -> System.ArgumentException
+param bool result 0: fields=1 visible=1 hasRows=True
+param bool result 0 col 0 name = String:":P"
+param bool result 0 col 0 type = Type:System.Boolean
+param bool result 0 col 0 dtn = String:"Boolean"
+param bool r0.0.0 = Boolean:True
+param bool r0.0.0 isnull = Boolean:False
+param bool r0.0.0 type = Type:System.Boolean
+param bool result 0: rows=1
+param bool results=1
+param bool -> ok
+param bool dbtype = System.Data.DbType:Boolean
+param decimal result 0: fields=1 visible=1 hasRows=True
+param decimal result 0 col 0 name = String:":P"
+param decimal result 0 col 0 type = Type:System.Decimal
+param decimal result 0 col 0 dtn = String:"Decimal"
+param decimal r0.0.0 = Decimal:12.34
+param decimal r0.0.0 isnull = Boolean:False
+param decimal r0.0.0 type = Type:System.Decimal
+param decimal result 0: rows=1
+param decimal results=1
+param decimal -> ok
+param decimal dbtype = System.Data.DbType:Decimal
+param decimalMax result 0: fields=1 visible=1 hasRows=True
+param decimalMax result 0 col 0 name = String:":P"
+param decimalMax result 0 col 0 type = Type:System.Decimal
+param decimalMax result 0 col 0 dtn = String:"Decimal"
+param decimalMax r0.0.0 = Decimal:79228162514264337593543950335
+param decimalMax r0.0.0 isnull = Boolean:False
+param decimalMax r0.0.0 type = Type:System.Decimal
+param decimalMax result 0: rows=1
+param decimalMax results=1
+param decimalMax -> ok
+param decimalMax dbtype = System.Data.DbType:Decimal
+param double result 0: fields=1 visible=1 hasRows=True
+param double result 0 col 0 name = String:":P"
+param double result 0 col 0 type = Type:System.Decimal
+param double result 0 col 0 dtn = String:"Decimal"
+param double r0.0.0 = Decimal:0.333333333333333
+param double r0.0.0 isnull = Boolean:False
+param double r0.0.0 type = Type:System.Decimal
+param double result 0: rows=1
+param double results=1
+param double -> ok
+param double dbtype = System.Data.DbType:Double
+param float result 0: fields=1 visible=1 hasRows=True
+param float result 0 col 0 name = String:":P"
+param float result 0 col 0 type = Type:System.Decimal
+param float result 0 col 0 dtn = String:"Decimal"
+param float r0.0.0 = Decimal:2.5
+param float r0.0.0 isnull = Boolean:False
+param float r0.0.0 type = Type:System.Decimal
+param float result 0: rows=1
+param float results=1
+param float -> ok
+param float dbtype = System.Data.DbType:Single
+param string result 0: fields=1 visible=1 hasRows=True
+param string result 0 col 0 name = String:":P"
+param string result 0 col 0 type = Type:System.String
+param string result 0 col 0 dtn = String:"Varchar2"
+param string r0.0.0 = String:"héllo \uD83D\uDE00"
+param string r0.0.0 isnull = Boolean:False
+param string r0.0.0 type = Type:System.String
+param string result 0: rows=1
+param string results=1
+param string -> ok
+param string dbtype = System.Data.DbType:String
+param emptyString result 0: fields=1 visible=1 hasRows=True
+param emptyString result 0 col 0 name = String:":P"
+param emptyString result 0 col 0 type = Type:System.String
+param emptyString result 0 col 0 dtn = String:"Varchar2"
+param emptyString r0.0.0 = DBNull
+param emptyString r0.0.0 isnull = Boolean:True
+param emptyString r0.0.0 type = Type:System.String
+param emptyString result 0: rows=1
+param emptyString results=1
+param emptyString -> ok
+param emptyString dbtype = System.Data.DbType:String
+param char result 0: fields=1 visible=1 hasRows=True
+param char result 0 col 0 name = String:":P"
+param char result 0 col 0 type = Type:System.String
+param char result 0 col 0 dtn = String:"Varchar2"
+param char r0.0.0 = String:"x"
+param char r0.0.0 isnull = Boolean:False
+param char r0.0.0 type = Type:System.String
+param char result 0: rows=1
+param char results=1
+param char -> ok
+param char dbtype = System.Data.DbType:String
+param guid value -> System.ArgumentException
+param bytes result 0: fields=1 visible=1 hasRows=True
+param bytes result 0 col 0 name = String:":P"
+param bytes result 0 col 0 type = Type:System.Byte[]
+param bytes result 0 col 0 dtn = String:"Raw"
+param bytes r0.0.0 = Byte[]:0001FF
+param bytes r0.0.0 isnull = Boolean:False
+param bytes r0.0.0 type = Type:System.Byte[]
+param bytes result 0: rows=1
+param bytes results=1
+param bytes -> ok
+param bytes dbtype = System.Data.DbType:Binary
+param emptyBytes result 0: fields=1 visible=1 hasRows=True
+param emptyBytes result 0 col 0 name = String:":P"
+param emptyBytes result 0 col 0 type = Type:System.Byte[]
+param emptyBytes result 0 col 0 dtn = String:"Raw"
+param emptyBytes r0.0.0 = DBNull
+param emptyBytes r0.0.0 isnull = Boolean:True
+param emptyBytes r0.0.0 type = Type:System.Byte[]
+param emptyBytes result 0: rows=1
+param emptyBytes results=1
+param emptyBytes -> ok
+param emptyBytes dbtype = System.Data.DbType:Binary
+param dateTime result 0: fields=1 visible=1 hasRows=True
+param dateTime result 0 col 0 name = String:":P"
+param dateTime result 0 col 0 type = Type:System.DateTime
+param dateTime result 0 col 0 dtn = String:"TimeStamp"
+param dateTime r0.0.0 = DateTime:638448092551234567/Unspecified
+param dateTime r0.0.0 isnull = Boolean:False
+param dateTime r0.0.0 type = Type:System.DateTime
+param dateTime result 0: rows=1
+param dateTime results=1
+param dateTime -> ok
+param dateTime dbtype = System.Data.DbType:DateTime
+param dateTimeUtc result 0: fields=1 visible=1 hasRows=True
+param dateTimeUtc result 0 col 0 name = String:":P"
+param dateTimeUtc result 0 col 0 type = Type:System.DateTime
+param dateTimeUtc result 0 col 0 dtn = String:"TimeStamp"
+param dateTimeUtc r0.0.0 = DateTime:638448092550000000/Unspecified
+param dateTimeUtc r0.0.0 isnull = Boolean:False
+param dateTimeUtc r0.0.0 type = Type:System.DateTime
+param dateTimeUtc result 0: rows=1
+param dateTimeUtc results=1
+param dateTimeUtc -> ok
+param dateTimeUtc dbtype = System.Data.DbType:DateTime
+param dateTimeOffset result 0: fields=1 visible=1 hasRows=True
+param dateTimeOffset result 0 col 0 name = String:":P"
+param dateTimeOffset result 0 col 0 type = Type:System.DateTimeOffset
+param dateTimeOffset result 0 col 0 dtn = String:"TimeStampTZ"
+param dateTimeOffset r0.0.0 = DateTimeOffset:638448092550000000/02:00:00
+param dateTimeOffset r0.0.0 isnull = Boolean:False
+param dateTimeOffset r0.0.0 type = Type:System.DateTimeOffset
+param dateTimeOffset result 0: rows=1
+param dateTimeOffset results=1
+param dateTimeOffset -> ok
+param dateTimeOffset dbtype = System.Data.DbType:DateTime
+param timeSpan result 0: fields=1 visible=1 hasRows=True
+param timeSpan result 0 col 0 name = String:":P"
+param timeSpan result 0 col 0 type = Type:System.TimeSpan
+param timeSpan result 0 col 0 dtn = String:"IntervalDS"
+param timeSpan r0.0.0 = TimeSpan:476555000000
+param timeSpan r0.0.0 isnull = Boolean:False
+param timeSpan r0.0.0 type = Type:System.TimeSpan
+param timeSpan result 0: rows=1
+param timeSpan results=1
+param timeSpan -> ok
+param timeSpan dbtype = System.Data.DbType:Object
+param dateOnly value -> System.ArgumentException
+param timeOnly value -> System.ArgumentException
+param dbNull result 0: fields=1 visible=1 hasRows=True
+param dbNull result 0 col 0 name = String:":P"
+param dbNull result 0 col 0 type = Type:System.String
+param dbNull result 0 col 0 dtn = String:"Varchar2"
+param dbNull r0.0.0 = DBNull
+param dbNull r0.0.0 isnull = Boolean:True
+param dbNull r0.0.0 type = Type:System.String
+param dbNull result 0: rows=1
+param dbNull results=1
+param dbNull -> ok
+param dbNull dbtype = System.Data.DbType:String
+param uint value -> System.ArgumentException
+param ulong value -> System.ArgumentException
+param ushort value -> System.ArgumentException
+param intArray -> System.InvalidCastException
+param intArray dbtype = System.Data.DbType:Int32
+param stringArray result 0: fields=1 visible=1 hasRows=True
+param stringArray result 0 col 0 name = String:":P"
+param stringArray result 0 col 0 type = Type:System.String
+param stringArray result 0 col 0 dtn = String:"Varchar2"
+param stringArray r0.0.0 = String:"System.String[]"
+param stringArray r0.0.0 isnull = Boolean:False
+param stringArray r0.0.0 type = Type:System.String
+param stringArray result 0: rows=1
+param stringArray results=1
+param stringArray -> ok
+param stringArray dbtype = System.Data.DbType:String

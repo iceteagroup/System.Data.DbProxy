@@ -616,6 +616,8 @@ export class DbProxyService {
       if (f.dynamic) w.fieldBool(F.FieldDynamicType, true);
       w.fieldString(F.FieldTypeError, f.fieldTypeError);
       if (f.dataTypeFromValue) w.fieldBool(F.FieldDataTypeFromValue, true);
+      if (f.precision != null) w.fieldInt32(F.FieldPrecision, f.precision);
+      if (f.scale != null) w.fieldInt32(F.FieldScale, f.scale);
       w.endStruct();
     }
     if (state.behavior & (CommandBehavior.KeyInfo | CommandBehavior.SchemaOnly)) {

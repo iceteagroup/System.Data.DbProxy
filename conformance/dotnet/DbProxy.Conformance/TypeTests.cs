@@ -21,7 +21,8 @@ public sealed class TypeTests : ConformanceTest
                    sqlite: "SELECT * FROM conf_types ORDER BY rowid",
                    postgresql: "SELECT * FROM conf_types ORDER BY id",
                    sqlserver: "SELECT * FROM conf_types ORDER BY id",
-                   mysql: "SELECT * FROM conf_types ORDER BY id")))
+                   mysql: "SELECT * FROM conf_types ORDER BY id",
+                   oracle: "SELECT * FROM conf_types ORDER BY id")))
         using (var reader = await cmd.ExecuteReaderAsync())
         {
             ctx.T.Reader("table", reader, getters: true);
@@ -51,7 +52,8 @@ public sealed class TypeTests : ConformanceTest
                    sqlite: "SELECT 1 WHERE 1=0",
                    postgresql: "SELECT 1 WHERE false",
                    sqlserver: "SELECT 1 WHERE 1=0",
-                   mysql: "SELECT 1 FROM DUAL WHERE 1=0")))
+                   mysql: "SELECT 1 FROM DUAL WHERE 1=0",
+                   oracle: "SELECT 1 FROM DUAL WHERE 1=0")))
         {
             ctx.T.Try("scalar no rows", () => none.ExecuteScalar());
         }
@@ -62,6 +64,9 @@ public sealed class TypeTests : ConformanceTest
         "sqlite" => new[] { "1", "1.5", "'x'", "NULL", "x'00ff'", "9223372036854775807" },
         "postgresql" => new[] { "1", "1::smallint", "1.5", "1.5::float8", "'x'", "NULL", "'NaN'::numeric", "now() IS NOT NULL", "'2024-01-02'::date", "'{1,2}'::int[]", "1e40::numeric" },
         "sqlserver" => new[] { "1", "CAST(1 AS tinyint)", "1.5", "CAST(1.5 AS float)", "'x'", "NULL", "CAST(12345678901234567890123456789012345678 AS decimal(38,0))", "CAST('01:02:03' AS time)", "CAST('2024-01-02' AS date)" },
+        "oracle" => new[] { "1", "1.5", "'x'", "''", "NULL", "CAST(1.5 AS BINARY_DOUBLE)", "CAST(1.5 AS BINARY_FLOAT)", "DATE '2024-01-02'",
+            "TIMESTAMP '2024-01-02 03:04:05.1234567'", "1e40", "CAST(7 AS NUMBER(5))", "INTERVAL '1-2' YEAR TO MONTH",
+            "INTERVAL '1 02:03:04.5' DAY TO SECOND", "TRUE", "HEXTORAW('00FF')", "TO_CLOB('clob')" },
         _ => new[] { "1", "1.5", "'x'", "NULL", "CAST(1.5 AS DOUBLE)", "CAST('2024-01-02' AS DATE)", "CAST(18446744073709551615 AS UNSIGNED)" },
     };
 
@@ -124,6 +129,28 @@ public sealed class TypeTests : ConformanceTest
                  '1753-01-01', '0001-01-01', '1900-01-01', '2000-01-01 00:00:00 -14:00', '<a b=""1"">t</a>', N'variant')",
             "INSERT INTO conf_types (id) VALUES (3)",
         },
+        "oracle" => new[]
+        {
+            @"CREATE TABLE conf_types (id NUMBER(10) PRIMARY KEY, c_number NUMBER, c_num4 NUMBER(4), c_num9 NUMBER(9), c_num18 NUMBER(18),
+                c_num38 NUMBER(38), c_dec NUMBER(10,2), c_negscale NUMBER(5,-2), c_float FLOAT, c_float10 FLOAT(10), c_bfloat BINARY_FLOAT,
+                c_bdouble BINARY_DOUBLE, c_char CHAR(5), c_nchar NCHAR(5), c_varchar VARCHAR2(20), c_nvarchar NVARCHAR2(20), c_clob CLOB,
+                c_nclob NCLOB, c_raw RAW(16), c_blob BLOB, c_date DATE, c_ts TIMESTAMP, c_ts3 TIMESTAMP(3), c_ts9 TIMESTAMP(9),
+                c_tstz TIMESTAMP WITH TIME ZONE, c_tsltz TIMESTAMP WITH LOCAL TIME ZONE, c_iym INTERVAL YEAR TO MONTH,
+                c_ids INTERVAL DAY TO SECOND, c_bool BOOLEAN, c_json JSON)",
+            @"INSERT INTO conf_types VALUES (1, 12.5, 9999, 999999999, 999999999999999999, 1234567890123456789012345678, 12.34, 12345,
+                1.5, 2.25, 1.5, 2.25, 'c', N'n', 'wörld 😀', N'wörld 😀', 'clob text', N'nclob 😀', HEXTORAW('00FF10'), HEXTORAW('0102'),
+                DATE '2024-02-29', TIMESTAMP '2024-02-29 13:14:15.123456', TIMESTAMP '2024-02-29 13:14:15.123',
+                TIMESTAMP '2024-02-29 13:14:15.1234567', TIMESTAMP '2024-02-29 13:14:15.123456 +02:00',
+                TIMESTAMP '2024-02-29 13:14:15.123456', INTERVAL '1-2' YEAR TO MONTH, INTERVAL '1 02:03:04.5' DAY TO SECOND, TRUE, '{""a"":1}')",
+            @"INSERT INTO conf_types VALUES (2, 1E125, -9999, -999999999, -999999999999999999, 99999999999999999999999999999999999999,
+                -0.01, -99900, 1E-130, 0.1, BINARY_FLOAT_NAN, -BINARY_DOUBLE_INFINITY, ' ', N' ', ' ', N' ', EMPTY_CLOB(), EMPTY_CLOB(),
+                HEXTORAW('00'), EMPTY_BLOB(), DATE '0001-01-01', TIMESTAMP '9999-12-31 23:59:59.999999', TIMESTAMP '0001-01-01 00:00:00',
+                TIMESTAMP '9999-12-31 23:59:59.9999999', TIMESTAMP '2000-01-01 00:00:00 -12:00', TIMESTAMP '1970-01-01 00:00:00',
+                INTERVAL '-5-0' YEAR TO MONTH, INTERVAL '-99 23:59:59.999999' DAY TO SECOND, FALSE, '[]')",
+            "INSERT INTO conf_types (id) VALUES (3)",
+            @"INSERT INTO conf_types (id, c_number, c_dec, c_float, c_tstz) VALUES (4, -123.456, 0, 123456789012345678901234567890.5,
+                TIMESTAMP '2024-07-01 12:00:00 +14:00')",
+        },
         _ => new[]
         {
             @"CREATE TABLE conf_types (id INT PRIMARY KEY, c_tinyint TINYINT, c_bool TINYINT(1), c_utinyint TINYINT UNSIGNED,
@@ -152,6 +179,10 @@ public sealed class TypeTests : ConformanceTest
                 '00:00:01'::interval AS iv, '1 year'::interval AS ivm",
         "sqlserver" => @"SELECT 1 AS i, 1.5 AS n, 'x' AS t, N'x' AS nt, NULL AS u, CAST(1 AS bit) AS b, CAST(NULL AS int) AS ni,
                 CAST(1.5 AS real) AS r, CAST('13:14:15' AS time) AS tm, CAST(0.1 AS decimal(38,37)) AS d37",
+        "oracle" => @"SELECT 1 AS i, 1.5 AS n, 'x' AS t, N'x' AS nt, NULL AS u, '' AS e, TRUE AS b, 1 = 1 AS cmp, CAST(1.5 AS BINARY_FLOAT) AS bf,
+                1.5d AS bd, CAST(1 AS NUMBER(5)) AS n5, CAST(1 AS NUMBER(12)) AS n12, CAST(1 AS INTEGER) AS ig, 1e40 AS big, -1e-130 AS tiny,
+                DATE '2024-02-29' AS d, TIMESTAMP '2024-02-29 01:02:03.5' AS ts, INTERVAL '1' DAY AS iv, INTERVAL '3' MONTH AS ivm,
+                HEXTORAW('0A') AS r, 'é' || UNISTR('\D83D\DE00') AS uni, CAST('ab' AS CHAR(4)) AS ch, ROWIDTOCHAR(NULL) AS rid",
         _ => "SELECT 1 AS i, 1.5 AS n, 'x' AS t, NULL AS u, TRUE AS b, 1.5E0 AS d, CAST(1 AS UNSIGNED) AS un, CAST(-1 AS SIGNED) AS sg, X'0A' AS bin, CAST('2024-02-29 01:02:03.5' AS DATETIME(1)) AS dt, CAST('01:02:03' AS TIME) AS tm",
     };
 }

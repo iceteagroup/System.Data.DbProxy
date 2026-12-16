@@ -1,0 +1,13 @@
+initial state = System.Data.ConnectionState:Closed
+server version when closed -> System.InvalidOperationException
+command on closed -> System.InvalidOperationException
+open state = System.Data.ConnectionState:Open
+server version = String:"23.26.4.0.0"
+database = String:""
+open twice -> System.InvalidOperationException
+change connection string while open -> System.InvalidOperationException
+closed state = System.Data.ConnectionState:Closed
+close twice -> ok
+reopen ping = Decimal:1
+disposed state = System.Data.ConnectionState:Closed
+events Connecting->Open,Open->Closed,Closed->Open,Open->Closed

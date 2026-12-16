@@ -46,7 +46,7 @@ public sealed class BatchTests : ConformanceTest
         ctx.T.Value("CanCreateBatch", ctx.Conn.CanCreateBatch);
         if (!ctx.Conn.CanCreateBatch) return;
         ctx.ExecQuiet(ctx.DropTable("conf_batch"));
-        ctx.Exec(ctx.Db.IsSqlServer
+        ctx.Exec(ctx.Db.IsSqlServer || ctx.Db.IsOracle
             ? "CREATE TABLE conf_batch (id int CONSTRAINT pk_conf_batch PRIMARY KEY, v varchar(20))"
             : "CREATE TABLE conf_batch (id int PRIMARY KEY, v varchar(20))");
 

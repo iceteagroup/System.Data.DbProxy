@@ -365,7 +365,16 @@ namespace DbProxy.Server
             {
                 w.Reset();
                 w.BeginStruct();
-                ErrorEncoder.WriteError(w, ex, canceledByClient, Options.HideServerErrorDetails);
+                if (ex is OperationCanceledException && !canceledByClient && session?.Adapter.Name == ProviderAdapter.Oracle)
+                {
+                    // DbCommand.Cancel() during an asynchronous ODP.NET call surfaces as OperationCanceledException;
+                    // the application's synchronous call would have seen ODP.NET's ORA-01013.
+                    ErrorEncoder.WriteOracleCancel(w);
+                }
+                else
+                {
+                    ErrorEncoder.WriteError(w, ex, canceledByClient, Options.HideServerErrorDetails);
+                }
                 if (s_failedBatchCounts.TryGetValue(ex, out var counts))
                 {
                     w.Field(F.ExecRBatchRecordsAffected);
@@ -789,6 +798,7 @@ namespace DbProxy.Server
             var fields = new FieldInfo[count];
             for (var i = 0; i < count; i++) fields[i] = session.Adapter.DescribeField(reader, i);
             await session.Adapter.MarkSqliteValueTypedAsync(reader, fields, token).ConfigureAwait(false);
+            await session.Adapter.AddOracleIntervalPrecisionAsync(reader, fields, token).ConfigureAwait(false);
             state.Fields = fields;
             state.EndOfResult = false;
 
@@ -804,6 +814,8 @@ namespace DbProxy.Server
                 if (f.Dynamic) w.FieldBool(F.FieldDynamicType, true);
                 w.FieldString(F.FieldTypeError, f.FieldTypeError);
                 if (f.DataTypeFromValue) w.FieldBool(F.FieldDataTypeFromValue, true);
+                if (f.Precision is int precision) w.FieldInt32(F.FieldPrecision, precision);
+                if (f.Scale is int scale) w.FieldInt32(F.FieldScale, scale);
                 w.EndStruct();
             }
             if ((state.Behavior & (CommandBehavior.KeyInfo | CommandBehavior.SchemaOnly)) != 0)

@@ -216,7 +216,7 @@ public sealed class ProtocolTests
         {
             await setup.OpenAsync();
             using var c = setup.CreateCommand();
-            c.CommandText = db.IsSqlServer ? "IF OBJECT_ID('conf_idle') IS NOT NULL DROP TABLE conf_idle" : "DROP TABLE IF EXISTS conf_idle";
+            c.CommandText = Ctx.DropTableSql(db, "conf_idle");
             await c.ExecuteNonQueryAsync();
             c.CommandText = "CREATE TABLE conf_idle (id int)";
             await c.ExecuteNonQueryAsync();

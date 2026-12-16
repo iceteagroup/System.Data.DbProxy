@@ -1,0 +1,4 @@
+duplicate in tx -> DbException code=-2147467259 sqlstate=- number=1 transient=False msg="ORA-00001: unique constraint (DBPROXY_TEST.PK_CONF_ERR2) violated on table DBPROXY_TEST.CONF_ERR2 columns (ID)\nORA-03301: (ORA-00001 details) row with column values (ID:1) already exists\nhttps://docs.oracle.com/error-help/db/ora-00001/"
+statement after error in tx = Decimal:1
+commit after error -> ok
+count = Decimal:1

@@ -1,0 +1,3 @@
+change database -> System.NotSupportedException
+database after change = String:""
+ping after change = Decimal:1

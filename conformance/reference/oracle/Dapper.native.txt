@@ -1,0 +1,8 @@
+query typed = String:"1|one|Decimal:1.1|DateTime:638397000000000000/Unspecified;2|two|null|null;3|three|Decimal:3.3|DateTime:638450317830000000/Unspecified"
+query scalar = System.Int64:1
+execute = System.Int32:1
+query dynamic = String:"ID=System.Int64:1,NAME=String:\"one\";ID=System.Int64:2,NAME=String:\"two\";ID=System.Int64:3,NAME=String:\"dapper\""
+query async = String:"one"
+query multiple = String:"1,2,3/one,two,dapper"
+query with list param = String:"1,3"
+transaction = System.Int64:2

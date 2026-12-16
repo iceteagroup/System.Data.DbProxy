@@ -20,6 +20,7 @@ namespace DbProxy.Server
         public const string PostgreSql = "postgresql";
         public const string SqlServer = "sqlserver";
         public const string MySql = "mysql";
+        public const string Oracle = "oracle";
 
         /// <summary>Keywords that choose where or as whom the server connects. Never accepted from clients by default.</summary>
         private static readonly HashSet<string> s_unsafeOptions = new(StringComparer.OrdinalIgnoreCase)
@@ -34,6 +35,8 @@ namespace DbProxy.Server
             "multi subnet failover", "multisubnetfailover", "plugin", "allowloadlocalinfile", "allow load local infile",
             "allow load local infile", "allowloadlocalinfile", "server rsa public key file", "serverrsapublickeyfile",
             "host recheck seconds", "mode", "vfs",
+            "dba privilege", "proxy user id", "proxy password", "tns_admin", "wallet_location", "wallet location",
+            "token authentication", "token location", "use tcp keepalive",
         };
 
         private ProviderAdapter(string name, DbProviderFactory factory)
@@ -53,7 +56,8 @@ namespace DbProxy.Server
                 "postgresql" or "postgres" or "npgsql" => PostgreSql,
                 "sqlserver" or "mssql" => SqlServer,
                 "mysql" or "mariadb" => MySql,
-                _ => throw new InvalidOperationException($"Unknown DbProxy provider family '{provider}'. Use sqlite, postgresql, sqlserver or mysql."),
+                "oracle" => Oracle,
+                _ => throw new InvalidOperationException($"Unknown DbProxy provider family '{provider}'. Use sqlite, postgresql, sqlserver, mysql or oracle."),
             };
             return new ProviderAdapter(name, factory);
         }
@@ -86,6 +90,11 @@ namespace DbProxy.Server
                     break;
                 case MySql:
                     if (user is not null) builder["User ID"] = user;
+                    if (password is not null) builder["Password"] = password;
+                    if (connectTimeout > 0) builder["Connection Timeout"] = Math.Min(connectTimeout, target.MaxConnectTimeoutSeconds);
+                    break;
+                case Oracle:
+                    if (user is not null) builder["User Id"] = user;
                     if (password is not null) builder["Password"] = password;
                     if (connectTimeout > 0) builder["Connection Timeout"] = Math.Min(connectTimeout, target.MaxConnectTimeoutSeconds);
                     break;
@@ -156,7 +165,7 @@ namespace DbProxy.Server
             w.BeginStruct();
             w.FieldString(F.DialectQuotePrefix, prefix);
             w.FieldString(F.DialectQuoteSuffix, suffix);
-            w.FieldString(F.DialectParameterMarker, "@");
+            w.FieldString(F.DialectParameterMarker, Name == Oracle ? ":" : "@");
             w.FieldBool(F.DialectSupportsNamedParameters, true);
             w.FieldBool(F.DialectSupportsSavepoints, true);
             w.FieldBool(F.DialectCanCreateBatch, Factory.CanCreateBatch);
@@ -235,6 +244,77 @@ namespace DbProxy.Server
             }
         }
 
+        /// <summary>
+        /// Oracle only: the leading (day/year) and fractional-second precision of INTERVAL columns, which ODP.NET uses
+        /// when it formats them as strings (GetString). Read from the schema table, which ODP.NET builds from the
+        /// statement's describe information without a round trip.
+        /// </summary>
+        public async System.Threading.Tasks.Task AddOracleIntervalPrecisionAsync(DbDataReader reader, FieldInfo[] fields, System.Threading.CancellationToken token)
+        {
+            if (Name != Oracle) return;
+            var any = false;
+            foreach (var f in fields) any |= f.DataTypeName is "IntervalDS" or "IntervalYM";
+            if (!any) return;
+            DataTable? schema;
+            try { schema = await reader.GetSchemaTableAsync(token).ConfigureAwait(false); }
+            catch (Exception) { return; }
+            if (schema is null || !schema.Columns.Contains("NumericPrecision") || !schema.Columns.Contains("NumericScale")) return;
+            for (var i = 0; i < fields.Length && i < schema.Rows.Count; i++)
+            {
+                if (fields[i].DataTypeName is not ("IntervalDS" or "IntervalYM")) continue;
+                var row = schema.Rows[i];
+                if (row["NumericPrecision"] is not DBNull) fields[i].Precision = System.Convert.ToInt32(row["NumericPrecision"], CultureInfo.InvariantCulture);
+                if (row["NumericScale"] is not DBNull) fields[i].Scale = System.Convert.ToInt32(row["NumericScale"], CultureInfo.InvariantCulture);
+            }
+        }
+
+        /// <summary>
+        /// Oracle NUMBER values that System.Decimal cannot hold: ODP.NET throws OverflowException from GetValue, its
+        /// OracleDecimal holds the exact value, which travels as a wire Decimal (the client raises the overflow).
+        /// </summary>
+        private static bool TryGetOracleDecimal(DbDataReader reader, int ordinal, out object value)
+        {
+            value = DBNull.Value;
+            try
+            {
+                var ps = reader.GetProviderSpecificValue(ordinal);
+                if (ps?.GetType().Name != "OracleDecimal") return false;
+                var text = ps.ToString();
+                if (string.IsNullOrEmpty(text)) return false;
+                value = ParseExactDecimal(text);
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        /// <summary>Parses plain or exponent notation into an exact wire decimal.</summary>
+        internal static WireBigDecimal ParseExactDecimal(string text)
+        {
+            var s = text.Trim();
+            var exponent = 0;
+            var e = s.IndexOfAny(new[] { 'e', 'E' });
+            if (e >= 0)
+            {
+                exponent = int.Parse(s.AsSpan(e + 1), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
+                s = s.Substring(0, e);
+            }
+            var negative = s.StartsWith('-');
+            if (negative || s.StartsWith('+')) s = s.Substring(1);
+            var dot = s.IndexOf('.');
+            var scale = 0;
+            if (dot >= 0)
+            {
+                scale = s.Length - dot - 1;
+                s = s.Remove(dot, 1);
+            }
+            var unscaled = System.Numerics.BigInteger.Parse(s.Length == 0 ? "0" : s, NumberStyles.None, CultureInfo.InvariantCulture);
+            if (negative) unscaled = -unscaled;
+            return new WireBigDecimal(unscaled, scale - exponent);
+        }
+
         /// <summary>Writes the value of one cell; value-level failures become ValueError (PROTOCOL.md 10.6).</summary>
         public void WriteCell(WireWriter w, DbDataReader reader, int ordinal, FieldInfo field)
         {
@@ -251,6 +331,10 @@ namespace DbProxy.Server
             catch (OverflowException) when (TryGetProviderSpecific(reader, ordinal, out var ps))
             {
                 value = ps;
+            }
+            catch (OverflowException) when (Name == Oracle && TryGetOracleDecimal(reader, ordinal, out var exactNumber))
+            {
+                value = exactNumber;
             }
             catch (Exception ex) when (IsValueException(ex))
             {
@@ -351,6 +435,14 @@ namespace DbProxy.Server
                         if (Enum.TryParse<SqlDbType>(bare, ignoreCase: true, out var t)) SetProperty(parameter, "SqlDbType", t);
                         break;
                     }
+                    case Oracle:
+                    {
+                        var prop = parameter.GetType().GetProperty("OracleDbType");
+                        if (prop?.PropertyType.IsEnum == true && OracleDbTypeName(dataTypeName) is { } name
+                            && Enum.TryParse(prop.PropertyType, name, ignoreCase: true, out var v))
+                            prop.SetValue(parameter, v);
+                        break;
+                    }
                     case MySql:
                     {
                         var prop = parameter.GetType().GetProperty("MySqlDbType");
@@ -369,6 +461,40 @@ namespace DbProxy.Server
             }
         }
 
+        /// <summary>The OracleDbType member for an Oracle type name such as "NUMBER(10,2)" or "TIMESTAMP(6) WITH TIME ZONE".</summary>
+        internal static string? OracleDbTypeName(string dataTypeName)
+        {
+            var bare = System.Text.RegularExpressions.Regex.Replace(dataTypeName.ToUpperInvariant(), @"\(.*?\)", string.Empty).Trim();
+            bare = System.Text.RegularExpressions.Regex.Replace(bare, @"\s+", " ");
+            return bare switch
+            {
+                "NUMBER" or "FLOAT" or "DECIMAL" or "NUMERIC" or "INTEGER" or "INT" or "SMALLINT" => "Decimal",
+                "BINARY_FLOAT" => "BinaryFloat",
+                "BINARY_DOUBLE" => "BinaryDouble",
+                "VARCHAR2" or "VARCHAR" => "Varchar2",
+                "NVARCHAR2" => "NVarchar2",
+                "CHAR" => "Char",
+                "NCHAR" => "NChar",
+                "CLOB" => "Clob",
+                "NCLOB" => "NClob",
+                "BLOB" => "Blob",
+                "RAW" => "Raw",
+                "LONG" => "Long",
+                "LONG RAW" => "LongRaw",
+                "DATE" => "Date",
+                "TIMESTAMP" => "TimeStamp",
+                "TIMESTAMP WITH TIME ZONE" => "TimeStampTZ",
+                "TIMESTAMP WITH LOCAL TIME ZONE" => "TimeStampLTZ",
+                "INTERVAL DAY TO SECOND" => "IntervalDS",
+                "INTERVAL YEAR TO MONTH" => "IntervalYM",
+                "BOOLEAN" => "Boolean",
+                "JSON" => "Json",
+                "XMLTYPE" => "XmlType",
+                "ROWID" or "UROWID" => "Varchar2",
+                _ => null,
+            };
+        }
+
         private static void SetProperty(object target, string name, object value)
         {
             var p = target.GetType().GetProperty(name, BindingFlags.Public | BindingFlags.Instance);
@@ -381,6 +507,12 @@ namespace DbProxy.Server
     {
         /// <summary>SQLite: the column has no declared type, so DataTypeName follows each value's storage class.</summary>
         public bool DataTypeFromValue { get; set; }
+
+        /// <summary>Oracle INTERVAL columns: leading-field precision (days or years), for the client's string form.</summary>
+        public int? Precision { get; set; }
+
+        /// <summary>Oracle INTERVAL DAY TO SECOND columns: fractional-second precision.</summary>
+        public int? Scale { get; set; }
     }
 
     /// <summary>A request that the target configuration does not allow (kind = target).</summary>

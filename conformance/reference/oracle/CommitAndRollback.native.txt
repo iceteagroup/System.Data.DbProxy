@@ -1,0 +1,10 @@
+insert in tx = System.Int32:1
+count in tx = Decimal:1
+tx isolation = System.Data.IsolationLevel:ReadCommitted
+connection after rollback = String:"null"
+commit after rollback -> System.InvalidOperationException
+count after rollback = Decimal:0
+count after commit = Decimal:1
+count after dispose = Decimal:1
+command without transaction while pending = Decimal:1
+second BeginTransaction -> System.InvalidOperationException

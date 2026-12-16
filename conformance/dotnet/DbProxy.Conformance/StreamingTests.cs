@@ -18,7 +18,8 @@ public sealed class StreamingTests : ConformanceTest
         sqlite: $"WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < {count}) SELECT i FROM n",
         postgresql: $"SELECT g AS i FROM generate_series(1, {count}) g",
         sqlserver: $"SELECT TOP ({count}) CAST(ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS int) AS i FROM sys.all_objects a CROSS JOIN sys.all_objects b",
-        mysql: $"WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < {count}) SELECT i FROM n");
+        mysql: $"WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < {count}) SELECT i FROM n",
+        oracle: $"SELECT level AS i FROM DUAL CONNECT BY level <= {count}");
 
     /// <summary>Rows 1..100 whose second column fails at row 50.</summary>
     private static string FailingAt50(Ctx ctx) => ctx.Sql(
@@ -27,7 +28,8 @@ public sealed class StreamingTests : ConformanceTest
         postgresql: "SELECT g, 10 / (50 - g) FROM generate_series(1, 100) g",
         sqlserver: "SELECT n, 10 / (50 - n) FROM (SELECT TOP (100) CAST(ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS int) AS n FROM sys.all_objects a CROSS JOIN sys.all_objects b) t",
         mysql: "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 100) " +
-               "SELECT i, (SELECT 1 FROM (SELECT 1 AS x UNION ALL SELECT 2) y WHERE n.i = 50) FROM n");
+               "SELECT i, (SELECT 1 FROM (SELECT 1 AS x UNION ALL SELECT 2) y WHERE n.i = 50) FROM n",
+        oracle: "SELECT level AS i, TRUNC(10 / (50 - level)) FROM DUAL CONNECT BY level <= 100");
 
     private static async Task ReadUntilErrorAsync(Ctx ctx, DbConnection conn, string label, bool async)
     {
@@ -82,11 +84,12 @@ public sealed class StreamingTests : ConformanceTest
         foreach (var async in new[] { false, true })
         {
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = Numbers(ctx, 200) + ";\n" + ctx.Sql(
+            cmd.CommandText = ctx.Script(Numbers(ctx, 200), ctx.Sql(
                 sqlite: "SELECT 'a' UNION ALL SELECT 'b' UNION ALL SELECT 'c'",
                 postgresql: "SELECT unnest(ARRAY['a','b','c'])",
                 sqlserver: "SELECT v FROM (VALUES ('a'), ('b'), ('c')) t(v)",
-                mysql: "SELECT 'a' UNION ALL SELECT 'b' UNION ALL SELECT 'c'") + ";\n" + Numbers(ctx, 150);
+                mysql: "SELECT 'a' UNION ALL SELECT 'b' UNION ALL SELECT 'c'",
+                oracle: "SELECT 'a' FROM DUAL UNION ALL SELECT 'b' FROM DUAL UNION ALL SELECT 'c' FROM DUAL"), Numbers(ctx, 150));
             await using var reader = async ? await cmd.ExecuteReaderAsync() : cmd.ExecuteReader();
             var label = async ? "async" : "sync";
             var read = new List<string>();
@@ -133,7 +136,7 @@ public sealed class StreamingTests : ConformanceTest
             foreach (var stopAt in new[] { 30, 38, 45 })
             await using (var cmd = conn.CreateCommand())
             {
-                cmd.CommandText = FailingAt50(ctx) + ";\nSELECT 9";
+                cmd.CommandText = ctx.Script(FailingAt50(ctx), "SELECT 9");
                 await ctx.T.DoAsync($"{label}: skip rows containing an error", async () =>
                 {
                     await using var reader = async ? await cmd.ExecuteReaderAsync() : cmd.ExecuteReader();
@@ -153,7 +156,15 @@ public sealed class StreamingTests : ConformanceTest
                 cmd.CommandText = FailingAt50(ctx);
                 var reader = async ? await cmd.ExecuteReaderAsync() : cmd.ExecuteReader();
                 var read = 0;
-                while (read < stopAt && (async ? await reader.ReadAsync() : reader.Read())) read++;
+                try
+                {
+                    while (read < stopAt && (async ? await reader.ReadAsync() : reader.Read())) read++;
+                }
+                catch (Exception ex)
+                {
+                    // Oracle returns rows in batches and reports the error with the batch before it.
+                    ctx.T.Add($"{label}: Read failed after {read} rows: {Trace.CanonException(ex)}");
+                }
                 await ctx.T.DoAsync($"{label}: close after {read} rows, error at 50", async () => { if (async) await reader.DisposeAsync(); else reader.Dispose(); });
             }
             await using (var cmd = conn.CreateCommand())
@@ -181,8 +192,8 @@ public sealed class StreamingTests : ConformanceTest
         }
         var variants = new List<(string Name, string Sql, bool CloseConnection)>
         {
-            ("connection closed", Numbers(ctx, 20000) + ";\nINSERT INTO conf_close_open (id) VALUES (1)", true),
-            ("reader disposed", Numbers(ctx, 20000) + ";\nINSERT INTO conf_close_open (id) VALUES (1)", false),
+            ("connection closed", ctx.Script(Numbers(ctx, 20000), "INSERT INTO conf_close_open (id) VALUES (1)"), true),
+            ("reader disposed", ctx.Script(Numbers(ctx, 20000), "INSERT INTO conf_close_open (id) VALUES (1)"), false),
         };
         if (ctx.Db.IsPostgres)
         {

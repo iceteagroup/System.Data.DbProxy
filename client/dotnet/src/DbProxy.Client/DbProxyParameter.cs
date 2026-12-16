@@ -49,12 +49,24 @@ namespace System.Data.DbProxy
 
         internal DbProxyParameterCollection? Parent { get; set; }
 
+        /// <summary>Provider of the open connection whose command created this parameter, if any.</summary>
+        internal string? CreatorProvider { get; set; }
+
+        private string? Provider => Parent?.Owner?.Connection?.Session?.Info.Provider ?? CreatorProvider;
+
         /// <inheritdoc />
         /// <remarks>When not set explicitly, inferred from the value as the target's reference driver infers it.</remarks>
         public override DbType DbType
         {
-            get => _dbType ?? InferDbType(_value, Parent?.Owner?.Connection?.Session?.Info.Provider);
-            set => _dbType = value;
+            get => _dbType ?? InferDbType(_value, Provider);
+            set
+            {
+                // ODP.NET refuses the DbTypes it has no OracleDbType for as soon as they are set.
+                if (Provider == ValueConverter.Oracle && value is DbType.Currency or DbType.Guid or DbType.SByte or DbType.UInt16 or DbType.UInt32
+                        or DbType.UInt64 or DbType.VarNumeric or DbType.Xml or DbType.DateTime2)
+                    throw new ArgumentException("Value does not fall within the expected range.");
+                _dbType = value;
+            }
         }
 
         /// <summary>
@@ -113,7 +125,13 @@ namespace System.Data.DbProxy
         public override object? Value
         {
             get => _value;
-            set => _value = value;
+            set
+            {
+                // ODP.NET refuses values of the CLR types it cannot bind as soon as they are set.
+                if (Provider == ValueConverter.Oracle && value is sbyte or Guid or DateOnly or TimeOnly or uint or ulong or ushort)
+                    throw new ArgumentException("Value does not fall within the expected range.");
+                _value = value;
+            }
         }
 
         /// <inheritdoc />
@@ -150,10 +168,22 @@ namespace System.Data.DbProxy
                         Array and not byte[] => DbType.String,
                         _ => InferDbType(value),
                     };
+                case ValueConverter.Oracle:
+                    return value switch
+                    {
+                        char or null or DBNull => DbType.String,
+                        DateTimeOffset => DbType.DateTime,
+                        TimeSpan => DbType.Object,
+                        // Array binding: the element type decides.
+                        Array a and not byte[] and not char[] => InferDbType(DefaultOf(a.GetType().GetElementType()!), ValueConverter.Oracle),
+                        _ => InferDbType(value),
+                    };
                 default:
                     return InferDbType(value);
             }
         }
+
+        private static object? DefaultOf(Type t) => t == typeof(string) ? string.Empty : t.IsValueType ? Activator.CreateInstance(t) : null;
 
         internal static DbType InferDbType(object? value) => value switch
         {

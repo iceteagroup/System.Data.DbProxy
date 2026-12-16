@@ -1,0 +1,6 @@
+sync: after 25 rows, sum 325: DbException code=-2147467259 sqlstate=- number=1476 transient=False msg="ORA-01476: divisor is equal to zero\nhttps://docs.oracle.com/error-help/db/ora-01476/"
+sync: Read after the error -> DbException code=-2147467259 sqlstate=- number=1002 transient=False msg="ORA-01002: fetch out of sequence\nhttps://docs.oracle.com/error-help/db/ora-01002/"
+sync: connection usable = System.Int32:7
+async: after 25 rows, sum 325: DbException code=-2147467259 sqlstate=- number=1476 transient=False msg="ORA-01476: divisor is equal to zero\nhttps://docs.oracle.com/error-help/db/ora-01476/"
+async: Read after the error -> DbException code=-2147467259 sqlstate=- number=1002 transient=False msg="ORA-01002: fetch out of sequence\nhttps://docs.oracle.com/error-help/db/ora-01002/"
+async: connection usable = System.Int32:7

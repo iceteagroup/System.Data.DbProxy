@@ -30,6 +30,10 @@ public sealed class ErrorTests : ConformanceTest
                 case "sqlite":
                     parts.Add($"ext={(p.Properties.TryGetValue("SqliteExtendedErrorCode", out var x) ? x : null)}");
                     break;
+                case "oracle":
+                    parts.Add($"proc={p.Procedure} errors={p.Errors.Count}");
+                    foreach (var e in p.Errors) parts.Add($"  err {e.Number}: {e.Message}");
+                    break;
             }
             return string.Join("; ", parts);
         }
@@ -58,6 +62,18 @@ public sealed class ErrorTests : ConformanceTest
             case "sqlite":
                 parts.Add($"ext={Get("SqliteExtendedErrorCode")}");
                 break;
+            case "oracle":
+            {
+                var errors = ((IEnumerable)Get("Errors")!).Cast<object>().ToList();
+                var proc = Get("Procedure") as string;
+                parts.Add($"proc={(string.IsNullOrEmpty(proc) ? null : proc)} errors={errors.Count}");
+                foreach (var e in errors)
+                {
+                    object? G(string n) => e.GetType().GetProperty(n)!.GetValue(e);
+                    parts.Add($"  err {G("Number")}: {G("Message")}");
+                }
+                break;
+            }
         }
         return string.Join("; ", parts);
     }
@@ -87,7 +103,8 @@ public sealed class ErrorTests : ConformanceTest
             sqlite: "CREATE TABLE conf_err (id INTEGER PRIMARY KEY, code TEXT UNIQUE NOT NULL)",
             postgresql: "CREATE TABLE conf_err (id int PRIMARY KEY, code text UNIQUE NOT NULL)",
             sqlserver: "CREATE TABLE conf_err (id int CONSTRAINT pk_conf_err PRIMARY KEY, code nvarchar(10) CONSTRAINT uq_conf_err UNIQUE NOT NULL)",
-            mysql: "CREATE TABLE conf_err (id INT PRIMARY KEY, code VARCHAR(10) UNIQUE NOT NULL) ENGINE=InnoDB"));
+            mysql: "CREATE TABLE conf_err (id INT PRIMARY KEY, code VARCHAR(10) UNIQUE NOT NULL) ENGINE=InnoDB",
+            oracle: "CREATE TABLE conf_err (id NUMBER(10) CONSTRAINT pk_conf_err PRIMARY KEY, code VARCHAR2(10) CONSTRAINT uq_conf_err UNIQUE NOT NULL)"));
         ctx.Exec("INSERT INTO conf_err VALUES (1, 'a')");
 
         await Error(ctx, "syntax", "SELEC 1");
@@ -96,18 +113,28 @@ public sealed class ErrorTests : ConformanceTest
         await Error(ctx, "duplicate key", "INSERT INTO conf_err VALUES (1, 'b')");
         await Error(ctx, "unique", "INSERT INTO conf_err VALUES (2, 'a')");
         await Error(ctx, "not null", "INSERT INTO conf_err VALUES (3, NULL)");
-        await Error(ctx, "divide by zero", ctx.Sql(sqlite: "SELECT 1/0", postgresql: "SELECT 1/0", sqlserver: "SELECT 1/0", mysql: "SELECT 1 DIV 0"));
-        await Error(ctx, "conversion", ctx.Sql(sqlite: "SELECT CAST('x' AS INTEGER)", postgresql: "SELECT 'x'::int", sqlserver: "SELECT CAST('x' AS int)", mysql: "SELECT CAST('x' AS SIGNED)"));
+        await Error(ctx, "divide by zero", ctx.Sql(sqlite: "SELECT 1/0", postgresql: "SELECT 1/0", sqlserver: "SELECT 1/0", mysql: "SELECT 1 DIV 0", oracle: "SELECT 1/0"));
+        await Error(ctx, "conversion", ctx.Sql(sqlite: "SELECT CAST('x' AS INTEGER)", postgresql: "SELECT 'x'::int", sqlserver: "SELECT CAST('x' AS int)", mysql: "SELECT CAST('x' AS SIGNED)", oracle: "SELECT CAST('x' AS NUMBER)"));
         await Error(ctx, "custom", ctx.Sql(
             sqlite: "SELECT RAISE(ABORT, 'custom failure')",
             postgresql: "DO $$ BEGIN RAISE EXCEPTION USING MESSAGE = 'custom failure', ERRCODE = 'P0042', DETAIL = 'some detail', HINT = 'a hint'; END $$",
             sqlserver: "RAISERROR('custom failure %d', 16, 3, 42)",
-            mysql: "SIGNAL SQLSTATE '45042' SET MESSAGE_TEXT = 'custom failure', MYSQL_ERRNO = 5042"));
+            mysql: "SIGNAL SQLSTATE '45042' SET MESSAGE_TEXT = 'custom failure', MYSQL_ERRNO = 5042",
+            oracle: "BEGIN RAISE_APPLICATION_ERROR(-20042, 'custom failure'); END;"));
         await Error(ctx, "error after first result", ctx.Sql(
             sqlite: "SELECT 1; SELECT * FROM conf_nosuch",
             postgresql: "SELECT 1; SELECT * FROM conf_nosuch",
             sqlserver: "SELECT 1; SELECT * FROM conf_nosuch",
-            mysql: "SELECT 1; SELECT * FROM conf_nosuch"));
+            mysql: "SELECT 1; SELECT * FROM conf_nosuch",
+            oracle: ctx.Script("SELECT 1 FROM DUAL", "EXECUTE IMMEDIATE 'SELECT * FROM conf_nosuch'")));
+        if (ctx.Db.IsOracle)
+        {
+            await Error(ctx, "error in nested procedure", @"DECLARE
+                PROCEDURE inner_proc IS BEGIN RAISE_APPLICATION_ERROR(-20001, 'inner failure'); END;
+                BEGIN inner_proc; END;");
+            await Error(ctx, "value too large", "INSERT INTO conf_err VALUES (4, 'abcdefghijklmnop')");
+            await Error(ctx, "two statements", "SELECT 1 FROM DUAL; SELECT 2 FROM DUAL");
+        }
         if (ctx.Db.IsSqlServer)
         {
             await Error(ctx, "several errors", "RAISERROR('first', 10, 1); RAISERROR('second', 16, 2); SELECT 1");
@@ -126,7 +153,7 @@ public sealed class ErrorTests : ConformanceTest
     public Task ErrorInsideTransaction(string db) => Compare(db, async ctx =>
     {
         ctx.ExecQuiet(ctx.DropTable("conf_err2"));
-        ctx.Exec(ctx.Db.IsSqlServer ? "CREATE TABLE conf_err2 (id int CONSTRAINT pk_conf_err2 PRIMARY KEY)" : "CREATE TABLE conf_err2 (id int PRIMARY KEY)");
+        ctx.Exec(ctx.Db.IsSqlServer || ctx.Db.IsOracle ? "CREATE TABLE conf_err2 (id int CONSTRAINT pk_conf_err2 PRIMARY KEY)" : "CREATE TABLE conf_err2 (id int PRIMARY KEY)");
         using var tx = await ctx.Conn.BeginTransactionAsync();
         using (var c = ctx.Cmd("INSERT INTO conf_err2 VALUES (1)")) { c.Transaction = tx; c.ExecuteNonQuery(); }
         using (var c = ctx.Cmd("INSERT INTO conf_err2 VALUES (1)"))

@@ -270,6 +270,8 @@ namespace System.Data.DbProxy.Protocol
         public const int FieldDynamicType = 4;
         public const int FieldTypeError = 5;
         public const int FieldDataTypeFromValue = 6;
+        public const int FieldPrecision = 7;
+        public const int FieldScale = 8;
 
         // error struct
         public const int ErrKind = 1;

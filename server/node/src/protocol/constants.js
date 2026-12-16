@@ -220,6 +220,8 @@ export const F = Object.freeze({
   FieldDynamicType: 4,
   FieldTypeError: 5,
   FieldDataTypeFromValue: 6,
+  FieldPrecision: 7,
+  FieldScale: 8,
 
   ErrKind: 1,
   ErrMessage: 2,

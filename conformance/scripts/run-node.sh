@@ -31,6 +31,8 @@ for t in c["targets"]:
         conn = {"file": t["file"]}
     elif p == "sqlserver":
         conn = {"host": t["host"], "port": t["port"], "database": t["database"], "encrypt": True, "trustServerCertificate": True}
+    elif p == "oracle":
+        conn = {"host": t["host"], "port": t["port"], "service": t["service"]}
     else:
         conn = {"host": t["host"], "port": t["port"], "database": t["database"]}
     targets[t["name"]] = {"provider": p, "connection": conn, "allowedOptions": t["allowedOptions"],

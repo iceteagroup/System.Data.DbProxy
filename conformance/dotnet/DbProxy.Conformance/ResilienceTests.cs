@@ -34,9 +34,7 @@ public sealed class ResilienceTests : ConformanceTest
         return cmd;
     }
 
-    private static string Drop(Db db, string table) => db.IsSqlServer
-        ? $"IF OBJECT_ID('{table}') IS NOT NULL DROP TABLE {table}"
-        : $"DROP TABLE IF EXISTS {table}";
+    private static string Drop(Db db, string table) => Ctx.DropTableSql(db, table);
 
     private static async Task<long> CountAsync(DbConnection c, string table)
     {
@@ -104,6 +102,7 @@ public sealed class ResilienceTests : ConformanceTest
         {
             "postgresql" => $"INSERT INTO {table} (id) SELECT 1 FROM pg_sleep(1)",
             "sqlserver" => $"WAITFOR DELAY '00:00:01'; INSERT INTO {table} (id) VALUES (1)",
+            "oracle" => $"INSERT /*+ WITH_PLSQL */ INTO {table} (id) WITH FUNCTION conf_wait RETURN NUMBER IS BEGIN DBMS_SESSION.SLEEP(1); RETURN 1; END; SELECT conf_wait() FROM DUAL",
             _ => $"INSERT INTO {table} (id) SELECT 1 + SLEEP(1)",
         };
         using (var plan = FaultPlan.Inject("execute", Fault.AbandonAfterDelay, delayMs: 150))
@@ -126,6 +125,7 @@ public sealed class ResilienceTests : ConformanceTest
         {
             "postgresql" => "SELECT g FROM generate_series(1, 200) g ORDER BY g",
             "sqlserver" => "SELECT TOP (200) ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) FROM sys.all_objects a CROSS JOIN sys.all_objects b",
+            "oracle" => "SELECT level FROM DUAL CONNECT BY level <= 200 ORDER BY 1",
             _ => "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 200) SELECT i FROM n ORDER BY i",
         };
         foreach (var fault in new[] { Fault.DropRequest, Fault.DropResponse })

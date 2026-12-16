@@ -27,6 +27,13 @@
       "port": 3306,
       "database": "dbproxy_test",
       "user": "dbproxy"
+    },
+    "oracle": {
+      "provider": "oracle",
+      "host": "127.0.0.1",
+      "port": 1521,
+      "service": "FREEPDB1",
+      "database": "dbproxy_test"
     }
   },
   "allowedOptions": {
@@ -39,7 +46,8 @@
     ],
     "mysql": [
       "Application Name"
-    ]
+    ],
+    "oracle": []
   },
   "allowedOrigins": [
     "https://app.example"

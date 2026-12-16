@@ -124,10 +124,10 @@ namespace System.Data.DbProxy
         }
 
         /// <summary>Creates a parameter.</summary>
-        public new DbProxyParameter CreateParameter() => new();
+        public new DbProxyParameter CreateParameter() => new() { CreatorProvider = _connection?.Session?.Info.Provider };
 
         /// <inheritdoc />
-        protected override DbParameter CreateDbParameter() => new DbProxyParameter();
+        protected override DbParameter CreateDbParameter() => CreateParameter();
 
         /// <inheritdoc />
         public override void Prepare()

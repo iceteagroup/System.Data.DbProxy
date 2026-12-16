@@ -1,0 +1,4 @@
+connection closed after 10 rows -> ok
+connection closed: rows in the table afterwards = System.Int64:1
+reader disposed after 10 rows -> ok
+reader disposed: rows in the table afterwards = System.Int64:1
