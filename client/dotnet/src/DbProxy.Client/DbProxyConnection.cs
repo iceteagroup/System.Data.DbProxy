@@ -82,7 +82,7 @@ namespace System.Data.DbProxy
         public override ConnectionState State
             => _state == ConnectionState.Open && _session is { IsBroken: true } ? ConnectionState.Broken : _state;
 
-        /// <summary>Provider family of the target: sqlite, postgresql, sqlserver or mysql (available once open).</summary>
+        /// <summary>Provider family of the target: sqlite, postgresql, sqlserver, mysql or oracle (available once open).</summary>
         public string? Provider => _session?.Info.Provider;
 
         /// <summary>Name and version of the DbProxy server implementation (available once open).</summary>

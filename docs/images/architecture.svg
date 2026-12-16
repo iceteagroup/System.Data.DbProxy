@@ -36,10 +36,11 @@
   <rect x="710" y="70" width="220" height="44" rx="12" fill="#ea580c"/>
   <rect x="710" y="100" width="220" height="14" fill="#ea580c"/>
   <text x="820" y="99" text-anchor="middle" font-size="16" font-weight="600" fill="#ffffff">Databases</text>
-  <text x="820" y="148" text-anchor="middle" font-size="14" fill="#334155">SQL Server</text>
-  <text x="820" y="178" text-anchor="middle" font-size="14" fill="#334155">PostgreSQL</text>
-  <text x="820" y="208" text-anchor="middle" font-size="14" fill="#334155">MySQL / MariaDB</text>
-  <text x="820" y="238" text-anchor="middle" font-size="14" fill="#334155">SQLite</text>
+  <text x="820" y="142" text-anchor="middle" font-size="14" fill="#334155">SQL Server</text>
+  <text x="820" y="170" text-anchor="middle" font-size="14" fill="#334155">PostgreSQL</text>
+  <text x="820" y="198" text-anchor="middle" font-size="14" fill="#334155">MySQL / MariaDB</text>
+  <text x="820" y="226" text-anchor="middle" font-size="14" fill="#334155">Oracle</text>
+  <text x="820" y="254" text-anchor="middle" font-size="14" fill="#334155">SQLite</text>
 
   <!-- Arrows -->
   <line x1="284" y1="170" x2="364" y2="170" stroke="#475569" stroke-width="2" marker-start="url(#a)" marker-end="url(#a)"/>

@@ -24,7 +24,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const PROVIDERS = ['sqlite', 'postgresql', 'sqlserver', 'mysql'];
+export const PROVIDERS = ['sqlite', 'postgresql', 'sqlserver', 'mysql', 'oracle'];
 
 const PROVIDER_ALIASES = {
   sqlite: 'sqlite',

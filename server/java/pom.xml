@@ -13,7 +13,7 @@
   <name>DbProxy server (Java)</name>
   <description>
     DbProxy protocol server for Java: tunnels ADO.NET operations of the System.Data.DbProxy client over HTTPS to
-    SQLite, PostgreSQL, SQL Server and MySQL/MariaDB through JDBC. Standalone server and embeddable servlet filter.
+    SQLite, PostgreSQL, SQL Server, MySQL/MariaDB and Oracle through JDBC. Standalone server and embeddable servlet filter.
   </description>
   <url>https://github.com/iceteagroup/System.Data.DbProxy</url>
   <inceptionYear>2026</inceptionYear>
@@ -239,7 +239,7 @@
         </executions>
       </plugin>
       <plugin>
-        <!-- target/dbproxy-server-<version>-standalone.jar: the server with the SQLite, PostgreSQL and SQL Server
+        <!-- target/dbproxy-server-<version>-standalone.jar: the server with the SQLite, PostgreSQL, SQL Server and Oracle
              drivers, runnable with java -jar. MariaDB Connector/J (LGPL-2.1) is not bundled: the manifest's Class-Path
              picks up mariadb-java-client.jar from the jar's own directory when it is there. -->
         <groupId>org.apache.maven.plugins</groupId>
