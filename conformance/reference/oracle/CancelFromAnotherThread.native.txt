@@ -1,5 +1,5 @@
 cancel -> DbException code=-2147467259 sqlstate=- number=1013 transient=False msg="ORA-01013: User requested cancel of current operation.\nhttps://docs.oracle.com/error-help/db/ora-01013/"
-cancelled within 4s = Boolean:False
+cancelled within 4s = Boolean:True
 state after cancel = System.Data.ConnectionState:Open
 usable after cancel = Decimal:1
 cancel when idle -> ok

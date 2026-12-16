@@ -1,5 +1,5 @@
 token -> OperationCanceledException
-cancelled within 4s = Boolean:False
+cancelled within 4s = Boolean:True
 state after token = System.Data.ConnectionState:Open
 usable after token = Decimal:1
 already cancelled token -> OperationCanceledException

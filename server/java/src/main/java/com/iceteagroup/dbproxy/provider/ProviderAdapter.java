@@ -30,7 +30,8 @@ public abstract class ProviderAdapter {
             "user id", "userid", "uid", "user", "username", "user name", "password", "pwd", "authentication", "credential", "keytab",
             "load balance hosts", "target session attributes", "failover partner", "multi subnet failover", "multisubnetfailover",
             "plugin", "allowloadlocalinfile", "allow load local infile", "server rsa public key file", "serverrsapublickeyfile",
-            "host recheck seconds", "mode", "vfs");
+            "host recheck seconds", "mode", "vfs", "dba privilege", "proxy user id", "proxy password", "tns_admin", "wallet_location",
+            "wallet location", "token authentication", "token location", "connectstring", "connect string", "connectionstring");
 
     /** A pass-through connection-string keyword the adapter knows how to apply. */
     public interface OptionApplier {
@@ -47,7 +48,7 @@ public abstract class ProviderAdapter {
     private final Map<String, String> canonicalByNormalised = new TreeMap<>();
     private final Map<String, OptionApplier> appliers = new TreeMap<>();
 
-    /** sqlite, postgresql, sqlserver or mysql (the "provider" field of the open response). */
+    /** sqlite, postgresql, sqlserver, mysql or oracle (the "provider" field of the open response). */
     public abstract String name();
 
     /** Registers a pass-through keyword with its synonyms (as the reference driver's connection string builder knows them). */
@@ -149,7 +150,7 @@ public abstract class ProviderAdapter {
         w.beginStruct();
         w.fieldString(F.DIALECT_QUOTE_PREFIX, prefix);
         w.fieldString(F.DIALECT_QUOTE_SUFFIX, suffix);
-        w.fieldString(F.DIALECT_PARAMETER_MARKER, "@");
+        w.fieldString(F.DIALECT_PARAMETER_MARKER, TargetConfig.ORACLE.equals(name()) ? ":" : "@");
         w.fieldBool(F.DIALECT_SUPPORTS_NAMED_PARAMETERS, true);
         w.fieldBool(F.DIALECT_SUPPORTS_SAVEPOINTS, true);
         w.fieldBool(F.DIALECT_CAN_CREATE_BATCH, canCreateBatch());
@@ -166,6 +167,7 @@ public abstract class ProviderAdapter {
             case TargetConfig.SQLITE -> new com.iceteagroup.dbproxy.provider.sqlite.SqliteAdapter();
             case TargetConfig.POSTGRESQL -> new com.iceteagroup.dbproxy.provider.postgres.PostgresAdapter();
             case TargetConfig.SQLSERVER -> new com.iceteagroup.dbproxy.provider.sqlserver.SqlServerAdapter();
+            case TargetConfig.ORACLE -> new com.iceteagroup.dbproxy.provider.oracle.OracleAdapter();
             case TargetConfig.MYSQL -> {
                 requireMariaDbDriver();
                 yield new com.iceteagroup.dbproxy.provider.mysql.MySqlAdapter();

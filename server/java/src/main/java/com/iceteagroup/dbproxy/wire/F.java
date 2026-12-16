@@ -159,6 +159,8 @@ public final class F {
     public static final int FIELD_DYNAMIC_TYPE = 4;
     public static final int FIELD_TYPE_ERROR = 5;
     public static final int FIELD_DATA_TYPE_FROM_VALUE = 6;
+    public static final int FIELD_PRECISION = 7;
+    public static final int FIELD_SCALE = 8;
 
     // error struct
     public static final int ERR_KIND = 1;

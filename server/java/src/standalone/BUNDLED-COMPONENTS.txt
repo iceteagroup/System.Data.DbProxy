@@ -24,6 +24,10 @@ This jar also contains the following components, unmodified, each under its own 
   Copyright (c) Microsoft Corporation. MIT License.
   Licence text: META-INF/licenses/com.microsoft.sqlserver/mssql-jdbc-${mssql-jdbc.version}/LICENSE
 
+* Oracle JDBC driver (thin) - com.oracle.database.jdbc:ojdbc11 ${ojdbc.version}
+  Copyright (c) Oracle and/or its affiliates. Oracle Free Use Terms and Conditions (FUTC).
+  Licence text: META-INF/license.txt
+
 NOT included: MariaDB Connector/J (org.mariadb.jdbc:mariadb-java-client ${mariadb.version}, LGPL-2.1), which the
 server needs only for MySQL/MariaDB targets. To use such targets, download it from Maven Central and save it as
 mariadb-java-client.jar in the directory of this jar (the manifest's Class-Path refers to that name), or put it on the

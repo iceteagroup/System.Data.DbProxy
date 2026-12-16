@@ -650,6 +650,8 @@ class OracleConnection extends NoticeSink {
       supportsSavepoints: true,
       canCreateBatch: false,
     };
+    // ODP.NET allows several open readers on a connection: each is its own cursor
+    this.readers = new Set();
     this.active = null;
     this.database = '';
     this.fetchTypeHandler = fetchTypeHandler;
@@ -699,7 +701,7 @@ class OracleConnection extends NoticeSink {
     const ora = this.ora;
     this.ora = null;
     if (!ora) return;
-    if (this.active) await this.active.closeQuietly();
+    for (const r of [...this.readers]) await r.closeQuietly();
     try {
       if (this.inTransaction) await ora.rollback();
     } catch {
@@ -724,7 +726,6 @@ class OracleConnection extends NoticeSink {
 
   async execute(cmd) {
     this.checkIdle();
-    if (this.active) await this.active.closeQuietly();
     if (this.inTransaction && !cmd.inTransaction) {
       // ODP.NET runs the command inside the connection's transaction anyway
     }
@@ -745,9 +746,11 @@ class OracleConnection extends NoticeSink {
     }
     const reader = new OracleReader(this, cmd, sql, binds, params);
     this.active = reader;
+    this.readers.add(reader);
     try {
       await reader.start();
     } catch (e) {
+      this.readers.delete(reader);
       if (this.active === reader) this.active = null;
       throw e;
     }
@@ -772,7 +775,6 @@ class OracleConnection extends NoticeSink {
 
   async control(sql) {
     this.checkIdle();
-    if (this.active) await this.active.closeQuietly();
     try {
       await this.ora.execute(sql, [], { autoCommit: false });
     } catch (e) {
@@ -803,7 +805,6 @@ class OracleConnection extends NoticeSink {
 
   async commit() {
     this.checkIdle();
-    if (this.active) await this.active.closeQuietly();
     try {
       await this.ora.commit();
     } catch (e) {
@@ -815,7 +816,6 @@ class OracleConnection extends NoticeSink {
 
   async rollback() {
     this.checkIdle();
-    if (this.active) await this.active.closeQuietly();
     try {
       await this.ora.rollback();
     } catch (e) {
@@ -845,7 +845,6 @@ class OracleConnection extends NoticeSink {
 
   async getSchema(collection, restrictions) {
     this.checkIdle();
-    if (this.active) await this.active.closeQuietly();
     return oracleGetSchema(this, collection, restrictions);
   }
 
@@ -1053,6 +1052,7 @@ class OracleReader {
     }
     this.results = [];
     this.finished = true;
+    this.conn.readers.delete(this);
     if (this.conn.active === this) this.conn.active = null;
   }
 

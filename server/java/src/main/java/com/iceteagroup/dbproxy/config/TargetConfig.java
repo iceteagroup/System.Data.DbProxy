@@ -16,9 +16,10 @@ public final class TargetConfig {
     public static final String POSTGRESQL = "postgresql";
     public static final String SQLSERVER = "sqlserver";
     public static final String MYSQL = "mysql";
+    public static final String ORACLE = "oracle";
 
     public String name;
-    /** Provider family: sqlite, postgresql, sqlserver or mysql. */
+    /** Provider family: sqlite, postgresql, sqlserver, mysql or oracle. */
     public String provider;
     /** JDBC URL of the real database without credentials (host, port, database, TLS settings). */
     public String url;
@@ -50,8 +51,9 @@ public final class TargetConfig {
             case "postgresql", "postgres", "npgsql", "pgsql" -> POSTGRESQL;
             case "sqlserver", "mssql" -> SQLSERVER;
             case "mysql", "mariadb" -> MYSQL;
+            case "oracle", "odp" -> ORACLE;
             default -> throw new IllegalArgumentException("Unknown DbProxy provider family '" + provider + "' (target '" + target
-                    + "'). Use sqlite, postgresql, sqlserver or mysql.");
+                    + "'). Use sqlite, postgresql, sqlserver, mysql or oracle.");
         };
     }
 
@@ -60,10 +62,18 @@ public final class TargetConfig {
             case SQLITE -> "jdbc:sqlite:";
             case POSTGRESQL -> "jdbc:postgresql:";
             case SQLSERVER -> "jdbc:sqlserver:";
+            case ORACLE -> "jdbc:oracle:thin:";
             default -> "jdbc:mariadb:";
         };
         if (!url.startsWith(expectedPrefix) && !(MYSQL.equals(provider) && url.startsWith("jdbc:mysql:")))
             throw new IllegalArgumentException("targets." + name + ".url must start with " + expectedPrefix);
+        if (ORACLE.equals(provider)) {
+            String rest = url.substring(expectedPrefix.length());
+            if (!rest.startsWith("@")) {
+                throw new IllegalArgumentException("targets." + name + ".url must have the form jdbc:oracle:thin:@//host:port/service, without"
+                        + " credentials. Credentials come from the client; the server stores none.");
+            }
+        }
         for (String key : urlKeys(url)) {
             if (CREDENTIAL_KEYS.contains(key)) {
                 throw new IllegalArgumentException("targets." + name + ".url contains the credential setting '" + key

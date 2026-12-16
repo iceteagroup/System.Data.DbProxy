@@ -890,6 +890,8 @@ public final class DbProxyService implements AutoCloseable {
             if (f.dynamicType) w.fieldBool(F.FIELD_DYNAMIC_TYPE, true);
             w.fieldString(F.FIELD_TYPE_ERROR, f.fieldTypeError);
             if (f.dataTypeFromValue) w.fieldBool(F.FIELD_DATA_TYPE_FROM_VALUE, true);
+            if (f.precision != null) w.fieldInt32(F.FIELD_PRECISION, f.precision);
+            if (f.scale != null) w.fieldInt32(F.FIELD_SCALE, f.scale);
             w.endStruct();
         }
         if ((state.behavior & (CommandSpec.KEY_INFO | CommandSpec.SCHEMA_ONLY)) != 0) {

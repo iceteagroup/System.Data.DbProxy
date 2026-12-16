@@ -62,13 +62,14 @@
     <postgresql.version>42.7.14</postgresql.version>
     <mssql-jdbc.version>13.6.2.jre11</mssql-jdbc.version>
     <mariadb.version>3.5.11</mariadb.version>
+    <ojdbc.version>23.26.4.0.0</ojdbc.version>
     <checker-qual.version>3.55.1</checker-qual.version>
     <servlet-api.version>6.0.0</servlet-api.version>
     <junit.version>6.0.3</junit.version>
   </properties>
 
   <dependencies>
-    <!-- JDBC drivers of the four provider families. MariaDB Connector/J (LGPL-2.1) is a normal dependency of this
+    <!-- JDBC drivers of the five provider families. MariaDB Connector/J (LGPL-2.1) is a normal dependency of this
          library (Maven users download it from Maven Central themselves) but it is NOT bundled into the standalone jar
          or the Docker image: their users add it next to the jar (docs/SERVER-JAVA.md). -->
     <dependency>
@@ -90,6 +91,13 @@
       <groupId>org.mariadb.jdbc</groupId>
       <artifactId>mariadb-java-client</artifactId>
       <version>${mariadb.version}</version>
+    </dependency>
+    <!-- Oracle JDBC (thin, pure Java), under the Oracle Free Use Terms and Conditions, which allow redistribution:
+         bundled in the standalone jar and the Docker image (THIRD-PARTY-NOTICES.md). -->
+    <dependency>
+      <groupId>com.oracle.database.jdbc</groupId>
+      <artifactId>ojdbc11</artifactId>
+      <version>${ojdbc.version}</version>
     </dependency>
 
     <!-- Only for the embeddable filter; the hosting container provides it. -->

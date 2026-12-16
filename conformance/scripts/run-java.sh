@@ -33,6 +33,8 @@ for t in c["targets"]:
         url = "jdbc:postgresql://%s:%s/%s" % (t["host"], t["port"], t["database"])
     elif p == "sqlserver":
         url = "jdbc:sqlserver://%s:%s;databaseName=%s;encrypt=true;trustServerCertificate=true" % (t["host"], t["port"], t["database"])
+    elif p == "oracle":
+        url = "jdbc:oracle:thin:@//%s:%s/%s" % (t["host"], t["port"], t["service"])
     else:
         url = "jdbc:mariadb://%s:%s/%s" % (t["host"], t["port"], t["database"])
     out["targets"][t["name"]] = {"provider": p, "url": url, "allowedOptions": t["allowedOptions"],

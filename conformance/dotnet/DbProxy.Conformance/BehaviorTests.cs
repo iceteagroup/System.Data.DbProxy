@@ -17,7 +17,8 @@ public sealed class BehaviorTests : ConformanceTest
         "sqlserver" => $"WAITFOR DELAY '00:00:{seconds:00}'",
         "postgresql" => $"SELECT pg_sleep({seconds})",
         "mysql" => $"SELECT SLEEP({seconds})",
-        "oracle" => $"BEGIN DBMS_SESSION.SLEEP({seconds}); END;",
+        // a busy loop: ojdbc's cancel does not interrupt DBMS_SESSION.SLEEP (docs/SERVER-JAVA.md)
+        "oracle" => $"DECLARE t TIMESTAMP := SYSTIMESTAMP; BEGIN WHILE SYSTIMESTAMP < t + NUMTODSINTERVAL({seconds}, 'SECOND') LOOP NULL; END LOOP; END;",
         _ => null, // SQLite has no sleep and its CommandTimeout only covers lock waits
     };
 
