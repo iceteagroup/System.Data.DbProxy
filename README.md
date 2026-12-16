@@ -57,8 +57,8 @@ The NuGet packages are published under the `IceTeaGroup.*` prefix (formerly `DbP
 | Node.js server | | `dbproxy-server` (library + command) | | `dbproxy-node` | `.tgz` |
 | Java server | | | `com.iceteagroup:dbproxy-server` (library + standalone jar) | `dbproxy-java` | standalone `.jar` |
 
-Every image is multi-platform (linux/amd64 and linux/arm64). Image tags: the exact version (`1.0.0-preview.1`) and
-`preview` for previews; `1.2.0`, `1.2`, `1` and `latest` for releases.
+Every image is multi-platform (linux/amd64 and linux/arm64). Image tags: `1.0.0-preview.1`, `preview` and
+`latest` for previews; `1.2.0`, `1.2`, `1` and `latest` for releases. `latest` is always the newest version published.
 
 ### Client
 

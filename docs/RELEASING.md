@@ -26,7 +26,7 @@ users add it themselves (docs/SERVER-JAVA.md). Maven users get it as a normal de
 | nuget.org | pre-release (automatic for versions with a suffix) | stable |
 | npmjs.com | dist-tag `preview` | dist-tag `latest` |
 | Maven Central | version `1.2.0-preview.3` | version `1.2.0` |
-| Container images | tags `1.2.0-preview.3`, `preview` | tags `1.2.0`, `1.2`, `1`, `latest` |
+| Container images | tags `1.2.0-preview.3`, `preview`, `latest` | tags `1.2.0`, `1.2`, `1`, `latest` |
 | GitHub Release | marked pre-release | marked latest release |
 
 npm always points `latest` at the first version ever published, so until the first stable release `latest` is the

@@ -4,7 +4,7 @@
 # Tests, builds and publishes a version: nuget.org, npmjs.com, Maven Central, GitHub Container Registry and a GitHub
 # Release. How to use it and the one-time setup: docs/RELEASING.md.
 #
-#   tag v1.2.0-preview.3 pushed -> preview  (NuGet pre-release, npm dist-tag "preview", images ":preview",
+#   tag v1.2.0-preview.3 pushed -> preview  (NuGet pre-release, npm dist-tag "preview", images ":preview", ":latest",
 #                                            GitHub pre-release)
 #   tag v1.2.0 pushed           -> release  (npm dist-tag "latest", images ":1.2.0", ":1.2", ":1", ":latest")
 #   "Run workflow" by hand      -> dry run: every test and every build, nothing is published
@@ -138,7 +138,7 @@ jobs:
           fi
 
           if [ -n "$suffix" ]; then
-            prerelease=true npm_tag=preview image_tags="$props preview"
+            prerelease=true npm_tag=preview image_tags="$props preview latest"
           else
             prerelease=false npm_tag=latest image_tags="$props $major.$minor $major latest"
           fi
