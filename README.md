@@ -9,14 +9,21 @@ the result.
 The reason: .NET applications running in the browser as WebAssembly (for example WinForms-NT and WPF-NT applications)
 can only make HTTP calls. The provider works the same on desktop, server and mobile .NET.
 
-```
- .NET app (desktop / mobile / browser-wasm)                    DbProxy service                  database
- ┌──────────────────────────────────────┐   HTTPS POST   ┌──────────────────────────┐  native  ┌──────────┐
- │ ADO.NET code ─► System.Data.DbProxy  │ ─────────────► │ ASP.NET Core │ Java │ Node│ ───────► │ SQLite   │
- │                 (DbProxyConnection…) │ ◄───────────── │  one wire protocol       │  driver  │ Postgres │
- └──────────────────────────────────────┘  binary frames └──────────────────────────┘          │ SQL Srv  │
-                                                                                               │ MySQL    │
-                                                                                               └──────────┘
+```mermaid
+flowchart LR
+    subgraph app [".NET app: desktop, mobile or browser (WebAssembly)"]
+        code["Your ADO.NET code"] --> client["DbProxy client<br/>IceTeaGroup.DbProxy-NT"]
+    end
+    subgraph server ["DbProxy server: pick one"]
+        aspnet["ASP.NET Core"]
+        node["Node.js"]
+        java["Java"]
+    end
+    subgraph db ["Database"]
+        dbs["SQLite<br/>PostgreSQL<br/>SQL Server<br/>MySQL / MariaDB"]
+    end
+    client -- "HTTPS POST, binary frames" --> server
+    server -- "native driver" --> db
 ```
 
 * **It behaves like the database's own .NET driver.** Values, CLR types, typed getters, errors (numbers, states,
@@ -29,16 +36,106 @@ can only make HTTP calls. The provider works the same on desktop, server and mob
 
 ## Install
 
-**Preview release** (1.0.0-preview). The client is one NuGet package; pick one of the servers. The NuGet packages are
-published under the IceTeaGroup.* prefix (formerly DbProxy-NT and DbProxy-NT.Server).
+**Preview release** (1.0.0-preview). You always need two parts: the **client** in your .NET application, and **one
+server** next to your database. The three servers speak the same protocol and are checked by the same conformance suite, so they
+are interchangeable: pick the one that fits the backend you already run.
 
-| Part | Package |
+| You run… | Use this server |
 |---|---|
-| ADO.NET provider (.NET 8+, desktop, mobile, browser) | `dotnet add package IceTeaGroup.DbProxy-NT --prerelease` |
-| ASP.NET Core service, in your application | `dotnet add package IceTeaGroup.DbProxy-NT.Server --prerelease` |
-| ASP.NET Core service, ready to run | `docker run ghcr.io/iceteagroup/dbproxy-aspnet:preview`, or a download from the GitHub release |
-| Node.js service | `npm install dbproxy-server`, or `docker run ghcr.io/iceteagroup/dbproxy-node:preview` |
-| Java service | Maven `com.iceteagroup:dbproxy-server`, the standalone jar from the GitHub release, or `docker run ghcr.io/iceteagroup/dbproxy-java:preview` |
+| .NET / ASP.NET Core, or you just want a ready-made server | **ASP.NET Core** |
+| Node.js (Express, Fastify) | **Node.js** |
+| Java (any Jakarta Servlet container, or plain JVM) | **Java** |
+
+The NuGet packages are published under the `IceTeaGroup.*` prefix (formerly `DbProxy-NT` and `DbProxy-NT.Server`).
+
+### What gets published where
+
+| Part | nuget.org | npmjs.com | Maven Central | Docker (ghcr.io) | [GitHub Releases](https://github.com/iceteagroup/System.Data.DbProxy/releases) |
+|---|---|---|---|---|---|
+| Client (ADO.NET provider) | `IceTeaGroup.DbProxy-NT` | | | | `.nupkg` |
+| ASP.NET Core server | `IceTeaGroup.DbProxy-NT.Server` (library) | | | `dbproxy-aspnet` | ready-to-run builds (below), `.nupkg` |
+| Node.js server | | `dbproxy-server` (library + command) | | `dbproxy-node` | `.tgz` |
+| Java server | | | `com.iceteagroup:dbproxy-server` (library + standalone jar) | `dbproxy-java` | standalone `.jar` |
+
+Every image is multi-platform (linux/amd64 and linux/arm64). Image tags: the exact version (`1.0.0-preview.1`) and
+`preview` for previews; `1.2.0`, `1.2`, `1` and `latest` for releases.
+
+### Client
+
+```bash
+dotnet add package IceTeaGroup.DbProxy-NT --prerelease
+```
+
+.NET 8 or later, on desktop, server, mobile and browser (WebAssembly). Guide: [docs/CLIENT.md](docs/CLIENT.md).
+
+### ASP.NET Core server
+
+Inside your own ASP.NET Core application:
+
+```bash
+dotnet add package IceTeaGroup.DbProxy-NT.Server --prerelease
+```
+
+Ready to run, in Docker:
+
+```bash
+docker run -d -p 8080:8080 \
+  -e DbProxy__Targets__sales__Provider=sqlserver \
+  -e "DbProxy__Targets__sales__ConnectionString=Server=sql.internal;Database=Sales;Encrypt=true" \
+  ghcr.io/iceteagroup/dbproxy-aspnet:preview
+```
+
+Ready to run, without Docker: download from [GitHub Releases](https://github.com/iceteagroup/System.Data.DbProxy/releases).
+
+| Download | Runs on | Start with |
+|---|---|---|
+| `dbproxy-aspnet-<version>-linux-x64.tar.gz` | Linux x64, no .NET needed | `./DbProxy.Server.Host` |
+| `dbproxy-aspnet-<version>-linux-arm64.tar.gz` | Linux arm64, no .NET needed | `./DbProxy.Server.Host` |
+| `dbproxy-aspnet-<version>-win-x64.zip` | Windows x64, no .NET needed | `DbProxy.Server.Host.exe` |
+| `dbproxy-aspnet-<version>-portable.zip` | any OS with the .NET 10 runtime, including macOS | `dotnet DbProxy.Server.Host.dll` |
+
+Guide: [docs/SERVER-ASPNET.md](docs/SERVER-ASPNET.md).
+
+### Node.js server
+
+```bash
+npm install dbproxy-server                     # as a library, or as Express / Fastify middleware
+npx dbproxy-server --config dbproxy.json       # as a standalone server
+docker run -d -p 8080:8080 -v ./dbproxy.json:/etc/dbproxy/dbproxy.json:ro ghcr.io/iceteagroup/dbproxy-node:preview
+```
+
+Node.js 22 or later. Guide: [docs/SERVER-NODE.md](docs/SERVER-NODE.md).
+
+### Java server
+
+As a library (standalone server or Jakarta Servlet filter in your application), Maven:
+
+```xml
+<dependency>
+  <groupId>com.iceteagroup</groupId>
+  <artifactId>dbproxy-server</artifactId>
+  <version>1.0.0-preview.1</version>
+</dependency>
+```
+
+or Gradle: `implementation("com.iceteagroup:dbproxy-server:1.0.0-preview.1")`.
+
+As a standalone server, with the jar from [GitHub Releases](https://github.com/iceteagroup/System.Data.DbProxy/releases)
+or in Docker (Java 21 or later):
+
+```bash
+java -jar dbproxy-server-1.0.0-preview.1-standalone.jar --config dbproxy.json
+docker run -d -p 8080:8080 -v "$PWD/dbproxy.json:/etc/dbproxy/dbproxy.json:ro" ghcr.io/iceteagroup/dbproxy-java:preview
+```
+
+> [!IMPORTANT]
+> **MySQL / MariaDB with the standalone jar or the Docker image:** add MariaDB Connector/J yourself. It is LGPL-2.1, so
+> it is not bundled. Download
+> [`mariadb-java-client-3.5.11.jar`](https://repo1.maven.org/maven2/org/mariadb/jdbc/mariadb-java-client/3.5.11/mariadb-java-client-3.5.11.jar),
+> save it as `mariadb-java-client.jar` next to the standalone jar, or in Docker mount it at
+> `/opt/dbproxy/mariadb-java-client.jar`. Maven and Gradle users get it automatically as a normal dependency.
+
+Guide: [docs/SERVER-JAVA.md](docs/SERVER-JAVA.md).
 
 How releases are made: [docs/RELEASING.md](docs/RELEASING.md).
 
