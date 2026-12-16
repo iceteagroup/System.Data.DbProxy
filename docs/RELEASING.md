@@ -147,6 +147,14 @@ If a publish job fails, fix the cause and re-run the failed job: NuGet and npm s
 images are pushed again, and the GitHub Release job replaces its files. A failed Maven Central deployment should be
 dropped in the portal before re-running.
 
+## Releasing from main without pushing a tag
+
+Actions → Release → *Run workflow* → **Use workflow from: `main`**, tick **Publish** (and the registries), *Run
+workflow*. It publishes the version in the source from the head of `main`; the GitHub Release job then creates the
+tag `v<version>` on that commit. The run refuses to publish when the tag already exists on another commit. This needs
+two settings: environment `release` → *Deployment branches and tags* must also allow the branch `main`, and the `v*`
+tag ruleset must list *GitHub Actions* in its bypass list (the tag is created with the workflow's own token).
+
 ## Publishing to some registries only
 
 A tag push publishes everywhere. To publish a version to some registries only (for example everything except

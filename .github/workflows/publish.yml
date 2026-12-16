@@ -8,13 +8,16 @@
 #                                            GitHub pre-release)
 #   tag v1.2.0 pushed           -> release  (npm dist-tag "latest", images ":1.2.0", ":1.2", ":1", ":latest")
 #   "Run workflow" by hand      -> dry run: every test and every build, nothing is published
+#   "Run workflow" on main      -> with "Publish" ticked: publishes the version in the source from the head of main to
+#                                  the registries ticked in the form; the GitHub Release job creates the tag v<version>
+#                                  (the tag must not exist yet, or must already point at that commit)
 #   "Run workflow" on a v* tag  -> with "Publish" ticked: publishes to the registries ticked in the form (for example
 #                                  everything except nuget.org, or a registry that was skipped or failed before)
 #
 # Security model (why forks cannot publish):
 # * Only a tag push or a manual run in this repository starts the workflow; both need write access, and a ruleset
 #   limits v* tags to admins. Tags must point at a commit on main and match the version in the source. A manual run
-#   publishes only when started on such a tag; on a branch it is always a dry run.
+#   publishes only when started on main or on such a tag; on any other branch it is always a dry run.
 # * Tests and builds run without any secret and without write permissions. They hand over finished files.
 # * Each registry gets its own small publish job in the `release` environment: it waits for a reviewer's approval,
 #   only runs for v* tags (environment rule), does not check out or build anything (it only downloads the files built
@@ -30,7 +33,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish (only when "Use workflow from" is a v* tag; otherwise this is a dry run)
+        description: Publish (only when "Use workflow from" is main or a v* tag; otherwise this is a dry run)
         type: boolean
         default: false
       nuget:
@@ -130,8 +133,16 @@ jobs:
             elif [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ "$IN_PUBLISH" = true ]; then
               publish=true nuget=$IN_NUGET npm=$IN_NPM maven=$IN_MAVEN images=$IN_IMAGES github=$IN_GITHUB
             fi
+          elif [ "$GITHUB_REF" = refs/heads/main ] && [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ "$IN_PUBLISH" = true ]; then
+            # Release from main: the GitHub Release job creates the tag v$props on this commit.
+            existing=$(git rev-parse -q --verify "refs/tags/v$props^{commit}" || true)
+            if [ -n "$existing" ] && [ "$existing" != "$GITHUB_SHA" ]; then
+              echo "::error::Tag v$props already exists on another commit ($existing); set a new version first"
+              exit 1
+            fi
+            publish=true nuget=$IN_NUGET npm=$IN_NPM maven=$IN_MAVEN images=$IN_IMAGES github=$IN_GITHUB
           elif [ "$IN_PUBLISH" = true ]; then
-            echo "::warning::Publish was ticked, but the run was started on a branch: publishing needs a v* tag"
+            echo "::warning::Publish was ticked, but the run was started on a branch other than main: publishing needs main or a v* tag"
           fi
           if [ "$publish" != true ]; then
             echo "::notice::Dry run: everything is tested and built, nothing is published"
@@ -579,6 +590,7 @@ jobs:
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$tag" files/* --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$tag" files/* --repo "$GITHUB_REPOSITORY" --verify-tag --title "DbProxy $VERSION" \
+            # Run on main: the tag does not exist yet and is created on the commit that was tested and published.
+            gh release create "$tag" files/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "DbProxy $VERSION" \
               --generate-notes "${flags[@]}"
           fi
