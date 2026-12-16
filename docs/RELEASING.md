@@ -110,8 +110,8 @@ No API key is stored anywhere.
 
    The passphrase you chose goes into `MAVEN_GPG_PASSPHRASE`. Keep a backup of the key outside GitHub.
 
-The workflow signs the files, uploads the bundle and waits until Central has validated it; the final *Publish* is
-pressed by a person in the portal, because a version on Maven Central can never be removed.
+The workflow signs the files, uploads the bundle with automatic publishing and waits until Central has validated it
+and started publishing. Nothing has to be pressed in the portal. A version on Maven Central can never be removed.
 
 ### GitHub Container Registry and GitHub Releases
 
@@ -140,8 +140,7 @@ organization packages start private) and check that each shows this repository a
    MariaDB and SQLite, builds everything, then the publish jobs wait for the `release` environment: open the run →
    *Review deployments* → tick `release` → *Approve and deploy*. That one approval releases the four publish jobs;
    the GitHub Release is created after they succeed.
-4. **Finish Maven Central** — central.sonatype.com → Deployments → `dbproxy-server-<version>` → *Publish*.
-5. **Check** — nuget.org shows new versions after validation (about 15–30 minutes); npm and the container images are
+4. **Check** — nuget.org shows new versions after validation (about 15–30 minutes); npm and the container images are
    immediate; Maven Central search can take hours.
 
 If a publish job fails, fix the cause and re-run the failed job: NuGet and npm skip versions that are already there,

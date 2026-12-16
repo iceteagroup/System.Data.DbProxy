@@ -475,23 +475,23 @@ jobs:
           printf 'Authorization: Bearer %s\n' "$token" > "$header"
           api=https://central.sonatype.com/api/v1/publisher
           id=$(curl -fsS -X POST -H "@$header" -F "bundle=@bundle.zip" \
-            "$api/upload?publishingType=USER_MANAGED&name=dbproxy-server-$VERSION")
+            "$api/upload?publishingType=AUTOMATIC&name=dbproxy-server-$VERSION")
           echo "Deployment $id"
           for _ in $(seq 1 90); do
             state=$(curl -fsS -X POST -H "@$header" "$api/status?id=$id" | jq -r .deploymentState)
             echo "state: $state"
             case "$state" in
-              VALIDATED|PUBLISHING|PUBLISHED) break ;;
+              PUBLISHING|PUBLISHED) break ;;
               FAILED) curl -fsS -X POST -H "@$header" "$api/status?id=$id" | jq .errors; rm -f "$header"; exit 1 ;;
             esac
             sleep 10
           done
           rm -f "$header"
-          if [ "$state" != VALIDATED ] && [ "$state" != PUBLISHING ] && [ "$state" != PUBLISHED ]; then
+          if [ "$state" != PUBLISHING ] && [ "$state" != PUBLISHED ]; then
             echo "::error::The deployment was not validated in time; check the Central Portal"
             exit 1
           fi
-          echo "::notice::Validated. Open central.sonatype.com -> Deployments -> dbproxy-server-$VERSION and press Publish."
+          echo "::notice::Validated and published automatically ($state); Maven Central search can take a while to show it."
 
   publish-images:
     name: Publish images to ghcr.io
