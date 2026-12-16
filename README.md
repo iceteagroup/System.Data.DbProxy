@@ -20,15 +20,15 @@ flowchart LR
         java["Java"]
     end
     subgraph db ["Database"]
-        dbs["SQLite<br/>PostgreSQL<br/>SQL Server<br/>MySQL / MariaDB"]
+        dbs["SQLite<br/>PostgreSQL<br/>SQL Server<br/>MySQL / MariaDB<br/>Oracle"]
     end
     client -- "HTTPS POST, binary frames" --> server
     server -- "native driver" --> db
 ```
 
 * **It behaves like the database's own .NET driver.** Values, CLR types, typed getters, errors (numbers, states,
-  messages), transactions, schema tables — checked against Microsoft.Data.Sqlite, Npgsql, Microsoft.Data.SqlClient and
-  MySqlConnector by a conformance suite.
+  messages), transactions, schema tables — checked against Microsoft.Data.Sqlite, Npgsql, Microsoft.Data.SqlClient,
+  MySqlConnector and ODP.NET (Oracle.ManagedDataAccess.Core, fully managed) by a conformance suite.
 * **Session = connection.** `Open()` creates the real connection on the server; `Close()` ends it.
 * **Security = the database's own.** User and password go to the database; the service stores no credentials and adds
   no accounts. See [docs/SECURITY.md](docs/SECURITY.md) — exposing the service exposes the database login.
@@ -178,13 +178,14 @@ Everything below was run in this repository's environment unless marked otherwis
 |---|---|
 | Protocol specification | written; field-level details settled by the conformance suite |
 | .NET client | implemented; 64 unit tests pass |
-| ASP.NET Core server | **173/174** conformance tests pass, 1 skipped (SQLite has no sleep for the in-flight resend test), on SQLite, PostgreSQL 16, SQL Server 2022 and MariaDB 10.11 (in-process and as standalone host over HTTP); 20 server tests (security, hooks) pass |
-| Java server | **170/174** conformance tests pass, 4 skipped (3: it does not offer the optional capability `batch`; 1: SQLite in-flight resend, as for every server), on the same four databases over HTTP; PostgreSQL results stream (5 million rows read with a 64 MB heap); 56 unit tests pass — [docs/SERVER-JAVA.md](docs/SERVER-JAVA.md) |
-| Node.js server | **170/174** conformance tests pass, 4 skipped (3: it does not offer the optional capability `batch`; 1: SQLite in-flight resend, as for every server), on the same four databases over HTTP; 54 unit tests pass — [docs/SERVER-NODE.md](docs/SERVER-NODE.md) |
+| ASP.NET Core server | **213/214** conformance tests pass, 1 skipped (SQLite has no sleep for the in-flight resend test), on SQLite, PostgreSQL 16, SQL Server 2022, MariaDB 10.11 and Oracle AI Database 26ai Free (23.26.4) as standalone host over HTTP; 20 server tests (security, hooks) pass |
+| Java server | **210/214** conformance tests pass, 4 skipped (3: it does not offer the optional capability `batch`; 1: SQLite in-flight resend, as for every server), on the same five databases over HTTP; PostgreSQL results stream (5 million rows read with a 64 MB heap); 56 unit tests pass — [docs/SERVER-JAVA.md](docs/SERVER-JAVA.md) |
+| Node.js server | **210/214** conformance tests pass, 4 skipped (3: it does not offer the optional capability `batch`; 1: SQLite in-flight resend, as for every server), on the same five databases over HTTP; 54 unit tests pass — [docs/SERVER-NODE.md](docs/SERVER-NODE.md) |
 | Browser (WebAssembly) | async API and synchronous API (sync XHR fallback) verified in headless Chromium 157 cross-origin; Firefox/Safari and WinForms-NT's JSPI host **not verified** |
 | Native AOT / trimming | console sample AOT-published and run without warnings; browser sample trimmed without warnings |
 | Mobile (Android/iOS) | **not verified** |
 | MySQL proper | the MySQL family was tested with MariaDB 10.11 only (no MySQL server image could be pulled here) |
+| Oracle | tested with Oracle AI Database 26ai Free 23.26.4 (container `gvenzl/oracle-free:23-slim-faststart`) only; other Oracle versions and editions **not verified** |
 
 ## Building and testing
 

@@ -2,7 +2,7 @@
 
 The Node.js service of [DbProxy](https://github.com/iceteagroup/System.Data.DbProxy): it receives the ADO.NET
 operations sent by the .NET provider `DbProxy-NT` (desktop, mobile and browser/WebAssembly .NET) over HTTPS and runs
-them on SQLite, PostgreSQL, SQL Server or MySQL/MariaDB, returning the same values, types and errors as the
+them on SQLite, PostgreSQL, SQL Server, MySQL/MariaDB or Oracle, returning the same values, types and errors as the
 databases' own .NET drivers. **Preview release.**
 
 ```bash

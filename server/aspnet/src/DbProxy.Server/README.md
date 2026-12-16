@@ -5,7 +5,7 @@
 their own .NET drivers.
 
 Add it to any ASP.NET Core application with two calls, AddDbProxy and MapDbProxy, and reference the drivers you
-use: Microsoft.Data.SqlClient, Npgsql, MySqlConnector or Microsoft.Data.Sqlite.
+use: Microsoft.Data.SqlClient, Npgsql, MySqlConnector, Microsoft.Data.Sqlite or Oracle.ManagedDataAccess.Core.
 
 > **Preview release.** Feedback is welcome on GitHub.
 
@@ -90,6 +90,7 @@ The provider names, and the driver package and factory each one needs:
 | postgresql | Npgsql | NpgsqlFactory.Instance |
 | mysql (also MariaDB) | MySqlConnector | MySqlConnectorFactory.Instance |
 | sqlite | Microsoft.Data.Sqlite | SqliteFactory.Instance |
+| oracle | Oracle.ManagedDataAccess.Core | OracleClientFactory.Instance |
 
 ## Learn more
 

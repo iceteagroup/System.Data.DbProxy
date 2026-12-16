@@ -40,7 +40,7 @@ through. You need a DbProxy server in front of the database; the quickest is the
 
 * **Behaves like the database's own driver.** Values, .NET types, typed getters, errors with their numbers and
   states, transactions, schema tables: compared value by value with Microsoft.Data.SqlClient, Npgsql,
-  MySqlConnector and Microsoft.Data.Sqlite by a conformance suite.
+  MySqlConnector, Microsoft.Data.Sqlite and ODP.NET (Oracle.ManagedDataAccess.Core) by a conformance suite.
 * **The whole ADO.NET surface.** Readers with multiple results, output parameters, DbDataAdapter and
   DbCommandBuilder, DbBatch, GetSchema, cancellation, DbProviderFactories (DbProxyFactory.Register()),
   Dapper.
@@ -55,7 +55,7 @@ through. You need a DbProxy server in front of the database; the quickest is the
 
 | Databases | Servers | Client platforms |
 |---|---|---|
-| SQL Server, PostgreSQL, MySQL / MariaDB, SQLite | ASP.NET Core ([IceTeaGroup.DbProxy-NT.Server](https://www.nuget.org/packages/IceTeaGroup.DbProxy-NT.Server)), Node.js (dbproxy-server on npm), Java (com.iceteagroup:dbproxy-server); Docker images for all three | .NET 8 and later: Windows, Linux, macOS, browser (WebAssembly) |
+| SQL Server, PostgreSQL, MySQL / MariaDB, SQLite, Oracle | ASP.NET Core ([IceTeaGroup.DbProxy-NT.Server](https://www.nuget.org/packages/IceTeaGroup.DbProxy-NT.Server)), Node.js (dbproxy-server on npm), Java (com.iceteagroup:dbproxy-server); Docker images for all three | .NET 8 and later: Windows, Linux, macOS, browser (WebAssembly) |
 
 ## Connection string
 

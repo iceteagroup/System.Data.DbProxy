@@ -6,7 +6,7 @@ DbProxy protocol ([PROTOCOL.md](PROTOCOL.md)) as a standalone HTTPS server on th
 Jakarta Servlet filter, with server hooks ([HOOKS.md](HOOKS.md)) and numbered requests (optional capability `replay`,
 PROTOCOL.md §5.4). It talks to the databases through JDBC and reproduces, on the wire, what the reference .NET drivers
 do — so an application using the `System.Data.DbProxy` client sees the same values, types, schema tables and errors as
-with Microsoft.Data.Sqlite, Npgsql, Microsoft.Data.SqlClient or MySqlConnector.
+with Microsoft.Data.Sqlite, Npgsql, Microsoft.Data.SqlClient, MySqlConnector or ODP.NET.
 
 | Database family | JDBC driver | Emulated .NET driver |
 |---|---|---|
@@ -14,12 +14,18 @@ with Microsoft.Data.Sqlite, Npgsql, Microsoft.Data.SqlClient or MySqlConnector.
 | `postgresql` | pgjdbc 42.7.14 (connection, authentication, TLS; commands are sent and their results read message by message on its protocol stream, as Npgsql sends and reads them; results in text format) | Npgsql 11 |
 | `sqlserver` | Microsoft mssql-jdbc 13.6.2 | Microsoft.Data.SqlClient 7.1 |
 | `mysql` (MySQL and MariaDB) | MariaDB Connector/J 3.5.11 (connection, authentication and packet framing; queries are sent and read one response at a time) | MySqlConnector 3 |
+| `oracle` | Oracle JDBC `ojdbc11` 23.26.4.0.0 (thin, pure Java) | ODP.NET, managed (Oracle.ManagedDataAccess.Core 23.26.401) |
 
 **Why MariaDB Connector/J for the MySQL family.** It is LGPL-2.1 (usable from an MIT project as an unmodified
 dependency), whereas MySQL Connector/J is GPL-2.0 with the FOSS exception — a licence an MIT library should not force
 on its users. It speaks both MySQL and MariaDB, and the tested server is MariaDB. Its protocol client can be driven one
 server response at a time, which the emulation needs (MySqlConnector raises an error of a later statement from
 `NextResult`, after the earlier results were read — Connector/J's own `Statement` would read ahead and lose them).
+
+**Oracle JDBC for Oracle.** `ojdbc11` is Oracle's pure-Java (thin) driver: no Oracle Client libraries are needed, like
+the managed ODP.NET it emulates. It is licensed under the Oracle Free Use Terms and Conditions (FUTC), which allow
+redistribution, so it is bundled in the standalone jar and the Docker image (its licence text is
+`META-INF/license.txt` there).
 
 ## Conformance status
 
@@ -32,31 +38,31 @@ DBPROXY_DATABASE_NAME=dbproxy_java conformance/scripts/run-java.sh      # DBPROX
 `run-java.sh` builds the shaded jar (`mvn -q package -DskipTests`), turns `conformance.json` into a server
 configuration (`conformance/.build/java/dbproxy-java.json`), starts the standalone server on
 `http://127.0.0.1:5200/dbproxy` (`DBPROXY_JAVA_PORT`; log in `conformance/results/java-server.log`), runs the suite
-over HTTP with the .NET client and stops the server. Result of the last run (2026-11-21, OpenJDK 21.0.13, SQLite
-3.53.4, PostgreSQL 16.15, SQL Server 2022 16.00.4325, MariaDB 10.11.14):
+over HTTP with the .NET client and stops the server. Result of the last run (2026-12-16, OpenJDK 21.0.13, SQLite
+3.53.4, PostgreSQL 16.15, SQL Server 2022 16.0.4335, MariaDB 10.11.14, Oracle AI Database 26ai Free 23.26.4):
 
-**Total: 174, Failed: 0, Skipped: 4** — 170 pass.
+**Total: 214, Failed: 0, Skipped: 4** — 210 pass.
 
-| Class | SQLite | PostgreSQL | SQL Server | MySQL (MariaDB) | database-independent |
-|---|---|---|---|---|---|
-| TypeTests | 3/3 | 3/3 | 3/3 | 3/3 | |
-| ParameterTests | 4/4 | 4/4 | 4/4 | 4/4 | |
-| ResultTests | 5/5 | 5/5 | 5/5 | 5/5 | |
-| ErrorTests | 2/2 | 2/2 | 2/2 | 2/2 | |
-| TransactionTests | 3/3 | 3/3 | 3/3 | 3/3 | |
-| SchemaTests | 3/3 | 3/3 | 3/3 | 3/3 | |
-| AdapterTests | 3/3 | 3/3 | 3/3 | 3/3 | |
-| BehaviorTests | 6/6 | 6/6 | 6/6 | 6/6 | |
-| StreamingTests | 4/4 | 4/4 | 4/4 | 4/4 | |
-| BatchTests | 1/1 | skipped | skipped | skipped | |
-| ResilienceTests (`replay`) | 4/4 (1 skipped) | 5/5 | 5/5 | 5/5 | |
-| ProviderSpecificTests | 1/1 | | | | |
-| ProtocolTests | 1/1 (idle timeout) | 1/1 (idle timeout) | 1/1 (idle timeout) | 1/1 (idle timeout) | 13/13 |
-| **Total** | **40/40** | **39/39** | **39/39** | **39/39** | **13/13** |
+| Class | SQLite | PostgreSQL | SQL Server | MySQL (MariaDB) | Oracle | database-independent |
+|---|---|---|---|---|---|---|
+| TypeTests | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | |
+| ParameterTests | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | |
+| ResultTests | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | |
+| ErrorTests | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | |
+| TransactionTests | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | |
+| SchemaTests | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | |
+| AdapterTests | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | |
+| BehaviorTests | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | |
+| StreamingTests | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | |
+| BatchTests | 1/1 | skipped | skipped | skipped | 1/1 | |
+| ResilienceTests (`replay`) | 4/4 (1 skipped) | 5/5 | 5/5 | 5/5 | 5/5 | |
+| ProviderSpecificTests | 1/1 | | | | | |
+| ProtocolTests | 1/1 (idle timeout) | 1/1 (idle timeout) | 1/1 (idle timeout) | 1/1 (idle timeout) | 1/1 (idle timeout) | 13/13 |
+| **Total** | **40/40** | **39/39** | **39/39** | **39/39** | **40/40** | **13/13** |
 
 Skipped: `BatchTests.Batches` for PostgreSQL, SQL Server and MySQL — this server does not offer the optional `batch`
-capability (PROTOCOL.md §6.15) and the suite skips servers without it by design (for SQLite the test runs and passes:
-Microsoft.Data.Sqlite has no `DbBatch` either); `ResilienceTests.AResendWaitsForTheOriginalStillRunning` for SQLite,
+capability (PROTOCOL.md §6.15) and the suite skips servers without it by design (for SQLite and Oracle the test runs
+and passes: Microsoft.Data.Sqlite and ODP.NET have no `DbBatch` either); `ResilienceTests.AResendWaitsForTheOriginalStillRunning` for SQLite,
 which the suite skips for every server (SQLite has no sleep function). There are no Java-specific entries in
 `KnownDeviations.cs`.
 
@@ -70,11 +76,11 @@ mvn -q package                      # compiles, runs the unit tests, builds both
 mvn -q package -DskipTests          # without the unit tests (PostgresStreamingTest needs PostgreSQL, else it is skipped)
 ```
 
-* `target/dbproxy-server-1.0.0-preview.1.jar` — the library (servlet filter, service, providers); the four JDBC
+* `target/dbproxy-server-1.0.0-preview.1.jar` — the library (servlet filter, service, providers); the five JDBC
   drivers are ordinary Maven dependencies, `jakarta.servlet-api` 6.0 is `provided`. Carries `META-INF/LICENSE` and
   `META-INF/THIRD-PARTY-NOTICES.md` (material from Microsoft.Data.SqlClient, MySqlConnector and the .NET runtime).
 * `target/dbproxy-server-1.0.0-preview.1-standalone.jar` — the runnable jar (`Main-Class`
-  `com.iceteagroup.dbproxy.server.StandaloneServer`) with the SQLite, PostgreSQL and SQL Server drivers inside, but
+  `com.iceteagroup.dbproxy.server.StandaloneServer`) with the SQLite, PostgreSQL, SQL Server and Oracle drivers inside, but
   **not MariaDB Connector/J** (see below). `META-INF/BUNDLED-COMPONENTS.txt` lists what it bundles and where each
   licence text is.
 * `target/mariadb-java-client.jar` — a copy of MariaDB Connector/J for local runs and the conformance suite; it is
@@ -90,7 +96,7 @@ mvn -q package -DskipTests          # without the unit tests (PostgresStreamingT
 </dependency>
 ```
 
-The four JDBC drivers, MariaDB Connector/J included, come along as normal dependencies from Maven Central. The
+The five JDBC drivers, MariaDB Connector/J included, come along as normal dependencies from Maven Central. The
 release profile (`mvn -P release deploy`) adds sources and javadoc jars, GPG signatures and the upload to the Maven
 Central Portal; nothing has been published yet.
 
@@ -140,6 +146,7 @@ One JSON file. Unknown keys are errors (a misspelt security setting must not be 
       "allowedOptions": ["Application Name", "Search Path"]
     },
     "shop": { "provider": "mysql", "url": "jdbc:mariadb://maria.internal:3306/shop" },
+    "erp": { "provider": "oracle", "url": "jdbc:oracle:thin:@//ora.internal:1521/ERPPDB" },
     "local": { "provider": "sqlite", "url": "jdbc:sqlite:/var/lib/dbproxy/local.db", "allowedOptions": ["Foreign Keys"] }
   }
 }
@@ -170,8 +177,8 @@ Targets:
 
 | Option | Default | Meaning |
 |---|---|---|
-| `provider` | — | `sqlite`, `postgresql` (`postgres`), `sqlserver` (`mssql`), `mysql` (`mariadb`) |
-| `url` | — | JDBC URL **without credentials** (`jdbc:sqlite:`, `jdbc:postgresql:`, `jdbc:sqlserver:`, `jdbc:mariadb:` or `jdbc:mysql:`); a `user`/`password` in the URL or in `properties` is refused at startup |
+| `provider` | — | `sqlite`, `postgresql` (`postgres`), `sqlserver` (`mssql`), `mysql` (`mariadb`), `oracle` (`odp`) |
+| `url` | — | JDBC URL **without credentials** (`jdbc:sqlite:`, `jdbc:postgresql:`, `jdbc:sqlserver:`, `jdbc:mariadb:`, `jdbc:mysql:` or `jdbc:oracle:thin:@//host:port/service`); a `user`/`password` in the URL (for Oracle anything before the `@`) or in `properties` is refused at startup |
 | `properties` | empty | extra JDBC driver properties (strings), e.g. TLS settings of the driver |
 | `allowedOptions` | empty | connection-string keywords a client may add, by their .NET driver names (synonyms resolved) |
 | `allowChangeDatabase` | false | allow `ChangeDatabase` and a client-supplied database keyword (if also allow-listed) |
@@ -184,8 +191,8 @@ server at startup): SQLite `Foreign Keys`, `Recursive Triggers`, `Default Timeou
 `Application Name`, `Search Path`, `Include Error Detail`, `Timezone`, `Options`, `SSL Mode`, `Keepalive`, `Pooling`,
 `Database`; SQL Server `Application Name` (`App`), `Workstation ID` (`WSID`), `Packet Size`, `Encrypt`,
 `TrustServerCertificate`, `Application Intent`, `Pooling`, `Initial Catalog` (`Database`); MySQL `Application Name`,
-`Allow User Variables`, `Treat Tiny As Boolean`, `Convert Zero DateTime`, `Pooling`, `Database`. Pooling keywords are
-accepted and ignored (a session is one connection). Credentials come from the client and go to the database; the
+`Allow User Variables`, `Treat Tiny As Boolean`, `Convert Zero DateTime`, `Pooling`, `Database`; Oracle `Pooling`,
+`Min Pool Size`, `Max Pool Size`, `Statement Cache Size`. Pooling and statement-cache keywords are accepted and ignored (a session is one connection). Credentials come from the client and go to the database; the
 server stores none.
 
 ## Standalone server
@@ -448,7 +455,7 @@ errors are not logged (they go to the client).
   timeout's `Exception while reading from stream`), and the command is rolled back. The command timeout applies to
   every wait for the server, as Npgsql applies it to every read. When the client closes the connection while a reader
   still streams, the remaining results are consumed first, as the drivers' `Connection.Close` does, so the command
-  completes and commits (`StreamingTests.ConnectionClosedWithAReaderOpen`, the same with all four reference drivers).
+  completes and commits (`StreamingTests.ConnectionClosedWithAReaderOpen`, the same with all five reference drivers).
   When the session ends otherwise — idle timeout, server shutdown — the database connection is closed without reading
   on and PostgreSQL rolls back what the command had not completed (and an open client transaction). Inside a client
   transaction commands simply run as part of it. Statements that cannot run in a transaction block (`VACUUM`,
@@ -484,6 +491,25 @@ errors are not logged (they go to the client).
   `Prepare()` is a no-op (MySqlConnector prepares on the server; results agree for the tested statements). Stored
   procedure parameters are read from `information_schema.parameters` (MySqlConnector tries `mysql.proc` first). Cancel
   and command timeouts issue `KILL QUERY` from a second connection, as MySqlConnector does.
+* **Oracle.** ojdbc connects and runs the statements; the provider reports what ODP.NET reports: the OracleDbType names
+  and CLR types of the columns (NUMBER by precision and scale: `Int16`/`Int32`/`Int64`/`Single`/`Double`/`Decimal`),
+  values read exactly (NUMBER as `BigDecimal`, DATE/TIMESTAMP/INTERVAL from their bytes; TIMESTAMP WITH LOCAL TIME ZONE in
+  the machine's time zone, which ODP.NET sets as the session time zone, as does the server after connecting),
+  parameters bound by position (ODP.NET's default `BindByName = false`) with ODP.NET's type inference (numbers bound
+  exactly, doubles with 15 significant digits; output numbers returned as text), ORA-nnnnn messages with the help URL
+  as ODP.NET shows them, `OracleException` with `ErrorCode` E_FAIL. Rows arrive in a first block of 25 and then
+  blocks of 1000, as ODP.NET fetches them (an error inside a block loses that block's rows, as with ODP.NET); PL/SQL
+  implicit results (`DBMS_SQL.RETURN_RESULT`) are the reader's further results; `RecordsAffected` is only reported for
+  DML; a compilation warning raises ORA-24344 as an InfoMessage; savepoints run in an anonymous PL/SQL block with the
+  name unquoted, `Release` does nothing and `ChangeDatabase` is not supported, as with ODP.NET; several readers can be
+  open on one connection. `GetSchema` returns ODP.NET's collections as captured from ODP.NET 23.26 (static ones as
+  captured, the others by running ODP.NET's population query with the restrictions bound by name).
+  `GetSchemaTable`: ojdbc does not report the character semantics and identity of a column, so they come from the data
+  dictionary (`ALL_TAB_COLUMNS`, `ALL_TAB_IDENTITY_COLS`) for columns of the base table; for an expression such as
+  `CAST(x AS VARCHAR2(10 CHAR))` `IsByteSemantic` is reported as true, where ODP.NET reports false — **known
+  difference**. ojdbc's cancel (command timeout, `Cancel()`, cancellation token) interrupts SQL and running PL/SQL, but
+  **not a statement waiting in `DBMS_SESSION.SLEEP`**: that statement completes normally, whereas ODP.NET raises the
+  cancellation error when the wait ends (the conformance suite's cancel tests therefore use a busy PL/SQL loop on Oracle).
 * Messages are the drivers' messages as produced on Linux; the reference traces were recorded on Linux.
 * The optional `batch` capability (`execute-batch`) is **not implemented**: `open` never offers it, the client then
   reports `CanCreateBatch = false`, and `POST /v1/execute-batch` answers 404 like any unknown operation.

@@ -340,7 +340,7 @@ Response:
 | 8 | protocolVersion | Int32 | negotiated minor version = min(client, server) |
 | 9 | capabilities | List of String | the subset of the client's capabilities the server will use |
 | 10 | idleTimeout | Int32 | seconds |
-| 11 | provider | String | `sqlite`, `postgresql`, `sqlserver` or `mysql` |
+| 11 | provider | String | `sqlite`, `postgresql`, `sqlserver`, `mysql` or `oracle` |
 | 12 | dialect | Struct | §6.1.2 |
 | 13 | limits | Struct | §14 |
 | 14 | serverName | String | implementation and version, e.g. `DbProxy.Server.AspNetCore/1.0` |
@@ -537,6 +537,8 @@ Field:
 | 4 | dynamicType | Bool | true when the type is per value (SQLite only): on a row, `GetFieldType(i)` returns the type of that row's value; on a NULL value it returns the type it last returned for the column, else `fieldType` |
 | 5 | fieldTypeError | String | the reference driver cannot name a CLR type for the column (Npgsql: unmapped enum): `GetFieldType(i)` and every value access of the column, NULL included, throw `InvalidCastException` with this message; `IsDBNull` works |
 | 6 | dataTypeFromValue | Bool | SQLite: the column has no declared type (an expression), so on a row `GetDataTypeName(i)` is the storage class of that row's value (`INTEGER`, `REAL`, `TEXT`, `BLOB` for NULL and binary), `BLOB` after the last row, and `dataTypeName` (the first row's) before the first `Read` |
+| 7 | precision | Int32 | Oracle INTERVAL columns: the leading-field precision (`DAY(n)`, `YEAR(n)`), which ODP.NET's `GetString` uses |
+| 8 | scale | Int32 | Oracle INTERVAL DAY TO SECOND columns: the fractional-second precision |
 
 ### 7.3 Lifecycle
 
@@ -571,7 +573,7 @@ not such an error; it is a ValueError (§10.6). Cancellation of the fetch itself
 | 3 | exceptionType | String | full name of the original exception type |
 | 4 | errorCode | Int32 | `DbException.ErrorCode` |
 | 5 | sqlState | String | `DbException.SqlState` |
-| 6 | number | Int32 | provider error number: SqlClient `Number`, MySqlConnector `Number`, Sqlite `SqliteErrorCode`; absent for PostgreSQL |
+| 6 | number | Int32 | provider error number: SqlClient `Number`, MySqlConnector `Number`, Sqlite `SqliteErrorCode`, ODP.NET `Number` (ORA-nnnnn); absent for PostgreSQL |
 | 7 | state | Int32 | SQL Server `State` |
 | 8 | class | Int32 | SQL Server `Class` (severity) |
 | 9 | server | String | SQL Server `Server` |
@@ -705,9 +707,10 @@ The reference drivers are fixed per database; their measured behaviour is the co
 | PostgreSQL | Npgsql | 11.0.0 |
 | SQL Server | Microsoft.Data.SqlClient | 7.1.2 |
 | MySQL / MariaDB | MySqlConnector | 3.0.0 |
+| Oracle | ODP.NET, fully managed (Oracle.ManagedDataAccess.Core) | 23.26.401 |
 
 The type tables — `GetDataTypeName`, `GetFieldType` and the CLR type of `GetValue` for every column type of the
-four conformance tables and for literal expressions — are generated from the reference traces into
+five conformance tables and for literal expressions — are generated from the reference traces into
 [TYPE-MAPPING.md](TYPE-MAPPING.md). The complete observed behaviour of the reference drivers for every conformance
 scenario (values, getters, errors, schema tables) is committed in `conformance/reference/<database>/*.native.txt`.
 A server implementation reads those files as its specification and the conformance suite checks it.
@@ -734,6 +737,16 @@ Values (`fields` and row values):
 * **MySQL**: `TINYINT(1)` → Boolean (`dataTypeName` `BOOL`), `BIT(n)` → UInt64, `YEAR` → Int32, `CHAR(36)` → Guid,
   `BINARY(16)` → Byte[], unsigned types → unsigned CLR types, `DECIMAL` beyond System.Decimal → ValueError Format
   (MySqlConnector fails parsing it), `TIME` → TimeSpan, `JSON`/`ENUM`/`SET` → String.
+* **Oracle**: `dataTypeName` is the `OracleDbType` name. `NUMBER(p,s)` → by precision and scale: scale ≤ 0 with
+  p − s < 5 → Int16 (`Int16`), < 10 → Int32, < 19 → Int64, else Decimal; scale > 0 with p ≤ 7 → Single, p ≤ 15 →
+  Double, else Decimal; unconstrained `NUMBER` → Decimal; `FLOAT(b)` → Double when ⌈b·0.30103⌉ ≤ 15, else Decimal.
+  NUMBER values beyond System.Decimal travel exactly as Decimal (the client throws OverflowException on read, as
+  ODP.NET's `GetValue` does). `BINARY_FLOAT`/`BINARY_DOUBLE` → Single/Double, `CHAR`/`NCHAR`/`VARCHAR2`/`NVARCHAR2`/
+  `CLOB`/`NCLOB`/`LONG`/`JSON` → String (an empty LOB is `""`, not NULL), `RAW`/`LONG RAW`/`BLOB`/`BFILE` → Byte[],
+  `DATE` and `TIMESTAMP` → DateTime (Unspecified), `TIMESTAMP WITH TIME ZONE` → DateTimeOffset,
+  `TIMESTAMP WITH LOCAL TIME ZONE` → DateTime in the server machine's time zone (ODP.NET's session time zone),
+  `INTERVAL YEAR TO MONTH` → Int64 (months, `dataTypeName` `IntervalYM`), `INTERVAL DAY TO SECOND` → TimeSpan
+  (`IntervalDS`; both with Field `precision`/`scale`), `BOOLEAN` → Boolean, `ROWID` → String (`Varchar2`).
 
 Errors (Error Struct, §8): `message`, `errorCode` and `exceptionType` are those of the reference driver's
 exception: SqlClient `Microsoft.Data.SqlClient.SqlException` (errorCode −2146232060, `number`, `state`, `class`,
@@ -741,12 +754,16 @@ exception: SqlClient `Microsoft.Data.SqlClient.SqlException` (errorCode −21462
 `"<SQLSTATE>: <text>"` followed by `"\n\nPOSITION: n"` when the server reported a position, properties Severity,
 MessageText, Detail, Hint, Position, …); MySqlConnector `MySqlConnector.MySqlException` (`number` = server error
 number, `sqlState`); Microsoft.Data.Sqlite `Microsoft.Data.Sqlite.SqliteException` (message
-`"SQLite Error <code>: '<sqlite3_errmsg>'."`, `number` = result code, property SqliteExtendedErrorCode).
+`"SQLite Error <code>: '<sqlite3_errmsg>'."`, `number` = result code, property SqliteExtendedErrorCode); ODP.NET
+`Oracle.ManagedDataAccess.Client.OracleException` (errorCode −2147467259, message `"ORA-nnnnn: <text>"` followed by
+`"\n"` and the help URL `https://docs.oracle.com/error-help/db/ora-nnnnn/`, `number` = the ORA number, one entry in
+`errors`).
 `ErrorTests` in `conformance/reference` lists the exact values for the common error classes.
 
 Behaviour that the server reproduces rather than the client: which statements of a batch produce result sets
-(SqlClient skips non-query statements; Npgsql and MySqlConnector report a field-less result for them), the
-`recordsAffected` values (−1 for SELECT on SqlClient, the sum of all statements…), `HasRows`, the isolation level
+(SqlClient skips non-query statements; Npgsql and MySqlConnector report a field-less result for them; ODP.NET runs one
+statement per command and returns PL/SQL implicit results, `DBMS_SQL.RETURN_RESULT`, as further results), the
+`recordsAffected` values (−1 for SELECT on SqlClient, the sum of all statements…; ODP.NET: DML only, −1 otherwise), `HasRows`, the isolation level
 reported by `begin`, the schema tables of `reader-schema` and `get-schema` with the reference driver's column
 set and column types.
 
@@ -783,6 +800,7 @@ These differences from the reference driver are known, intentional and checked b
 | (Local DateTime parameters) | a `DateTime` of kind Local is sent as an instant; drivers that use the clock value of a Local DateTime (SqlClient) see the server's local clock | DateTime.Local is machine-relative |
 | (DataSource) | `DbConnection.DataSource` is the target name unless the target sets `RevealDataSource` | does not reveal internal host names |
 | (types without a CLR equivalent in the BCL) | Npgsql geometric/range/network types travel as their string form with `fieldType` String | the client cannot create Npgsql's types |
+| (Oracle provider types) | ODP.NET's own accessors and types (`GetOracleDecimal`, `GetOracleTimeStampTZ`, `OracleDecimal`, …) are not available; a TIMESTAMP WITH TIME ZONE value travels as DateTimeOffset, so a time-zone region name (`Europe/Rome`) is not kept | the client cannot create ODP.NET's types |
 
 ## 12. Parameters and SQL text
 
@@ -796,6 +814,7 @@ translate it for their own driver, honouring string literals, quoted identifiers
 | PostgreSQL | Npgsql: `@name` (and `:name`) named parameters, rewritten by Npgsql to `$n`; `$n` positional when the parameters are unnamed | rewrite to `$n` (pg) or `?` (JDBC) |
 | SQL Server | `@name`, resolved by the server through `sp_executesql`; variables declared in the batch are left alone | `EXEC sp_executesql @stmt, @params, …` with a declaration list built from the parameters as SqlClient builds it |
 | MySQL | MySqlConnector substitutes `@name` / `?name` client-side; a `@var` that matches no parameter is an error unless `Allow User Variables=true` | client-side substitution with MySqlConnector's quoting rules |
+| Oracle | ODP.NET (`BindByName = false`, its default): `:name` / `:n` placeholders are bound **by position**, in the order of the parameter collection, whatever their names; a statement without any placeholder gets no binds (extra parameters are ignored); `CommandType.StoredProcedure` calls the procedure in an anonymous block (`BEGIN name(:1, …); END;`, a return value first: `BEGIN :1 := name(…); END;`) | bind positionally through the driver (node-oracledb, ojdbc) |
 
 Parameter value types travel as they are; when `dbType` is absent the server must let the value's own type decide
 (what the reference driver's inference does), and when present it must use it. `dataTypeName` is an optional

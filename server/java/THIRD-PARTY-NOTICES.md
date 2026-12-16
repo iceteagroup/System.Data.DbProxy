@@ -10,6 +10,7 @@ the drivers bundled into the standalone jar are listed in its META-INF/BUNDLED-C
 | `com/iceteagroup/dbproxy/provider/sqlserver/SqlClientMetaData.xml` (SqlClient's embedded `SqlMetaData.xml`) | Microsoft.Data.SqlClient 7.1.2 | © Microsoft Corporation. All rights reserved. | MIT |
 | `com.iceteagroup.dbproxy.provider.mysql.MySchemaCollections` (generated from `SchemaProvider.g.cs` and `SchemaProvider.cs`: collection definitions and reserved words) | MySqlConnector 3.0.0 | Copyright 2016–2026 Bradley Grainger | MIT |
 | Parts of `com.iceteagroup.dbproxy.provider.mysql` translated to Java: SQL parser and statement preparer, parameter literals, column readers, type tables | MySqlConnector 3.0.0 | Copyright 2016–2026 Bradley Grainger | MIT |
+| `com/iceteagroup/dbproxy/provider/oracle/odpnet-schema.json` (output of `OracleConnection.GetSchema` for MetaDataCollections, Restrictions, DataTypes, DataSourceInformation and ReservedWords, recorded through the public API; ODP.NET was not decompiled or copied) | Oracle.ManagedDataAccess.Core 23.26.401 | Copyright © 2026, Oracle and/or its affiliates | Oracle Free Distribution, Hosting, and Use Terms and Conditions |
 | `com.iceteagroup.dbproxy.provider.mysql.NetDecimal` follows the decimal parsing of the .NET runtime (`Utf8Parser`, `Number.TryNumberToDecimal`) | .NET runtime | Copyright (c) .NET Foundation and Contributors | MIT |
 
 ## MIT License (Microsoft.Data.SqlClient, MySqlConnector, .NET runtime)

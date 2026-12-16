@@ -117,7 +117,7 @@ jobs:
           SERVER: ${{ matrix.server }}
         run: |
           conformance/scripts/run-$SERVER.sh 2>&1 | tee "$RUNNER_TEMP/suite.txt"
-          # The suite skips (and passes) tests of databases it cannot reach; in CI all four must be there.
+          # The suite skips (and passes) tests of databases it cannot reach; in CI all five must be there.
           if grep -q "database not reachable" "$RUNNER_TEMP/suite.txt"; then
             echo "::error::A conformance database was not reachable; its tests were skipped"
             exit 1

@@ -13,6 +13,7 @@ copyright header. The copyright lines are those of the driver packages used (NuG
 | `server/node/src/providers/data/mysqlconnector-schema.json` | MySqlConnector 3.0.0 | Copyright 2016–2026 Bradley Grainger | MIT |
 | `server/java/src/main/resources/com/iceteagroup/dbproxy/provider/sqlserver/SqlClientMetaData.xml` (SqlClient's embedded `SqlMetaData.xml`) | Microsoft.Data.SqlClient 7.1.2 | © Microsoft Corporation. All rights reserved. | MIT |
 | `server/java/src/main/java/com/iceteagroup/dbproxy/provider/mysql/MySchemaCollections.java` (generated from `SchemaProvider.g.cs` and `SchemaProvider.cs`: collection definitions and reserved words) | MySqlConnector 3.0.0 | Copyright 2016–2026 Bradley Grainger | MIT |
+| `server/node/src/providers/data/odpnet-schema.json`, `server/java/src/main/resources/com/iceteagroup/dbproxy/provider/oracle/odpnet-schema.json` (output of `OracleConnection.GetSchema` for the collections MetaDataCollections, Restrictions, DataTypes, DataSourceInformation and ReservedWords, recorded by calling the public API against Oracle Database 23ai Free; ODP.NET itself was not decompiled or copied) | Oracle.ManagedDataAccess.Core 23.26.401 | Copyright © 2026, Oracle and/or its affiliates | Oracle Free Distribution, Hosting, and Use Terms and Conditions (the package's `LICENSE.txt`) |
 
 The Java server's MySQL emulation (`server/java/src/main/java/com/iceteagroup/dbproxy/provider/mysql/`) also
 translates parts of MySqlConnector's code to Java — its SQL parser and statement preparer, parameter literals, column
@@ -21,11 +22,14 @@ readers and type tables — and `NetDecimal.java` there follows the decimal pars
 DbProxy header and name their sources; the MIT licence text below applies to the translated parts.
 
 The other databases' drivers are used as dependencies (NuGet, npm, Maven) under their own licences and are not
-redistributed in this repository.
+redistributed in this repository. For Oracle these are ODP.NET (`Oracle.ManagedDataAccess.Core`, NuGet; Oracle Free
+Distribution, Hosting, and Use Terms and Conditions) for the client tests, the conformance suite and the ASP.NET Core
+standalone host; node-oracledb (`oracledb`, npm; Apache-2.0 or UPL-1.0) for the Node.js server; and Oracle JDBC
+(`com.oracle.database.jdbc:ojdbc11`, Maven Central; Oracle Free Use Terms and Conditions) for the Java server.
 
 The Java server's jars carry the Java part of this list as `META-INF/THIRD-PARTY-NOTICES.md`
-(`server/java/THIRD-PARTY-NOTICES.md`). Its standalone jar also bundles the SQLite, PostgreSQL and SQL Server JDBC
-drivers, listed with their licences in the jar's `META-INF/BUNDLED-COMPONENTS.txt`; it does not bundle MariaDB
+(`server/java/THIRD-PARTY-NOTICES.md`). Its standalone jar also bundles the SQLite, PostgreSQL, SQL Server and Oracle
+JDBC drivers, listed with their licences in the jar's `META-INF/BUNDLED-COMPONENTS.txt`; it does not bundle MariaDB
 Connector/J (LGPL-2.1), which users add themselves (docs/SERVER-JAVA.md).
 
 ## MIT License (Microsoft.Data.SqlClient, MySqlConnector, .NET runtime)

@@ -37,7 +37,7 @@ var factory = DbProviderFactories.GetFactory("System.Data.DbProxy");
 ```
 
 SQL text is written for the **real** database (T-SQL for SQL Server, PostgreSQL SQL with `@name` parameters as with
-Npgsql, …): DbProxy passes it through.
+Npgsql, Oracle SQL with `:name` placeholders bound by position as with ODP.NET, …): DbProxy passes it through.
 
 ## Connection string
 
@@ -61,8 +61,8 @@ target's allow-list contains it, otherwise `Open` fails with a `DbProxyException
 ## Behaviour: the same as the database's own .NET driver
 
 Once open, the connection knows the database family behind the target (`DbProxyConnection.Provider`: `sqlite`,
-`postgresql`, `sqlserver`, `mysql`) and behaves like that family's reference driver — Microsoft.Data.Sqlite, Npgsql,
-Microsoft.Data.SqlClient or MySqlConnector: the same values and CLR types, `GetFieldType`, `GetDataTypeName`, typed
+`postgresql`, `sqlserver`, `mysql`, `oracle`) and behaves like that family's reference driver — Microsoft.Data.Sqlite,
+Npgsql, Microsoft.Data.SqlClient, MySqlConnector or ODP.NET (Oracle.ManagedDataAccess.Core): the same values and CLR types, `GetFieldType`, `GetDataTypeName`, typed
 getter conversions and exceptions, `DbParameter.DbType` inference, `RecordsAffected`, output parameters, schema tables,
 transaction and savepoint behaviour, sequential-access rules and error numbers/states/messages. This is checked by the
 conformance suite (`conformance/`), which compares DbProxy with the reference driver line by line. The few documented
@@ -133,7 +133,7 @@ See [PERFORMANCE.md](PERFORMANCE.md) for throughput and latency.
   executed twice or skipped. A lost `Open` response is handled the same way (the resend gets the same session). This
   needs a service with the `replay` capability (`DbProxyConnection.ServerCapabilities`); with other services only
   `Open` is resent. Verified by `conformance/dotnet/DbProxy.Conformance/ResilienceTests.cs`, which drops requests and
-  responses, answers 502, and abandons a slow `INSERT` mid-flight on all four databases.
+  responses, answers 502, and abandons a slow `INSERT` mid-flight on all five databases.
 * A network failure that outlasts the retry window (or with `Retry Window=0`) marks the connection `Broken`, because
   the state of the session is unknown — as a native driver does.
 

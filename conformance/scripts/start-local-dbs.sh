@@ -7,6 +7,8 @@
 #   PostgreSQL 16  -> 127.0.0.1:5432  (local binaries, data in $DBPROXY_DATA/pg)
 #   MariaDB        -> 127.0.0.1:3306  (local mariadbd, data in $DBPROXY_DATA/maria)
 #   SQL Server     -> 127.0.0.1:1433  (docker image mcr.microsoft.com/mssql/server:2022-latest)
+#   Oracle Free    -> 127.0.0.1:1521  (docker image gvenzl/oracle-free:23-slim-faststart, service FREEPDB1; one user,
+#                                      i.e. schema, per database name)
 # SQLite needs no server.
 set -u
 PASSWORD="${DBPROXY_TEST_PASSWORD:-DbProxy_Test_2026!}"
@@ -80,6 +82,20 @@ if command -v docker >/dev/null; then
     SQLCMD="docker exec dbproxy-mssql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P $PASSWORD -C"
     wait_for sqlserver "$SQLCMD -Q 'select 1'"
     for DB in $DATABASES; do $SQLCMD -Q "if db_id('$DB') is null create database $DB" >/dev/null; done
+
+    # ---- Oracle Free (docker) ----
+    if ! docker ps --format '{{.Names}}' | grep -qx dbproxy-oracle; then
+      docker start dbproxy-oracle >/dev/null 2>&1 || docker run -d --name dbproxy-oracle -p 127.0.0.1:1521:1521 \
+        -e "ORACLE_PASSWORD=$PASSWORD" gvenzl/oracle-free:23-slim-faststart >/dev/null
+    fi
+    SQLPLUS="docker exec -i dbproxy-oracle sqlplus -s -L system/$PASSWORD@//127.0.0.1:1521/FREEPDB1"
+    if wait_for oracle "echo 'select 1 from dual;' | $SQLPLUS"; then
+      for DB in $DATABASES; do
+        printf '%s\n' "WHENEVER SQLERROR EXIT FAILURE" \
+          "DECLARE n NUMBER; BEGIN SELECT COUNT(*) INTO n FROM dba_users WHERE username = UPPER('$DB'); IF n = 0 THEN EXECUTE IMMEDIATE 'CREATE USER $DB IDENTIFIED BY \"$PASSWORD\" DEFAULT TABLESPACE USERS QUOTA UNLIMITED ON USERS'; END IF; END;" \
+          "/" "GRANT CREATE SESSION, SELECT ANY DICTIONARY, DB_DEVELOPER_ROLE TO $DB;" "EXIT" | $SQLPLUS >/dev/null
+      done
+    fi
   else
     echo "sqlserver: docker daemon unavailable (skipped)"
   fi

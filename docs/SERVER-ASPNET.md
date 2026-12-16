@@ -1,14 +1,14 @@
 # DbProxy ASP.NET Core server
 
 The ASP.NET Core implementation of the DbProxy service (`server/aspnet`), usable as a standalone server or as
-middleware in an existing ASP.NET Core application. It executes operations with the four reference ADO.NET drivers
-(Microsoft.Data.Sqlite, Npgsql, Microsoft.Data.SqlClient, MySqlConnector) — or any other `DbProviderFactory` of the
-same four families.
+middleware in an existing ASP.NET Core application. It executes operations with the five reference ADO.NET drivers
+(Microsoft.Data.Sqlite, Npgsql, Microsoft.Data.SqlClient, MySqlConnector, and ODP.NET's fully managed
+Oracle.ManagedDataAccess.Core) — or any other `DbProviderFactory` of the same five families.
 
 | Project | Package id | Purpose |
 |---|---|---|
 | `server/aspnet/src/DbProxy.Server` | `IceTeaGroup.DbProxy-NT.Server` | the service as a library: `AddDbProxy` + `MapDbProxy` (net8.0, net10.0) |
-| `server/aspnet/src/DbProxy.Server.Host` | — | standalone server with the four drivers (net10.0) |
+| `server/aspnet/src/DbProxy.Server.Host` | — | standalone server with the five drivers (net10.0) |
 | `server/aspnet/tests/DbProxy.Server.Tests` | — | security tests that need a specially configured server |
 
 Nothing is published; `dotnet pack server/aspnet/src/DbProxy.Server` builds the package.
@@ -16,8 +16,9 @@ Nothing is published; `dotnet pack server/aspnet/src/DbProxy.Server` builds the 
 ## Conformance status
 
 `conformance/scripts/run-aspnet.sh` builds the standalone host, configures it from `conformance/conformance.json`,
-starts it on `http://127.0.0.1:5100` and runs the suite over HTTP: **173 of 174 tests pass, 1 skipped** (SQLite has no sleep function for the in-flight resend test) on SQLite 3.53,
-PostgreSQL 16.15, SQL Server 2022 (16.0) and MariaDB 10.11 (the suite's MySQL family). The same pass with the
+starts it on `http://127.0.0.1:5100` and runs the suite over HTTP: **213 of 214 tests pass, 1 skipped** (SQLite has no
+sleep function for the in-flight resend test) on SQLite 3.53, PostgreSQL 16.15, SQL Server 2022 (16.0), MariaDB 10.11
+(the suite's MySQL family) and Oracle AI Database 26ai Free 23.26.4 (last run 2026-12-16). The suite also runs with the
 server hosted in-process (`dotnet run` in `conformance/dotnet/DbProxy.Conformance`).
 
 ## Standalone server
@@ -112,7 +113,7 @@ limiting, or an authorization policy in front of the service).
 | Option | Default | Meaning |
 |---|---|---|
 | `Targets` | — | the databases, by name (below) |
-| `ProviderFactories` | — | code only: `DbProviderFactory` per family `sqlite`, `postgresql`, `sqlserver`, `mysql` |
+| `ProviderFactories` | — | code only: `DbProviderFactory` per family `sqlite`, `postgresql`, `sqlserver`, `mysql`, `oracle` |
 | `IdleTimeoutSeconds` | 300 | sessions unused this long are closed; open transactions are rolled back |
 | `AllowInsecureLoopback` | false | accept plain HTTP from loopback addresses (development only) |
 | `AllowedOrigins` | empty | CORS origins allowed to call the service from a browser (`*` allows any) |
@@ -131,7 +132,7 @@ limiting, or an authorization policy in front of the service).
 
 | Option | Default | Meaning |
 |---|---|---|
-| `Provider` | — | `sqlite`, `postgresql`, `sqlserver` or `mysql` (MariaDB uses `mysql`) |
+| `Provider` | — | `sqlite`, `postgresql`, `sqlserver`, `mysql` (MariaDB uses `mysql`) or `oracle` (ODP.NET connection string, e.g. `Data Source=ora.internal:1521/ERPPDB`) |
 | `ConnectionString` | — | the real database's connection string without credentials |
 | `AllowedOptions` | empty | connection-string keywords a client may add (`Application Name`, …) |
 | `AllowChangeDatabase` | false | allow `ChangeDatabase` and a client-supplied `Database` option (if allow-listed) |
@@ -164,5 +165,13 @@ errors are not logged; they go to the client). No credentials are logged; SQL te
 * Numbered requests (capability `replay`, PROTOCOL.md §5.4): each session keeps the responses of its last
   unacknowledged requests (at most 8; normally one) so that a resent request is answered without running it again;
   open nonces are remembered for 2 minutes (at most 10 000). Hooks run once per request, not per resend.
+* **Oracle.** ODP.NET (Oracle.ManagedDataAccess.Core 23.26.401) runs the commands. The server adds what the wire
+  needs and ODP.NET does not expose through `DbDataReader`: the leading and fractional-second precisions of INTERVAL
+  columns (which ODP.NET's `GetString` uses), and NUMBER values outside `System.Decimal`, read through `OracleDecimal`
+  and sent exactly (the client raises ODP.NET's `OverflowException`). The server runs commands asynchronously, where
+  `DbCommand.Cancel()` and the command timeout surface as `OperationCanceledException`; it reports them as the ORA-01013
+  error that the application's own call to ODP.NET would raise. `Self Tuning=false` in the target's connection string is recommended: with statement
+  self-tuning, a pooled connection keeps the bind types of a statement's first run (ORA-24449 on a later run with other
+  parameter types).
 * Notices: `InfoMessage`/`Notice` events of the connection are subscribed by reflection and forwarded with the
   response of the operation that produced them.

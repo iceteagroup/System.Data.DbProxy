@@ -18,7 +18,7 @@ and connection state. A server implementation is done when the suite passes agai
 ## Running
 
 ```bash
-conformance/scripts/start-local-dbs.sh          # PostgreSQL, MariaDB (local binaries) and SQL Server (docker); idempotent
+conformance/scripts/start-local-dbs.sh          # PostgreSQL, MariaDB (local binaries), SQL Server and Oracle Free (docker); idempotent
 conformance/scripts/run-aspnet.sh               # builds + starts the ASP.NET Core server, runs the suite over HTTP
 conformance/scripts/run-java.sh                 # same for the Java server
 conformance/scripts/run-node.sh                 # same for the Node.js server
@@ -33,8 +33,8 @@ Environment:
 | Variable | Meaning |
 |---|---|
 | `DBPROXY_SERVER_URL`, `DBPROXY_SERVER_NAME` | server under test (set by `run-suite.sh`) |
-| `DBPROXY_DATABASE_NAME` | database (and SQLite file) of the run. Concurrent runs against different servers use different names (`dbproxy_java`, `dbproxy_node`); the server's targets must use the same. `start-local-dbs.sh` creates them. |
-| `DBPROXY_DATABASES` | comma list of databases to test (default all four); unavailable databases are skipped with the reason |
+| `DBPROXY_DATABASE_NAME` | database (and SQLite file) of the run. Concurrent runs against different servers use different names (`dbproxy_java`, `dbproxy_node`); the server's targets must use the same. `start-local-dbs.sh` creates them. For Oracle the name is the user (schema) the run connects as, in the pluggable database `FREEPDB1`. |
+| `DBPROXY_DATABASES` | comma list of databases to test (default all five); unavailable databases are skipped with the reason |
 | `DBPROXY_TRACE_DIR` | where `<db>/<Test>.native.txt` and `.proxy.txt` are written |
 | `DBPROXY_TRACE_STACKS=1` | print the stack trace of every exception recorded in a trace |
 
@@ -45,7 +45,8 @@ xUnit filters work as usual: `-class DbProxy.Conformance.TypeTests`, `-method ".
 Each server script turns `conformance.json` into its server's configuration (`scripts/config-from-json.py` prints the
 resolved targets). The suite expects:
 
-* targets named `sqlite`, `postgresql`, `sqlserver`, `mysql` with the hosts/databases of `conformance.json`;
+* targets named `sqlite`, `postgresql`, `sqlserver`, `mysql`, `oracle` with the hosts/databases (Oracle: host, port and
+  service) of `conformance.json`;
 * credentials from the client (user/password in the DbProxy connection string; none for SQLite);
 * `idleTimeoutSeconds` = 8, CORS origin `https://app.example`, `ChangeDatabase` allowed, the per-target option
   allow-list (`Application Name`), plain HTTP accepted from loopback.

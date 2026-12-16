@@ -6,7 +6,7 @@ and as a Fastify plugin, with server hooks ([HOOKS.md](HOOKS.md)) and numbered r
 `replay`, PROTOCOL.md §5.4). It talks to the databases with the usual Node
 drivers and reproduces, on the wire, what the reference .NET drivers do — so an application using the
 `System.Data.DbProxy` client sees the same values, types, schema tables and errors as with Microsoft.Data.Sqlite,
-Npgsql, Microsoft.Data.SqlClient or MySqlConnector.
+Npgsql, Microsoft.Data.SqlClient, MySqlConnector or ODP.NET.
 
 | Database family | Node driver | Emulated .NET driver |
 |---|---|---|
@@ -14,6 +14,7 @@ Npgsql, Microsoft.Data.SqlClient or MySqlConnector.
 | `postgresql` | pg 8.23 (connection/authentication; the protocol after login is driven by `providers/pg-wire.js`) | Npgsql 11 |
 | `sqlserver` | tedious 20.4 | Microsoft.Data.SqlClient 7.1 |
 | `mysql` (MySQL and MariaDB) | mysql2 3.24 (connection/authentication; commands through a raw text-protocol command) | MySqlConnector 3 |
+| `oracle` | oracledb (node-oracledb) 26.1.0, thin mode (no Oracle Client libraries) | ODP.NET, managed (Oracle.ManagedDataAccess.Core 23.26.401) |
 
 Plain JavaScript (ES modules, JSDoc types) rather than TypeScript: the package runs from its sources with no build
 step, so what is tested is what is shipped; Node 22 cannot run TypeScript without a flag or a compiler; and almost all
@@ -30,32 +31,32 @@ DBPROXY_DATABASE_NAME=dbproxy_node conformance/scripts/run-node.sh
 
 `run-node.sh` installs the package (`npm ci`) if needed, turns `conformance.json` into a server configuration
 (`conformance/results/node-server.json`), starts `bin/dbproxy-server.js` on `http://127.0.0.1:5300/dbproxy`
-(`DBPROXY_NODE_PORT`), runs the suite over HTTP and stops the server. Result of the last run (2026-11-21, Node
-22.23.5, against freshly created databases from `conformance/scripts/ci-databases.sh`: SQLite 3.53.4, PostgreSQL 16.16,
-SQL Server 2022 16.00.4325, MariaDB 10.11.19):
+(`DBPROXY_NODE_PORT`), runs the suite over HTTP and stops the server. Result of the last run (2026-12-16, Node
+22.23.5, SQLite 3.53.4, PostgreSQL 16.15, SQL Server 2022 16.0.4335, MariaDB 10.11.14, Oracle AI Database 26ai Free
+23.26.4):
 
-**Total: 174, Failed: 0, Skipped: 4** — 170 pass.
+**Total: 214, Failed: 0, Skipped: 4** — 210 pass.
 
-| Class | SQLite | PostgreSQL | SQL Server | MySQL (MariaDB) | database-independent |
-|---|---|---|---|---|---|
-| TypeTests | 3/3 | 3/3 | 3/3 | 3/3 | |
-| ParameterTests | 4/4 | 4/4 | 4/4 | 4/4 | |
-| ResultTests | 5/5 | 5/5 | 5/5 | 5/5 | |
-| ErrorTests | 2/2 | 2/2 | 2/2 | 2/2 | |
-| TransactionTests | 3/3 | 3/3 | 3/3 | 3/3 | |
-| SchemaTests | 3/3 | 3/3 | 3/3 | 3/3 | |
-| AdapterTests | 3/3 | 3/3 | 3/3 | 3/3 | |
-| BehaviorTests | 6/6 | 6/6 | 6/6 | 6/6 | |
-| BatchTests | 1/1 | skipped | skipped | skipped | |
-| StreamingTests | 4/4 | 4/4 | 4/4 | 4/4 | |
-| ResilienceTests (`replay`) | 4/5 (1 skipped) | 5/5 | 5/5 | 5/5 | |
-| ProviderSpecificTests | 1/1 | | | | |
-| ProtocolTests | 1/1 (idle timeout) | 1/1 (idle timeout) | 1/1 (idle timeout) | 1/1 (idle timeout) | 13/13 |
-| **Total** | **40/41** | **39/40** | **39/40** | **39/40** | **13/13** |
+| Class | SQLite | PostgreSQL | SQL Server | MySQL (MariaDB) | Oracle | database-independent |
+|---|---|---|---|---|---|---|
+| TypeTests | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | |
+| ParameterTests | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | |
+| ResultTests | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | |
+| ErrorTests | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | |
+| TransactionTests | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | |
+| SchemaTests | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | |
+| AdapterTests | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | |
+| BehaviorTests | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | |
+| BatchTests | 1/1 | skipped | skipped | skipped | 1/1 | |
+| StreamingTests | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | |
+| ResilienceTests (`replay`) | 4/5 (1 skipped) | 5/5 | 5/5 | 5/5 | 5/5 | |
+| ProviderSpecificTests | 1/1 | | | | | |
+| ProtocolTests | 1/1 (idle timeout) | 1/1 (idle timeout) | 1/1 (idle timeout) | 1/1 (idle timeout) | 1/1 (idle timeout) | 13/13 |
+| **Total** | **40/41** | **39/40** | **39/40** | **39/40** | **40/40** | **13/13** |
 
 Skipped: `BatchTests.Batches` for PostgreSQL, SQL Server and MySQL — this server does not offer the optional `batch`
-capability (PROTOCOL.md §6.15), and the suite skips servers without it by design (for SQLite the test runs and passes:
-Microsoft.Data.Sqlite has no `DbBatch` either); and `ResilienceTests.AResendWaitsForTheOriginalStillRunning` for
+capability (PROTOCOL.md §6.15), and the suite skips servers without it by design (for SQLite and Oracle the test runs
+and passes: Microsoft.Data.Sqlite and ODP.NET have no `DbBatch` either); and `ResilienceTests.AResendWaitsForTheOriginalStillRunning` for
 SQLite, which the suite skips for every server (SQLite has no sleep function). No test fails; there are no
 Node-specific entries in `KnownDeviations.cs`.
 
@@ -113,6 +114,10 @@ TLS files) are relative to the configuration file.
       "provider": "mysql",
       "connection": { "host": "maria.internal", "port": 3306, "database": "shop" }
     },
+    "erp": {
+      "provider": "oracle",
+      "connection": { "host": "ora.internal", "port": 1521, "service": "ERPPDB" }
+    },
     "local": {
       "provider": "sqlite",
       "connection": { "file": "data/local.db" },
@@ -147,7 +152,7 @@ Targets:
 
 | Option | Default | Meaning |
 |---|---|---|
-| `provider` | — | `sqlite`, `postgresql` (`postgres`, `pg`), `sqlserver` (`mssql`), `mysql` (`mariadb`) |
+| `provider` | — | `sqlite`, `postgresql` (`postgres`, `pg`), `sqlserver` (`mssql`), `mysql` (`mariadb`), `oracle` (`odp`) |
 | `connection` | — | where the database is, **never credentials** (a `user`/`password` key is refused at startup); see below |
 | `allowedOptions` | empty | connection-string keywords a client may add, by their .NET driver names (synonyms resolved) |
 | `allowChangeDatabase` | false | allow `ChangeDatabase` and a client-supplied database option (if also allow-listed) |
@@ -158,13 +163,17 @@ Targets:
 `connection` per provider: SQLite `file` (or `:memory:`), `readonly`, `fileMustExist`, `foreignKeys`,
 `recursiveTriggers`; PostgreSQL `host`, `port`, `database`, `ssl` (node-postgres `ssl` option), `options`,
 `applicationName`; SQL Server `host`, `port`, `instanceName`, `database`, `encrypt` (default true),
-`trustServerCertificate`, `applicationName`; MySQL `host`, `port`, `database`, `ssl` (mysql2 `ssl` option), `charset`.
+`trustServerCertificate`, `applicationName`; MySQL `host`, `port`, `database`, `ssl` (mysql2 `ssl` option), `charset`;
+Oracle `host`, `port` (1521), `service` (the service name, e.g. a pluggable database) or `connectString` (an Easy
+Connect string or connect descriptor instead), `options` (further node-oracledb connection attributes, never
+credentials).
 
 Client options that are mapped to the Node driver when allow-listed: SQLite `Foreign Keys`, `Recursive Triggers`,
 `Default Timeout`; PostgreSQL `Application Name`, `Search Path`, `Timezone`, `Options`, `Include Error Detail`,
 `Client Encoding`, `Database`; SQL Server `Application Name`, `Workstation ID`, `Current Language`, `Packet Size`,
 `Encrypt`, `Trust Server Certificate`, `Initial Catalog`, `Application Intent`; MySQL `Application Name`,
-`Allow User Variables`, `Character Set`, `Use Affected Rows`, `Database`. Pooling keywords are accepted and ignored
+`Allow User Variables`, `Character Set`, `Use Affected Rows`, `Database`; Oracle `Connection Timeout`. Pooling and
+statement-cache keywords (Oracle `Pooling`, `Min Pool Size`, `Max Pool Size`, `Statement Cache Size`) are accepted and ignored
 (a session is one connection). Credentials come from the client and go to the database; the server stores none.
 
 ## Standalone server
@@ -353,8 +362,8 @@ gateway 502/503/504), and the server guarantees that each request runs at most o
 
 Verified by the conformance suite's `ResilienceTests` (fault injection in the .NET client's HTTP handler: dropped
 requests, dropped responses, 502 from a gateway, a client that stops waiting while the statement still runs; for
-`execute`, `fetch`, `open`, `begin`, `commit`, `rollback`) on all four databases — the still-running case on
-PostgreSQL, SQL Server and MySQL only — and by `test/replay.test.js`.
+`execute`, `fetch`, `open`, `begin`, `commit`, `rollback`) on all five databases — the still-running case on
+PostgreSQL, SQL Server, MySQL and Oracle only — and by `test/replay.test.js`.
 
 ## Errors and logging
 
@@ -412,6 +421,20 @@ only with `logCommandText`.
   unread rows and results without reporting server errors met there, as `MySqlDataReader.Dispose` does (checked
   against MySqlConnector 3 for an error in an unread row and for a failing later statement); `ExecuteNonQuery` and
   `ExecuteScalar` still report them.
+* **Oracle.** node-oracledb (thin mode) connects and runs the statements. `providers/oracle-patch.js` hooks a few of
+  its internal functions (scoped to the values this package asks for) to keep the exact NUMBER text, the bytes of
+  DATE/TIMESTAMP values, the precision, scale, sizes and identity flags of described columns, and to bind numbers and
+  timestamps without going through JavaScript numbers and `Date`s. The provider reports what ODP.NET reports: the
+  OracleDbType names and CLR types of the columns, values converted as ODP.NET converts them, parameters bound by
+  position (ODP.NET's default `BindByName = false`) with ODP.NET's type inference, ORA-nnnnn messages with the help URL
+  as ODP.NET shows them (node-oracledb's `Help: ` prefix removed), `OracleException` with `ErrorCode` E_FAIL; rows
+  in a first block of 25 and then blocks of 1000 (an error inside a block loses that block's rows), PL/SQL implicit
+  results as further results, `RecordsAffected` only for DML, compilation warnings as ORA-24344 InfoMessages,
+  savepoints in an anonymous PL/SQL block, several open readers per connection; node-oracledb's statement cache is
+  off (ODP.NET with `Self Tuning=false` describes every execution). `GetSchema` returns ODP.NET's collections as
+  captured from ODP.NET 23.26 (`src/providers/data/odpnet-schema.json`). The session time zone is set to the
+  machine's, as ODP.NET does. Known difference: a TIMESTAMP WITH TIME ZONE value with a region name (`Europe/Rome`) is
+  returned with offset 0 (node-oracledb does not convert region names).
 * Messages are the drivers' messages as produced on Linux (`\n` line separators); the reference traces were recorded
   on Linux.
 * The optional `batch` capability (`execute-batch`) is **not implemented**: `open` never offers it, the client then
