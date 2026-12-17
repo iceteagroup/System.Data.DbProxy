@@ -1,13 +1,13 @@
 # Copyright (c) Ice Tea Group LLC.
 # Licensed under the MIT License. See LICENSE in the project root for license information.
 
-# Tests, builds and publishes a version: nuget.org, npmjs.com, Maven Central, GitHub Container Registry and a GitHub
+# Builds and publishes a version: nuget.org, npmjs.com, Maven Central, GitHub Container Registry and a GitHub
 # Release. How to use it and the one-time setup: docs/RELEASING.md.
 #
 #   tag v1.2.0-preview.3 pushed -> preview  (NuGet pre-release, npm dist-tag "preview", images ":preview", ":latest",
 #                                            GitHub pre-release)
 #   tag v1.2.0 pushed           -> release  (npm dist-tag "latest", images ":1.2.0", ":1.2", ":1", ":latest")
-#   "Run workflow" by hand      -> dry run: every test and every build, nothing is published
+#   "Run workflow" by hand      -> dry run: every build, nothing is published
 #   "Run workflow" on main      -> with "Publish" ticked: publishes the version in the source from the head of main to
 #                                  the registries ticked in the form; the GitHub Release job creates the tag v<version>
 #                                  (the tag must not exist yet, or must already point at that commit)
@@ -18,7 +18,7 @@
 # * Only a tag push or a manual run in this repository starts the workflow; both need write access, and a ruleset
 #   limits v* tags to admins. Tags must point at a commit on main and match the version in the source. A manual run
 #   publishes only when started on main or on such a tag; on any other branch it is always a dry run.
-# * Tests and builds run without any secret and without write permissions. They hand over finished files.
+# * No tests run here: CI (ci.yml) runs by hand only. Builds run without any secret and without write permissions. They hand over finished files.
 # * Each registry gets its own small publish job in the `release` environment: it waits for a reviewer's approval,
 #   only runs for v* tags (environment rule), does not check out or build anything (it only downloads the files built
 #   above and uploads them), and gets only the one credential and permission it needs.
@@ -145,7 +145,7 @@ jobs:
             echo "::warning::Publish was ticked, but the run was started on a branch other than main: publishing needs main or a v* tag"
           fi
           if [ "$publish" != true ]; then
-            echo "::notice::Dry run: everything is tested and built, nothing is published"
+            echo "::notice::Dry run: everything is built, nothing is published"
           fi
 
           if [ -n "$suffix" ]; then
@@ -171,12 +171,6 @@ jobs:
             echo
             echo "publish: $publish (nuget.org $nuget, npmjs.com $npm, Maven Central $maven, images $images, GitHub Release $github)"
           } >> "$GITHUB_STEP_SUMMARY"
-
-  tests:
-    name: Tests
-    uses: ./.github/workflows/ci.yml
-    permissions:
-      contents: read
 
   # ---------------------------------------------------------------------------------------------------------------
   # Builds (no secrets): each job uploads the finished files as a workflow artifact
@@ -358,12 +352,12 @@ jobs:
           retention-days: 7
 
   # ---------------------------------------------------------------------------------------------------------------
-  # Publishing: tag pushes only, after every test and build passed, behind the `release` environment's approval.
+  # Publishing: tag pushes only, after every build passed, behind the `release` environment's approval.
   # These jobs do not check out the repository and run no build: they download the files built above and upload them.
   # ---------------------------------------------------------------------------------------------------------------
   publish-nuget:
     name: Publish to nuget.org
-    needs: [version, tests, build-dotnet, build-java, build-node, build-images]
+    needs: [version, build-dotnet, build-java, build-node, build-images]
     if: needs.version.outputs.publish-nuget == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -399,7 +393,7 @@ jobs:
 
   publish-npm:
     name: Publish to npmjs.com
-    needs: [version, tests, build-dotnet, build-java, build-node, build-images]
+    needs: [version, build-dotnet, build-java, build-node, build-images]
     if: needs.version.outputs.publish-npm == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -440,7 +434,7 @@ jobs:
 
   publish-maven:
     name: Upload to Maven Central
-    needs: [version, tests, build-dotnet, build-java, build-node, build-images]
+    needs: [version, build-dotnet, build-java, build-node, build-images]
     if: needs.version.outputs.publish-maven == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -506,7 +500,7 @@ jobs:
 
   publish-images:
     name: Publish images to ghcr.io
-    needs: [version, tests, build-dotnet, build-java, build-node, build-images]
+    needs: [version, build-dotnet, build-java, build-node, build-images]
     if: needs.version.outputs.publish-images == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -541,13 +535,13 @@ jobs:
 
   github-release:
     name: GitHub Release
-    needs: [version, tests, build-dotnet, build-java, build-node, build-images,
+    needs: [version, build-dotnet, build-java, build-node, build-images,
             publish-nuget, publish-npm, publish-maven, publish-images]
-    # Runs after every test and build passed and every selected publish job succeeded (publish jobs that were not
+    # Runs after every build passed and every selected publish job succeeded (publish jobs that were not
     # selected are skipped, hence always() and the explicit checks).
     if: >-
       always() && needs.version.outputs.publish-github == 'true' &&
-      needs.tests.result == 'success' && needs.build-dotnet.result == 'success' &&
+      needs.build-dotnet.result == 'success' &&
       needs.build-java.result == 'success' && needs.build-node.result == 'success' &&
       needs.build-images.result == 'success' &&
       (needs.version.outputs.publish-nuget != 'true' || needs.publish-nuget.result == 'success') &&

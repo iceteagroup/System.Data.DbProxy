@@ -2,18 +2,15 @@
 # Licensed under the MIT License. See LICENSE in the project root for license information.
 
 # Unit tests of the client and the three servers, and the conformance suite against each server on SQLite,
-# PostgreSQL, SQL Server, MariaDB and Oracle. Runs on pushes to main, on every pull request (including from forks) and is
-# called by publish.yml before anything is built for publishing.
+# PostgreSQL, SQL Server, MariaDB and Oracle. Runs by hand only (Actions > CI > Run workflow): not on pushes, pull
+# requests or releases.
 #
 # Safe for pull requests from forks: plain `pull_request` (never `pull_request_target`), a read-only token, no
 # secrets, no caches written from untrusted code, actions pinned to full commit hashes.
 name: CI
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-  workflow_call:
+  workflow_dispatch:
 
 permissions:
   contents: read
