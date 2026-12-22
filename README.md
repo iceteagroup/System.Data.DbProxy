@@ -99,8 +99,8 @@ Guide: [docs/SERVER-ASPNET.md](docs/SERVER-ASPNET.md).
 ### Node.js server
 
 ```bash
-npm install dbproxy-server                     # as a library, or as Express / Fastify middleware
-npx dbproxy-server --config dbproxy.json       # as a standalone server
+npm install dbproxy-server@preview             # as a library, or as Express / Fastify middleware
+npx dbproxy-server@preview --config dbproxy.json   # as a standalone server
 docker run -d -p 8080:8080 -v ./dbproxy.json:/etc/dbproxy/dbproxy.json:ro ghcr.io/iceteagroup/dbproxy-node:preview
 ```
 
