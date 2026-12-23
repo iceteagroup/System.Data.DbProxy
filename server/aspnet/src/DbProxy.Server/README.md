@@ -1,3 +1,5 @@
+[![DbProxy-NT: your ADO.NET code, now over HTTPS. From the desktop, mobile and the browser.](https://raw.githubusercontent.com/iceteagroup/system.data.dbproxy/main/docs/images/banner/banner-dark.svg)](https://github.com/iceteagroup/system.data.dbproxy#quick-start)
+
 # IceTeaGroup.DbProxy-NT.Server
 
 **The DbProxy server for ASP.NET Core:** it receives the ADO.NET operations sent by the

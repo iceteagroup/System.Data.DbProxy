@@ -1,3 +1,7 @@
+<p align="center">
+<a href="https://github.com/iceteagroup/system.data.dbproxy#quick-start"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/banner/banner-dark.svg"><img src="docs/images/banner/banner-light.svg" alt="DbProxy-NT: your ADO.NET code, now over HTTPS. From the desktop, mobile and the browser." width="100%"></picture></a>
+</p>
+
 # DbProxy
 
 An ADO.NET provider and a server-side service that together tunnel database access over HTTPS. The application keeps
